@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run unit, cryptographic & protocol wire tests
+        run: npm run test:verbose
+      - name: Validate server.json constraints
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const s = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            if (s.$schema !== "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json") {
+              throw new Error("Invalid $schema in server.json");
+            }
+            if (!s.description || s.description.length > 100) {
+              throw new Error("server.json description must be <= 100 chars");
+            }
+            console.log("server.json OK:", s.name, s.version, "(" + s.description.length + " chars)");
+          '
