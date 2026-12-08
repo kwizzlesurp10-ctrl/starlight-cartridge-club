@@ -1,0 +1,517 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { handleA2aRpc, buildAgentCard } from "./a2a.ts";
+import {
+  ALL_TOOLS,
+  PAID_STARTER_TOOLS,
+  TOOL_BY_NAME,
+  TOOL_BY_SLUG,
+} from "./catalog.ts";
+import {
+  CANONICAL_BRANDING,
+  getConfig,
+  isRetiredPayTo,
+  type RuntimeConfig,
+} from "./config.ts";
+import { getPersistedKey } from "./keystore.ts";
+import { renderLandingHtml } from "./landing.ts";
+import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
+import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
+import { executeTool, validateToolInput } from "./tools/index.ts";
+import {
+  buildPaymentRequired,
+  buildWellKnownX402,
+  cacheSettledOutput,
+  decodePaymentHeader,
+  encodeBase64Json,
+  verifyAndSettlePayment,
+} from "./x402.ts";
+
+function setCorsHeaders(res: ServerResponse): void {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Accept, Authorization, PAYMENT-SIGNATURE, X-PAYMENT, Idempotency-Key, Mcp-Session-Id",
+  );
+  res.setHeader(
+    "Access-Control-Expose-Headers",
+    "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Payment-Idempotent-Replay",
+  );
+}
+
+function sendJson(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  extraHeaders?: Record<string, string>,
+): void {
+  setCorsHeaders(res);
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (extraHeaders) {
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      res.setHeader(k, v);
+    }
+  }
+  res.end(body === null ? "" : JSON.stringify(body));
+}
+
+function sendText(
+  res: ServerResponse,
+  status: number,
+  body: string,
+  contentType = "text/plain; charset=utf-8",
+): void {
+  setCorsHeaders(res);
+  res.statusCode = status;
+  res.setHeader("Content-Type", contentType);
+  res.end(body);
+}
+
+async function readJsonBody(req: IncomingMessage): Promise<{ ok: true; data: unknown } | { ok: false; error: string }> {
+  // Support pre-parsed req.body on Vercel / Express-like runtimes if present
+  const preParsed = (req as IncomingMessage & { body?: unknown }).body;
+  if (preParsed !== undefined && preParsed !== null) {
+    if (typeof preParsed === "string") {
+      if (!preParsed.trim()) return { ok: true, data: {} };
+      try {
+        return { ok: true, data: JSON.parse(preParsed) };
+      } catch {
+        return { ok: false, error: "Malformed JSON body." };
+      }
+    }
+    return { ok: true, data: preParsed };
+  }
+
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    const MAX_BYTES = 1_048_576; // 1 MiB safety limit
+    req.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_BYTES) {
+        resolve({ ok: false, error: "Request body exceeds 1 MiB limit." });
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8").trim();
+      if (!raw) {
+        resolve({ ok: true, data: {} });
+        return;
+      }
+      try {
+        resolve({ ok: true, data: JSON.parse(raw) });
+      } catch {
+        resolve({ ok: false, error: "Malformed JSON body." });
+      }
+    });
+    req.on("error", () => {
+      resolve({ ok: false, error: "Error reading request stream." });
+    });
+  });
+}
+
+function getRequestOrigin(req: IncomingMessage): string | undefined {
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (!host || typeof host !== "string") return undefined;
+  const protoHeader = req.headers["x-forwarded-proto"];
+  const proto =
+    typeof protoHeader === "string"
+      ? protoHeader.split(",")[0].trim()
+      : host.startsWith("localhost") || host.startsWith("127.0.0.1")
+        ? "http"
+        : "https";
+  return `${proto}://${host}`;
+}
+
+function getHeader(req: IncomingMessage, name: string): string | undefined {
+  const val = req.headers[name.toLowerCase()];
+  if (Array.isArray(val)) return val[0];
+  return typeof val === "string" ? val : undefined;
+}
+
+function buildServerJson(config: RuntimeConfig): Record<string, unknown> {
+  return {
+    $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    name: "io.github.kwizzlesurp10-ctrl/starlight-cartridge-club",
+    description:
+      "Starlight Cartridge Club x402 MCP on Base USDC: 10 A2A safety, lint, DAG, quorum & DSSE tools.",
+    version: config.version,
+    repository: {
+      url: "https://github.com/kwizzlesurp10-ctrl/starlight-cartridge-club",
+      source: "github",
+    },
+    remotes: [
+      {
+        type: "streamable-http",
+        url: `${config.publicBaseUrl}/mcp`,
+      },
+    ],
+  };
+}
+
+export async function handleRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const method = (req.method || "GET").toUpperCase();
+  const origin = getRequestOrigin(req);
+  const config = getConfig(origin);
+  const url = new URL(req.url || "/", config.publicBaseUrl);
+  const pathname = url.pathname;
+
+  if (method === "OPTIONS") {
+    setCorsHeaders(res);
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+
+  // 1. Landing Page (HTML for browsers, JSON for API clients)
+  if (pathname === "/" && method === "GET") {
+    const accept = getHeader(req, "accept") || "";
+    if (accept.includes("application/json") && !accept.includes("text/html")) {
+      sendJson(res, 200, {
+        service: config.serviceName,
+        slug: config.slug,
+        version: config.version,
+        author: CANONICAL_BRANDING.author,
+        organization: CANONICAL_BRANDING.organization,
+        endpoints: {
+          health: `${config.publicBaseUrl}/health`,
+          x402: `${config.publicBaseUrl}/.well-known/x402`,
+          agentCard: `${config.publicBaseUrl}/.well-known/agent-card.json`,
+          mcp: `${config.publicBaseUrl}/mcp`,
+          a2a: `${config.publicBaseUrl}/a2a`,
+          serverJson: `${config.publicBaseUrl}/server.json`,
+          jwks: `${config.publicBaseUrl}/.well-known/jwks.json`,
+        },
+        paidTools: PAID_STARTER_TOOLS.length,
+        totalTools: ALL_TOOLS.length,
+      });
+      return;
+    }
+    sendText(res, 200, renderLandingHtml(config), "text/html; charset=utf-8");
+    return;
+  }
+
+  // 2. Health endpoint
+  if ((pathname === "/health" || pathname === "/api/health") && method === "GET") {
+    const edKey = getPersistedKey("ed25519");
+    sendJson(res, 200, {
+      status: "ok",
+      ok: true,
+      service: config.serviceName,
+      slug: config.slug,
+      version: config.version,
+      network: config.network,
+      asset: config.asset,
+      pay_to_configured: Boolean(config.payTo),
+      wallet_configured: false,
+      facilitator_kind: config.facilitatorKind,
+      facilitator_url: config.facilitatorUrl,
+      demo_mode: config.demoMode,
+      tools_count: ALL_TOOLS.length,
+      paid_tools_count: PAID_STARTER_TOOLS.length,
+      room402_ed25519_key_id: edKey.keyId,
+      room402_keystore_source: edKey.source,
+    });
+    return;
+  }
+
+  // 3. Official MCP Registry server.json
+  if (pathname === "/server.json" && method === "GET") {
+    sendJson(res, 200, buildServerJson(config));
+    return;
+  }
+
+  // 4. Discovery & Trust Surfaces
+  if (pathname === "/.well-known/x402" && method === "GET") {
+    sendJson(res, 200, buildWellKnownX402(config));
+    return;
+  }
+
+  if (
+    (pathname === "/.well-known/agent-card.json" || pathname === "/.well-known/agent.json") &&
+    method === "GET"
+  ) {
+    sendJson(res, 200, buildAgentCard(config));
+    return;
+  }
+
+  if (pathname === "/.well-known/x402-trust.txt" && method === "GET") {
+    sendText(res, 200, `${config.x402TrustVerification}\n`);
+    return;
+  }
+
+  if (pathname === "/robots.txt" && method === "GET") {
+    sendText(
+      res,
+      200,
+      `User-agent: *\nAllow: /\n# x402 Discovery: ${config.publicBaseUrl}/.well-known/x402\n# A2A AgentCard: ${config.publicBaseUrl}/.well-known/agent-card.json\n# MCP Server Card: ${config.publicBaseUrl}/mcp\n`,
+    );
+    return;
+  }
+
+  if (pathname === "/.well-known/sealkeeper-claim.txt" && method === "GET") {
+    if (!config.sealkeeperClaimToken) {
+      sendText(res, 404, "SealKeeper claim token not yet configured.\n");
+      return;
+    }
+    sendText(res, 200, `${config.sealkeeperClaimToken}\n`);
+    return;
+  }
+
+  if (pathname === "/.well-known/jwks.json" && method === "GET") {
+    const ed = getPersistedKey("ed25519");
+    const p256 = getPersistedKey("ecdsa_p256");
+    sendJson(res, 200, {
+      issuer: config.publicBaseUrl,
+      keys: [
+        {
+          keyId: ed.keyId,
+          algorithm: "ed25519",
+          use: "sig",
+          publicKeyPem: ed.publicKeyPem,
+        },
+        {
+          keyId: p256.keyId,
+          algorithm: "ecdsa_p256",
+          use: "sig",
+          publicKeyPem: p256.publicKeyPem,
+        },
+      ],
+    });
+    return;
+  }
+
+  // 5. Streamable HTTP MCP (/mcp and /mcp/)
+  if (pathname === "/mcp" || pathname === "/mcp/") {
+    if (method === "GET") {
+      const accept = getHeader(req, "accept") || "";
+      if (accept.includes("text/event-stream") && !accept.includes("application/json")) {
+        sendJson(
+          res,
+          405,
+          { error: "SSE streaming not enabled on stateless serverless transport; use POST /mcp." },
+          { Allow: "GET, POST" },
+        );
+        return;
+      }
+      sendJson(res, 200, buildMcpServerCard(config));
+      return;
+    }
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32700, message: parsed.error },
+        });
+        return;
+      }
+      const rpc = await handleMcpRpc(parsed.data, config);
+      sendJson(res, rpc.status, rpc.payload);
+      return;
+    }
+    sendJson(res, 405, { error: "Method Not Allowed" }, { Allow: "GET, POST" });
+    return;
+  }
+
+  // 6. A2A JSON-RPC (/a2a)
+  if (pathname === "/a2a" || pathname === "/a2a/") {
+    if (method === "GET") {
+      sendJson(res, 200, buildAgentCard(config));
+      return;
+    }
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32700, message: parsed.error },
+        });
+        return;
+      }
+      const rpc = await handleA2aRpc(parsed.data, config);
+      sendJson(res, rpc.status, rpc.payload);
+      return;
+    }
+    sendJson(res, 405, { error: "Method Not Allowed" }, { Allow: "GET, POST" });
+    return;
+  }
+
+  // 7. Free Discovery & Attract Mode Routes (/scc/directory, /scc/demo, /scc/<slug>/sample)
+  if (pathname === "/scc/directory" && (method === "GET" || method === "POST")) {
+    const dirSpec = TOOL_BY_NAME.get("scc_clubhouse_directory")!;
+    const out = executeTool(dirSpec, {
+      zone_filter: url.searchParams.get("zone") || undefined,
+      affinity_filter: url.searchParams.get("affinity") || undefined,
+    });
+    sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/demo" && method === "GET") {
+    const toolParam = url.searchParams.get("tool") || "scc_agent_card_lint";
+    const demoSpec = TOOL_BY_NAME.get("scc_free_demo")!;
+    try {
+      const out = executeTool(demoSpec, { tool_name: toolParam });
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 404, { error: "UNKNOWN_TOOL", message: (err as Error).message });
+    }
+    return;
+  }
+
+  const sampleMatch = pathname.match(/^\/scc\/([a-z0-9-]+)\/sample$/);
+  if (sampleMatch && method === "GET") {
+    const slug = sampleMatch[1];
+    const spec = TOOL_BY_SLUG.get(slug);
+    if (!spec || !spec.paid) {
+      sendJson(res, 404, { error: "NOT_FOUND", message: `Unknown cabinet sample: ${slug}` });
+      return;
+    }
+    const demoSpec = TOOL_BY_NAME.get("scc_free_demo")!;
+    const out = executeTool(demoSpec, { tool_name: spec.toolName });
+    sendJson(res, 200, out);
+    return;
+  }
+
+  // 8. Paid x402 v2 Cabinet Routes (GET 402 crawler-compatible + POST /scc/<slug>)
+  const sccMatch = pathname.match(/^\/scc\/([a-z0-9-]+)$/);
+  if (sccMatch) {
+    const slug = sccMatch[1];
+    const spec = TOOL_BY_SLUG.get(slug);
+    if (!spec || !spec.paid) {
+      sendJson(res, 404, { error: "NOT_FOUND", message: `Unknown Starlight cabinet: ${slug}` });
+      return;
+    }
+
+    // Server-side retired payee guard (HTTP 403)
+    if (isRetiredPayTo(config.payTo, config)) {
+      sendJson(res, 403, {
+        error: "BOOTH_RETIRED",
+        message: "BOOTH RETIRED — ACCESS REFUSED.",
+      });
+      return;
+    }
+
+    const rawPaymentHeader =
+      getHeader(req, "payment-signature") || getHeader(req, "x-payment");
+
+    // Both unauthenticated GET (for Bazaar/x402scan crawlers) and unpaid POST return HTTP 402
+    if (method === "GET" || !rawPaymentHeader) {
+      const challenge = buildPaymentRequired({
+        config,
+        tool: spec,
+        transport: "http",
+      });
+      sendJson(res, 402, challenge, {
+        "PAYMENT-REQUIRED": encodeBase64Json(challenge),
+      });
+      return;
+    }
+
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "Method Not Allowed" }, { Allow: "GET, POST" });
+      return;
+    }
+
+    // Parse and validate JSON body BEFORE settling payment (never charge on malformed input!)
+    const parsedBody = await readJsonBody(req);
+    if (!parsedBody.ok) {
+      sendJson(res, 400, { error: "INVALID_JSON", message: parsedBody.error });
+      return;
+    }
+
+    const validation = validateToolInput(spec, parsedBody.data);
+    if (!validation.ok) {
+      sendJson(res, 422, {
+        error: "INVALID_INPUT",
+        message: "Input failed schema validation; payment was NOT settled.",
+        errors: validation.errors,
+      });
+      return;
+    }
+
+    const decodedPayment = decodePaymentHeader(rawPaymentHeader);
+    if (!decodedPayment) {
+      const challenge = buildPaymentRequired({
+        config,
+        tool: spec,
+        transport: "http",
+      });
+      sendJson(
+        res,
+        402,
+        { ...challenge, error: "INVALID_PAYMENT_SIGNATURE_HEADER" },
+        { "PAYMENT-REQUIRED": encodeBase64Json(challenge) },
+      );
+      return;
+    }
+
+    const args = parsedBody.data as Record<string, unknown>;
+    const reqDigest = sha256Hex(canonicalJson({ route: spec.httpPath, args }));
+    const idempotencyKey = getHeader(req, "idempotency-key");
+
+    const settled = await verifyAndSettlePayment({
+      config,
+      tool: spec,
+      payment: decodedPayment,
+      requestDigest: reqDigest,
+      idempotencyKey,
+      transport: "http",
+    });
+
+    if (settled.kind === "error") {
+      const extraHeaders: Record<string, string> = {};
+      if (settled.httpStatus === 402) {
+        const challenge = buildPaymentRequired({ config, tool: spec, transport: "http" });
+        extraHeaders["PAYMENT-REQUIRED"] = encodeBase64Json(challenge);
+      }
+      sendJson(
+        res,
+        settled.httpStatus,
+        { error: settled.code, message: settled.message },
+        extraHeaders,
+      );
+      return;
+    }
+
+    const receiptHeader = encodeBase64Json(settled.receipt);
+
+    if (settled.idempotentReplay && settled.cachedOutput) {
+      sendJson(res, 200, settled.cachedOutput, {
+        "PAYMENT-RESPONSE": receiptHeader,
+        "X-Payment-Idempotent-Replay": "1",
+      });
+      return;
+    }
+
+    try {
+      const output = executeTool(spec, args);
+      cacheSettledOutput(settled.fingerprint, output);
+      sendJson(res, 200, output, {
+        "PAYMENT-RESPONSE": receiptHeader,
+      });
+    } catch (err) {
+      sendJson(res, 500, {
+        error: "EXECUTION_ERROR",
+        message: (err as Error).message,
+      });
+    }
+    return;
+  }
+
+  sendJson(res, 404, {
+    error: "NOT_FOUND",
+    message: `Route ${method} ${pathname} not found at The Starlight Cartridge Club.`,
+    directory: `${config.publicBaseUrl}/scc/directory`,
+  });
+}

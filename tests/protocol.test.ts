@@ -1,0 +1,418 @@
+import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import { mkdtempSync, rmSync } from "node:fs";
+import path from "node:path";
+import { after, before, describe, it } from "node:test";
+import { PAID_STARTER_TOOLS } from "../src/catalog.ts";
+import { clearKeystoreCache } from "../src/keystore.ts";
+import { handleRequest } from "../src/router.ts";
+import { clearReplayStore, encodeBase64Json } from "../src/x402.ts";
+
+let server: Server;
+let baseUrl: string;
+let tempKeyDir: string;
+
+before(async () => {
+  tempKeyDir = mkdtempSync(path.join(process.cwd(), ".keystore-proto-"));
+  process.env.SCC_KEYSTORE_DIR = tempKeyDir;
+  process.env.SCC_DEMO_MODE = "true";
+  process.env.SCC_DEMO_SECRET = "test-demo-secret";
+  clearKeystoreCache();
+  clearReplayStore();
+
+  server = createServer((req, res) => {
+    void handleRequest(req, res);
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+  const addr = server.address() as { port: number };
+  baseUrl = `http://127.0.0.1:${addr.port}`;
+});
+
+after(async () => {
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  clearKeystoreCache();
+  clearReplayStore();
+  delete process.env.SCC_KEYSTORE_DIR;
+  delete process.env.SCC_DEMO_MODE;
+  delete process.env.SCC_DEMO_SECRET;
+  if (tempKeyDir) rmSync(tempKeyDir, { recursive: true, force: true });
+});
+
+function makeDemoPayment(nonce: string, amountMicroUsd: string, to?: string) {
+  return encodeBase64Json({
+    x402Version: 2,
+    demoToken: "test-demo-secret",
+    payload: {
+      signature: `0xsig_${nonce}`,
+      authorization: {
+        from: "0x1111111111111111111111111111111111111111",
+        to: to ?? "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+        value: amountMicroUsd,
+        nonce,
+      },
+    },
+  });
+}
+
+describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
+  it("serves 200 OK across /, /health, /server.json, /.well-known/x402, agent-card, x402-trust, jwks", async () => {
+    const htmlRes = await fetch(`${baseUrl}/`);
+    assert.equal(htmlRes.status, 200);
+    assert.match(await htmlRes.text(), /THE STARLIGHT CARTRIDGE CLUB/);
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    assert.equal(healthRes.status, 200);
+    const health = (await healthRes.json()) as Record<string, unknown>;
+    assert.equal(health.ok, true);
+    assert.equal(health.paid_tools_count, 10);
+    assert.equal(health.tools_count, 12);
+
+    const srvRes = await fetch(`${baseUrl}/server.json`);
+    assert.equal(srvRes.status, 200);
+    const srv = (await srvRes.json()) as Record<string, unknown>;
+    assert.equal(
+      srv.$schema,
+      "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    );
+    assert.ok(String(srv.description).length <= 100);
+
+    const x402Res = await fetch(`${baseUrl}/.well-known/x402`);
+    assert.equal(x402Res.status, 200);
+    const x402Manifest = (await x402Res.json()) as Record<string, unknown>;
+    assert.equal(x402Manifest.x402Version, 2);
+    assert.equal((x402Manifest.resources as unknown[]).length, 10);
+
+    const trustRes = await fetch(`${baseUrl}/.well-known/x402-trust.txt`);
+    assert.equal(trustRes.status, 200);
+    assert.match(await trustRes.text(), /^x402-trust-verification=v1:/);
+
+    const jwksRes = await fetch(`${baseUrl}/.well-known/jwks.json`);
+    assert.equal(jwksRes.status, 200);
+    const jwks = (await jwksRes.json()) as { keys: unknown[] };
+    assert.equal(jwks.keys.length, 2);
+
+    // Self-lint our own /.well-known/agent-card.json using SCC-01!
+    const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
+    assert.equal(cardRes.status, 200);
+    const card = (await cardRes.json()) as Record<string, unknown>;
+    assert.equal((card.skills as unknown[]).length, 12);
+
+    const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("self-lint-1", "2000"),
+      },
+      body: JSON.stringify({ agent_card: card, require_x402_extension: true }),
+    });
+    assert.equal(lintRes.status, 200);
+    const lintOut = (await lintRes.json()) as Record<string, unknown>;
+    assert.equal(lintOut.valid, true);
+  });
+});
+
+describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired Payee 403", () => {
+  it("serves free Beat-1 samples and GET+POST 402 challenges with Bazaar for all 10 paid tools", async () => {
+    for (const tool of PAID_STARTER_TOOLS) {
+      const sampleRes = await fetch(`${baseUrl}${tool.samplePath}`);
+      assert.equal(sampleRes.status, 200, `sample failed for ${tool.toolName}`);
+      const sampleJson = (await sampleRes.json()) as Record<string, unknown>;
+      assert.equal(sampleJson.demo_mode, true);
+      assert.equal(sampleJson.cost_sparks, 0);
+
+      for (const method of ["GET", "POST"] as const) {
+        const res = await fetch(`${baseUrl}${tool.httpPath}`, { method });
+        assert.equal(res.status, 402, `${method} ${tool.httpPath} should be 402`);
+        const header = res.headers.get("payment-required");
+        assert.ok(header, "Missing PAYMENT-REQUIRED header");
+        const decoded = JSON.parse(Buffer.from(header!, "base64").toString("utf8")) as {
+          x402Version: number;
+          accepts: Array<{ amount: string; network: string }>;
+          extensions: { bazaar: unknown };
+        };
+        assert.equal(decoded.x402Version, 2);
+        assert.equal(decoded.accepts[0].amount, String(tool.microUsd));
+        assert.equal(decoded.accepts[0].network, "eip155:8453");
+        assert.ok(decoded.extensions.bazaar);
+      }
+    }
+  });
+
+  it("enforces settle-after-validation (422), 409 replay rejection, idempotent replay, and 403 retired payee", async () => {
+    // 1. Malformed input must return 422 WITHOUT burning the payment nonce
+    const badRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+      },
+      body: JSON.stringify({ wrong_field: true }),
+    });
+    assert.equal(badRes.status, 422);
+
+    // 2. Same nonce now succeeds on valid input
+    const payload = {
+      payload_text: "Safe cabinet readout",
+      source_surface: "mcp_tool_description",
+    };
+    const okRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+        "Idempotency-Key": "idem-1",
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(okRes.status, 200);
+    assert.ok(okRes.headers.get("payment-response"));
+
+    // 3. Replaying same nonce WITH Idempotency-Key and identical body -> 200 cached replay
+    const idemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+        "Idempotency-Key": "idem-1",
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(idemRes.status, 200);
+    assert.equal(idemRes.headers.get("x-payment-idempotent-replay"), "1");
+
+    // 4. Replaying same spent nonce on DIFFERENT payload -> 409 Conflict (TAP-CODE ALREADY PUNCHED)
+    const replayRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+      },
+      body: JSON.stringify({
+        payload_text: "Second attempt with spent tap-code",
+        source_surface: "a2a_artifact",
+      }),
+    });
+    assert.equal(replayRes.status, 409);
+
+    // 5. Retired payee address -> 403 Forbidden
+    const retiredRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment(
+          "nonce-retired",
+          "9000",
+          "0x000000000000000000000000000000000000dead",
+        ),
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(retiredRes.status, 403);
+  });
+});
+
+describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 12 tools, and runs unpaid->paid call", async () => {
+    for (const p of ["/mcp", "/mcp/"]) {
+      const getRes = await fetch(`${baseUrl}${p}`);
+      assert.equal(getRes.status, 200);
+      const card = (await getRes.json()) as Record<string, unknown>;
+      assert.equal((card.tools as unknown[]).length, 12);
+    }
+
+    const listRes = await fetch(`${baseUrl}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+    });
+    assert.equal(listRes.status, 200);
+    const listJson = (await listRes.json()) as {
+      result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
+    };
+    assert.equal(listJson.result.tools.length, 12);
+    for (const t of listJson.result.tools) {
+      assert.ok(t.inputSchema);
+      assert.ok(t.outputSchema);
+      assert.ok(t.annotations);
+    }
+
+    // Unpaid MCP tools/call -> isError: true + structuredContent challenge
+    const unpaidRes = await fetch(`${baseUrl}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: {
+          name: "scc_dsse_attestation_wrap",
+          arguments: {
+            payloadObject: { hello: "room402" },
+            payloadType: "application/vnd.a2a.artifact+json",
+          },
+        },
+      }),
+    });
+    const unpaidJson = (await unpaidRes.json()) as {
+      result: { isError: boolean; structuredContent: { x402Version: number; accepts: Array<{ amount: string }> } };
+    };
+    assert.equal(unpaidJson.result.isError, true);
+    assert.equal(unpaidJson.result.structuredContent.x402Version, 2);
+    assert.equal(unpaidJson.result.structuredContent.accepts[0].amount, "160000");
+
+    // Paid MCP tools/call -> isError: false + structuredContent + _meta["x402/payment-response"]
+    const paidRes = await fetch(`${baseUrl}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "scc_dsse_attestation_wrap",
+          arguments: {
+            payloadObject: { hello: "room402" },
+            payloadType: "application/vnd.a2a.artifact+json",
+          },
+          _meta: {
+            "x402/payment": {
+              x402Version: 2,
+              demoToken: "test-demo-secret",
+              payload: {
+                signature: "0xmcp_sig_1",
+                authorization: {
+                  from: "0x2222222222222222222222222222222222222222",
+                  value: "160000",
+                  nonce: "mcp-dsse-1",
+                },
+              },
+            },
+          },
+        },
+      }),
+    });
+    const paidJson = (await paidRes.json()) as {
+      result: {
+        isError: boolean;
+        structuredContent: { selfVerified: boolean; keyId: string };
+        _meta: { "x402/payment-response": { success: boolean } };
+      };
+    };
+    assert.equal(paidJson.result.isError, false);
+    assert.equal(paidJson.result.structuredContent.selfVerified, true);
+    assert.equal(paidJson.result._meta["x402/payment-response"].success, true);
+  });
+});
+
+describe("A2A JSON-RPC (/a2a) v0.3 & v1.0 + a2a-x402 v0.2 Flow", () => {
+  it("transitions unpaid message/send from input-required to completed with Artifact + receipt", async () => {
+    const unpaid = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 10,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: {
+                  skill: "scc-quorum-adjudicate",
+                  input: {
+                    candidateArtifacts: [
+                      { agentId: "a1", artifactPayload: { ok: true }, weight: 1 },
+                      { agentId: "a2", artifactPayload: { ok: true }, weight: 1 },
+                    ],
+                    consensusRule: "unanimous",
+                  },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    const unpaidJson = (await unpaid.json()) as {
+      result: {
+        id: string;
+        status: {
+          state: string;
+          message: { metadata: Record<string, unknown> };
+        };
+      };
+    };
+    assert.equal(unpaidJson.result.status.state, "input-required");
+    assert.equal(
+      unpaidJson.result.status.message.metadata["x402.payment.status"],
+      "payment-required",
+    );
+
+    const taskId = unpaidJson.result.id;
+
+    // Paid continuation using A2A v1.0 alias SendMessage
+    const paid = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 11,
+        method: "SendMessage",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            taskId,
+            parts: [{ kind: "text", text: "Payment attached" }],
+            metadata: {
+              "x402.payment.status": "payment-submitted",
+              "x402.payment.payload": {
+                x402Version: 2,
+                demoToken: "test-demo-secret",
+                payload: {
+                  signature: "0xa2a_sig_1",
+                  authorization: {
+                    from: "0x3333333333333333333333333333333333333333",
+                    value: "100000",
+                    nonce: "a2a-quorum-1",
+                  },
+                },
+              },
+            },
+          },
+        },
+      }),
+    });
+    const paidJson = (await paid.json()) as {
+      result: {
+        status: {
+          state: string;
+          message: { metadata: { "x402.payment.receipts": unknown[] } };
+        };
+        artifacts: Array<{ parts: Array<{ kind: string; data?: { quorumReached: boolean } }> }>;
+      };
+    };
+    assert.equal(paidJson.result.status.state, "completed");
+    assert.equal(paidJson.result.status.message.metadata["x402.payment.receipts"].length, 1);
+    assert.equal(paidJson.result.artifacts[0].parts[0].data?.quorumReached, true);
+
+    // Fetch task using v1.0 GetTask alias
+    const getRes = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 12,
+        method: "GetTask",
+        params: { id: taskId },
+      }),
+    });
+    const getJson = (await getRes.json()) as { result: { status: { state: string } } };
+    assert.equal(getJson.result.status.state, "completed");
+  });
+});

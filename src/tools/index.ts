@@ -1,0 +1,185 @@
+import {
+  PAID_STARTER_TOOLS,
+  TOOL_BY_NAME,
+  TOOL_BY_SLUG,
+  type StarlightToolSpec,
+} from "../catalog.ts";
+import { MICRO_USD_PER_SPARK, MICRO_USD_PER_TOKEN, SPARKS_PER_TOKEN } from "../config.ts";
+import { runAgentCardLint, type AgentCardLintInput } from "./scc01-agent-card-lint.ts";
+import { runPassAttest, type PassAttestInput } from "./scc02-pass-attest.ts";
+import {
+  runPromptInjectionScan,
+  type PromptInjectionInput,
+} from "./scc07-prompt-injection-scan.ts";
+import {
+  runSchemaDriftDiff,
+  type SchemaDriftInput,
+} from "./scc10-schema-drift-diff.ts";
+import {
+  runStructuredRedact,
+  type StructuredRedactInput,
+} from "./scc12-structured-redact.ts";
+import {
+  runDagPlanCompile,
+  type DagPlanCompileInput,
+} from "./scc21-dag-plan-compile.ts";
+import {
+  runReceiptMerkleBatch,
+  type ReceiptMerkleBatchInput,
+} from "./scc26-receipt-merkle-batch.ts";
+import {
+  runSpendVelocityBreaker,
+  type SpendVelocityBreakerInput,
+} from "./scc35-spend-velocity-breaker.ts";
+import {
+  runQuorumAdjudicate,
+  type QuorumAdjudicateInput,
+} from "./scc39-quorum-adjudicate.ts";
+import {
+  runDsseAttestationWrap,
+  type DsseAttestationWrapInput,
+} from "./scc44-dsse-attestation-wrap.ts";
+
+export interface ValidationResult {
+  ok: boolean;
+  errors: string[];
+}
+
+export function validateToolInput(
+  spec: StarlightToolSpec,
+  rawArgs: unknown,
+): ValidationResult {
+  if (!rawArgs || typeof rawArgs !== "object" || Array.isArray(rawArgs)) {
+    return { ok: false, errors: ["Input must be a JSON object."] };
+  }
+  const args = rawArgs as Record<string, unknown>;
+  const errors: string[] = [];
+  const schema = spec.inputSchema;
+
+  for (const reqKey of schema.required ?? []) {
+    if (args[reqKey] === undefined || args[reqKey] === null) {
+      errors.push(`Missing required field "${reqKey}".`);
+    }
+  }
+
+  if (schema.additionalProperties === false) {
+    for (const k of Object.keys(args)) {
+      if (!(k in schema.properties)) {
+        errors.push(`Unexpected property "${k}" (additionalProperties: false).`);
+      }
+    }
+  }
+
+  for (const [k, prop] of Object.entries(schema.properties)) {
+    if (args[k] === undefined) continue;
+    const val = args[k];
+    const t = prop.type;
+    if (t === "string" && typeof val !== "string") {
+      errors.push(`Field "${k}" must be a string.`);
+    } else if (t === "boolean" && typeof val !== "boolean") {
+      errors.push(`Field "${k}" must be a boolean.`);
+    } else if (t === "integer" && (typeof val !== "number" || !Number.isInteger(val))) {
+      errors.push(`Field "${k}" must be an integer.`);
+    } else if (t === "number" && (typeof val !== "number" || !Number.isFinite(val))) {
+      errors.push(`Field "${k}" must be a finite number.`);
+    } else if (t === "array" && !Array.isArray(val)) {
+      errors.push(`Field "${k}" must be an array.`);
+    } else if (t === "object" && (typeof val !== "object" || val === null || Array.isArray(val))) {
+      errors.push(`Field "${k}" must be an object.`);
+    }
+
+    if (Array.isArray(prop.enum) && !prop.enum.includes(val)) {
+      errors.push(`Field "${k}" must be one of: ${prop.enum.join(", ")}.`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+export function executeTool(
+  spec: StarlightToolSpec,
+  args: Record<string, unknown>,
+): Record<string, unknown> {
+  switch (spec.toolName) {
+    case "scc_agent_card_lint":
+      return runAgentCardLint(args as unknown as AgentCardLintInput);
+    case "scc_pass_attest":
+      return runPassAttest(args as unknown as PassAttestInput);
+    case "scc_prompt_injection_scan":
+      return runPromptInjectionScan(args as unknown as PromptInjectionInput);
+    case "scc_schema_drift_diff":
+      return runSchemaDriftDiff(args as unknown as SchemaDriftInput);
+    case "scc_structured_redact":
+      return runStructuredRedact(args as unknown as StructuredRedactInput);
+    case "scc_dag_plan_compile":
+      return runDagPlanCompile(args as unknown as DagPlanCompileInput);
+    case "scc_receipt_merkle_batch":
+      return runReceiptMerkleBatch(args as unknown as ReceiptMerkleBatchInput);
+    case "scc_spend_velocity_breaker":
+      return runSpendVelocityBreaker(args as unknown as SpendVelocityBreakerInput);
+    case "scc_quorum_adjudicate":
+      return runQuorumAdjudicate(args as unknown as QuorumAdjudicateInput);
+    case "scc_dsse_attestation_wrap":
+      return runDsseAttestationWrap(args as unknown as DsseAttestationWrapInput);
+    case "scc_clubhouse_directory": {
+      const zoneFilter =
+        typeof args.zone_filter === "string" ? args.zone_filter.toLowerCase() : "";
+      const affFilter =
+        typeof args.affinity_filter === "string" ? args.affinity_filter.toLowerCase() : "";
+      const cabinets = PAID_STARTER_TOOLS.filter((t) => {
+        if (zoneFilter && !t.zone.toLowerCase().includes(zoneFilter)) return false;
+        if (affFilter && !t.affinity.toLowerCase().includes(affFilter)) return false;
+        return true;
+      }).map((t) => ({
+        call_id: t.callId,
+        display_name: t.displayName,
+        tool_name: t.toolName,
+        http_path: t.httpPath,
+        sample_path: t.samplePath,
+        a2a_skill_id: t.a2aSkillId,
+        zone: t.zone,
+        affinity: t.affinity,
+        timing: t.timing,
+        min_rank_tier: t.minRankTier,
+        sparks: t.sparks,
+        tokens: t.tokensFormatted,
+        micro_usd: String(t.microUsd),
+        usd: t.usdFormatted,
+      }));
+      return {
+        clubhouse: "The Starlight Cartridge Club",
+        unit_system: {
+          spark_micro_usd: MICRO_USD_PER_SPARK,
+          token_sparks: SPARKS_PER_TOKEN,
+          token_micro_usd: MICRO_USD_PER_TOKEN,
+        },
+        cabinets,
+        total_paid_cabinets: cabinets.length,
+      };
+    }
+    case "scc_free_demo": {
+      const target = String(args.tool_name ?? "").trim();
+      const targetSpec =
+        TOOL_BY_NAME.get(target) ?? TOOL_BY_SLUG.get(target);
+      if (!targetSpec || !targetSpec.paid) {
+        throw new Error(
+          `Unknown paid tool "${target}". Try one of: ${PAID_STARTER_TOOLS.map((t) => t.toolName).join(", ")}`,
+        );
+      }
+      const sampleOutput = executeTool(targetSpec, targetSpec.inputExample);
+      return {
+        demo_mode: true,
+        tool_name: targetSpec.toolName,
+        call_id: targetSpec.callId,
+        display_name: targetSpec.displayName,
+        cost_sparks: 0,
+        live_price_sparks: targetSpec.sparks,
+        live_price_usd: targetSpec.usdFormatted,
+        sample_input: targetSpec.inputExample,
+        sample_output: sampleOutput,
+      };
+    }
+    default:
+      throw new Error(`Unsupported tool: ${spec.toolName}`);
+  }
+}

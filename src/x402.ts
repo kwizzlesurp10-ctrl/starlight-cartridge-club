@@ -1,0 +1,539 @@
+import { createHash, createPrivateKey, randomBytes, sign as cryptoSign } from "node:crypto";
+import { PAID_STARTER_TOOLS, FREE_DISCOVERY_TOOLS, type StarlightToolSpec } from "./catalog.ts";
+import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
+import { canonicalJson } from "./tools/canonical.ts";
+
+export interface PaymentAccept {
+  scheme: "exact";
+  network: string;
+  amount: string;
+  asset: string;
+  payTo: string;
+  maxTimeoutSeconds: number;
+  extra: { name: "USD Coin"; version: "2" };
+}
+
+export interface PaymentRequired {
+  x402Version: 2;
+  error: "PAYMENT_REQUIRED";
+  accepts: PaymentAccept[];
+  resource: {
+    url: string;
+    description: string;
+    mimeType: "application/json";
+    serviceName: string;
+    tags: string[];
+  };
+  extensions: {
+    bazaar: {
+      info: Record<string, unknown>;
+      schema: Record<string, unknown>;
+    };
+  };
+}
+
+export interface SettlementReceipt {
+  success: boolean;
+  network: string;
+  transaction: string;
+  payer: string;
+  amount: string;
+  payTo: string;
+  settledAt: string;
+  facilitator: string;
+}
+
+export type PaymentCheckResult =
+  | {
+      kind: "ok";
+      receipt: SettlementReceipt;
+      idempotentReplay: boolean;
+      cachedOutput?: Record<string, unknown>;
+      fingerprint: string;
+    }
+  | {
+      kind: "error";
+      httpStatus: 402 | 403 | 409 | 502;
+      code: string;
+      message: string;
+    };
+
+interface SettledRecord {
+  fingerprint: string;
+  requestDigest: string;
+  receipt: SettlementReceipt;
+  output?: Record<string, unknown>;
+}
+
+const settledByFingerprint = new Map<string, SettledRecord>();
+const settledByTxKey = new Map<string, SettledRecord>();
+
+export function clearReplayStore(): void {
+  settledByFingerprint.clear();
+  settledByTxKey.clear();
+}
+
+export function cacheSettledOutput(
+  fingerprint: string,
+  output: Record<string, unknown>,
+): void {
+  const rec = settledByFingerprint.get(fingerprint);
+  if (rec) rec.output = output;
+}
+
+export function buildPaymentRequired(opts: {
+  config: RuntimeConfig;
+  tool: StarlightToolSpec;
+  transport: "http" | "mcp" | "a2a";
+}): PaymentRequired {
+  const { config, tool, transport } = opts;
+  const resourceUrl =
+    transport === "mcp"
+      ? `mcp://tool/${tool.toolName}`
+      : transport === "a2a"
+        ? `${config.publicBaseUrl}/a2a#${tool.a2aSkillId}`
+        : `${config.publicBaseUrl}${tool.httpPath}`;
+
+  const bazaarInfo =
+    transport === "mcp"
+      ? {
+          toolName: tool.toolName,
+          description: tool.description.slice(0, 500),
+          transport: "streamable-http",
+          input: tool.inputExample,
+          output: { type: "json", example: tool.outputExample },
+        }
+      : {
+          input: {
+            type: "http",
+            method: "POST",
+            bodyType: "json",
+            body: tool.inputExample,
+          },
+          output: {
+            type: "json",
+            example: tool.outputExample,
+          },
+        };
+
+  return {
+    x402Version: 2,
+    error: "PAYMENT_REQUIRED",
+    accepts: [
+      {
+        scheme: "exact",
+        network: config.network,
+        amount: String(tool.microUsd),
+        asset: config.asset,
+        payTo: config.payTo,
+        maxTimeoutSeconds: 60,
+        extra: { name: "USD Coin", version: "2" },
+      },
+    ],
+    resource: {
+      url: resourceUrl,
+      description: tool.description.slice(0, 500),
+      mimeType: "application/json",
+      serviceName: tool.serviceName.slice(0, 32),
+      tags: tool.tags.slice(0, 5),
+    },
+    extensions: {
+      bazaar: {
+        info: bazaarInfo,
+        schema: {
+          input: tool.inputSchema,
+          output: tool.outputSchema,
+        },
+      },
+    },
+  };
+}
+
+export function encodeBase64Json(obj: unknown): string {
+  return Buffer.from(JSON.stringify(obj), "utf8").toString("base64");
+}
+
+export function decodePaymentHeader(raw: string | undefined): unknown | null {
+  if (!raw || !raw.trim()) return null;
+  const trimmed = raw.trim();
+  try {
+    const jsonStr = trimmed.startsWith("{")
+      ? trimmed
+      : Buffer.from(trimmed, "base64").toString("utf8");
+    return JSON.parse(jsonStr);
+  } catch {
+    return null;
+  }
+}
+
+export function buildWellKnownX402(config: RuntimeConfig): Record<string, unknown> {
+  const resources = PAID_STARTER_TOOLS.map(
+    (t) => `${config.publicBaseUrl}${t.httpPath}`,
+  );
+
+  const resource_details = [
+    ...FREE_DISCOVERY_TOOLS.map((t) => ({
+      call_id: t.callId,
+      tool_name: t.toolName,
+      url: `${config.publicBaseUrl}${t.httpPath}`,
+      method: "GET",
+      price: "free",
+      price_usdc: "0",
+      amount: "0",
+      sparks: 0,
+      tokens: "0.00",
+      zone: t.zone,
+      affinity: t.affinity,
+      timing: t.timing,
+      min_rank_tier: t.minRankTier,
+      description: t.description,
+    })),
+    ...PAID_STARTER_TOOLS.map((t) => ({
+      call_id: t.callId,
+      tool_name: t.toolName,
+      url: `${config.publicBaseUrl}${t.httpPath}`,
+      sample_url: `${config.publicBaseUrl}${t.samplePath}`,
+      method: "POST",
+      get_402_supported: true,
+      price: t.usdFormatted,
+      price_usdc: (t.microUsd / 1_000_000).toFixed(6),
+      amount: String(t.microUsd),
+      sparks: t.sparks,
+      tokens: t.tokensFormatted,
+      zone: t.zone,
+      affinity: t.affinity,
+      timing: t.timing,
+      min_rank_tier: t.minRankTier,
+      description: t.description,
+    })),
+  ];
+
+  const items = PAID_STARTER_TOOLS.map((t) => ({
+    resource: `${config.publicBaseUrl}${t.httpPath}`,
+    type: "http",
+    x402Version: 2,
+    accepts: [
+      {
+        scheme: "exact",
+        network: config.network,
+        asset: config.asset,
+        amount: String(t.microUsd),
+        price: t.usdFormatted,
+        payTo: config.payTo,
+      },
+    ],
+    description: t.description,
+    mimeType: "application/json",
+  }));
+
+  return {
+    version: 1,
+    x402_version: 2,
+    x402Version: 2,
+    service: config.serviceName,
+    slug: config.slug,
+    service_version: config.version,
+    base_url: config.publicBaseUrl,
+    networks: [config.network],
+    asset: config.asset,
+    payTo: config.payTo,
+    unit_system: {
+      spark_micro_usd: 500,
+      token_sparks: 20,
+      token_micro_usd: 10000,
+    },
+    resources,
+    resource_details,
+    items,
+  };
+}
+
+const PKCS8_ED25519_PREFIX = Buffer.from(
+  "302e020100300506032b657004220420",
+  "hex",
+);
+
+function generateCdpJwt(opts: {
+  apiKeyId: string;
+  apiKeySecret: string;
+  method: string;
+  host: string;
+  path: string;
+}): string {
+  const raw = Buffer.from(opts.apiKeySecret, "base64");
+  const der = Buffer.concat([PKCS8_ED25519_PREFIX, raw.subarray(0, 32)]);
+  const key = createPrivateKey({ key: der, format: "der", type: "pkcs8" });
+  const now = Math.floor(Date.now() / 1000);
+  const header = {
+    alg: "EdDSA",
+    typ: "JWT",
+    kid: opts.apiKeyId,
+    nonce: randomBytes(16).toString("hex"),
+  };
+  const payload = {
+    sub: opts.apiKeyId,
+    iss: "cdp",
+    aud: ["cdp_service"],
+    nbf: now,
+    exp: now + 120,
+    uri: `${opts.method} ${opts.host}${opts.path}`,
+  };
+  const h64 = Buffer.from(JSON.stringify(header)).toString("base64url");
+  const p64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = cryptoSign(null, Buffer.from(`${h64}.${p64}`), key).toString("base64url");
+  return `${h64}.${p64}.${sig}`;
+}
+
+function buildFacilitatorHeaders(
+  config: RuntimeConfig,
+  method: string,
+  suffix: string,
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  if (
+    config.facilitatorKind === "cdp" &&
+    config.cdpApiKeyId &&
+    config.cdpApiKeySecret
+  ) {
+    const parsed = new URL(config.facilitatorUrl);
+    const fullPath = `${parsed.pathname.replace(/\/$/, "")}${suffix}`;
+    headers.Authorization = `Bearer ${generateCdpJwt({
+      apiKeyId: config.cdpApiKeyId,
+      apiKeySecret: config.cdpApiKeySecret,
+      method,
+      host: parsed.host,
+      path: fullPath,
+    })}`;
+  }
+  return headers;
+}
+
+function extractPaymentFingerprint(paymentObj: Record<string, unknown>): string {
+  const inner =
+    paymentObj.payload && typeof paymentObj.payload === "object"
+      ? (paymentObj.payload as Record<string, unknown>)
+      : paymentObj;
+  const sig = typeof inner.signature === "string" ? inner.signature : "";
+  const auth =
+    inner.authorization && typeof inner.authorization === "object"
+      ? (inner.authorization as Record<string, unknown>)
+      : {};
+  const nonce = typeof auth.nonce === "string" ? auth.nonce : "";
+  const from = typeof auth.from === "string" ? auth.from : "";
+  const basis = sig || nonce ? `${from}:${nonce}:${sig}` : canonicalJson(paymentObj);
+  return createHash("sha256").update(basis, "utf8").digest("hex");
+}
+
+function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null {
+  const inner =
+    paymentObj.payload && typeof paymentObj.payload === "object"
+      ? (paymentObj.payload as Record<string, unknown>)
+      : paymentObj;
+  const auth =
+    inner.authorization && typeof inner.authorization === "object"
+      ? (inner.authorization as Record<string, unknown>)
+      : {};
+  if (typeof auth.to === "string" && auth.to.trim()) return auth.to.trim();
+  if (typeof paymentObj.payTo === "string" && paymentObj.payTo.trim()) {
+    return paymentObj.payTo.trim();
+  }
+  return null;
+}
+
+export async function verifyAndSettlePayment(opts: {
+  config: RuntimeConfig;
+  tool: StarlightToolSpec;
+  payment: unknown;
+  requestDigest: string;
+  idempotencyKey?: string;
+  transport: "http" | "mcp" | "a2a";
+}): Promise<PaymentCheckResult> {
+  const { config, tool, payment, requestDigest, idempotencyKey, transport } = opts;
+
+  if (isRetiredPayTo(config.payTo, config)) {
+    return {
+      kind: "error",
+      httpStatus: 403,
+      code: "BOOTH_RETIRED",
+      message: "BOOTH RETIRED — ACCESS REFUSED (configured payTo is on the retired-wallet blocklist).",
+    };
+  }
+
+  if (!payment || typeof payment !== "object" || Array.isArray(payment)) {
+    return {
+      kind: "error",
+      httpStatus: 402,
+      code: "INVALID_PAYMENT_PAYLOAD",
+      message: "Payment header must decode to a valid x402 v2 PaymentPayload JSON object.",
+    };
+  }
+
+  const paymentObj = payment as Record<string, unknown>;
+  const targetPayTo = extractTargetPayTo(paymentObj);
+  if (targetPayTo && isRetiredPayTo(targetPayTo, config)) {
+    return {
+      kind: "error",
+      httpStatus: 403,
+      code: "BOOTH_RETIRED",
+      message: "BOOTH RETIRED — ACCESS REFUSED (target payTo address is retired).",
+    };
+  }
+
+  const fingerprint = extractPaymentFingerprint(paymentObj);
+  const existing = settledByFingerprint.get(fingerprint);
+  if (existing) {
+    if (idempotencyKey && existing.requestDigest === requestDigest && existing.output) {
+      return {
+        kind: "ok",
+        receipt: existing.receipt,
+        idempotentReplay: true,
+        cachedOutput: existing.output,
+        fingerprint,
+      };
+    }
+    return {
+      kind: "error",
+      httpStatus: 409,
+      code: "TAP_CODE_ALREADY_PUNCHED",
+      message:
+        "TAP-CODE ALREADY PUNCHED — DUPLICATE REJECTED. This payment authorization was already settled; mint a fresh payment signature for a new play.",
+    };
+  }
+
+  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
+
+  // Explicit opt-in Demo/Test verifier (strictly OFF unless SCC_DEMO_MODE=true)
+  if (config.demoMode && paymentObj.demoToken === config.demoBearerSecret) {
+    const inner =
+      paymentObj.payload && typeof paymentObj.payload === "object"
+        ? (paymentObj.payload as Record<string, unknown>)
+        : {};
+    const auth =
+      inner.authorization && typeof inner.authorization === "object"
+        ? (inner.authorization as Record<string, unknown>)
+        : {};
+    const valueStr = String(auth.value ?? requirement.amount);
+    if (BigInt(valueStr) < BigInt(requirement.amount)) {
+      return {
+        kind: "error",
+        httpStatus: 402,
+        code: "INSUFFICIENT_PAYMENT_AMOUNT",
+        message: `Authorized amount ${valueStr} µUSD is below required ${requirement.amount} µUSD.`,
+      };
+    }
+    const payer =
+      typeof auth.from === "string" && auth.from
+        ? auth.from
+        : "0xDemoPlayer000000000000000000000000000402";
+    const txHash = `0x${createHash("sha256")
+      .update(`demo:${fingerprint}:${tool.toolName}`)
+      .digest("hex")}`;
+
+    const txKey = `${config.network}::${txHash}`;
+    if (settledByTxKey.has(txKey)) {
+      return {
+        kind: "error",
+        httpStatus: 409,
+        code: "TAP_CODE_ALREADY_PUNCHED",
+        message: "Settlement (network, txHash) already recorded.",
+      };
+    }
+
+    const receipt: SettlementReceipt = {
+      success: true,
+      network: config.network,
+      transaction: txHash,
+      payer,
+      amount: requirement.amount,
+      payTo: config.payTo,
+      settledAt: new Date().toISOString(),
+      facilitator: "demo-local",
+    };
+
+    const record: SettledRecord = { fingerprint, requestDigest, receipt };
+    settledByFingerprint.set(fingerprint, record);
+    settledByTxKey.set(txKey, record);
+    return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
+  }
+
+  // Live x402 v2 Facilitator verify + settle
+  const baseUrl = config.facilitatorUrl.replace(/\/$/, "");
+  const body = JSON.stringify({
+    x402Version: 2,
+    paymentPayload: paymentObj,
+    paymentRequirements: requirement,
+  });
+
+  try {
+    const verifyRes = await fetch(`${baseUrl}/verify`, {
+      method: "POST",
+      headers: buildFacilitatorHeaders(config, "POST", "/verify"),
+      body,
+    });
+    const verifyJson = (await verifyRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!verifyRes.ok || verifyJson.isValid === false) {
+      return {
+        kind: "error",
+        httpStatus: 402,
+        code: "FACILITATOR_VERIFY_FAILED",
+        message:
+          String(verifyJson.invalidReason || verifyJson.error || "Facilitator rejected payment verification."),
+      };
+    }
+
+    const settleRes = await fetch(`${baseUrl}/settle`, {
+      method: "POST",
+      headers: buildFacilitatorHeaders(config, "POST", "/settle"),
+      body,
+    });
+    const settleJson = (await settleRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!settleRes.ok || settleJson.success === false) {
+      return {
+        kind: "error",
+        httpStatus: 402,
+        code: "FACILITATOR_SETTLE_FAILED",
+        message:
+          String(settleJson.errorReason || settleJson.error || "Facilitator failed to settle payment."),
+      };
+    }
+
+    const txHash = String(
+      settleJson.transaction || settleJson.txHash || `0x${fingerprint}`,
+    );
+    const txKey = `${config.network}::${txHash.toLowerCase()}`;
+    if (settledByTxKey.has(txKey)) {
+      return {
+        kind: "error",
+        httpStatus: 409,
+        code: "TAP_CODE_ALREADY_PUNCHED",
+        message: "Duplicate (network, txHash) settlement rejected.",
+      };
+    }
+
+    const receipt: SettlementReceipt = {
+      success: true,
+      network: String(settleJson.network || config.network),
+      transaction: txHash,
+      payer: String(settleJson.payer || verifyJson.payer || "unknown"),
+      amount: requirement.amount,
+      payTo: config.payTo,
+      settledAt: new Date().toISOString(),
+      facilitator: config.facilitatorKind,
+    };
+
+    const record: SettledRecord = { fingerprint, requestDigest, receipt };
+    settledByFingerprint.set(fingerprint, record);
+    settledByTxKey.set(txKey, record);
+    return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
+  } catch (err) {
+    return {
+      kind: "error",
+      httpStatus: 502,
+      code: "FACILITATOR_UNREACHABLE",
+      message: `Unable to reach x402 facilitator (${config.facilitatorKind}): ${(err as Error).message}`,
+    };
+  }
+}

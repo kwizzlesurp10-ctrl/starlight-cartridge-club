@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kwizzlesurp10-ctrl/starlight-cartridge-club",
+  "description": "Starlight Cartridge Club x402 MCP on Base USDC: 10 A2A safety, lint, DAG, quorum & DSSE tools.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/kwizzlesurp10-ctrl/starlight-cartridge-club",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://starlight-cartridge-club.vercel.app/mcp"
+    }
+  ]
+}
