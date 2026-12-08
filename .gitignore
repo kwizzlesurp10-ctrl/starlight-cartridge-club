@@ -7,3 +7,4 @@ dist/
 .keystore/
 *.pem
 *.log
+.vercel

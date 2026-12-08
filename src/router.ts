@@ -161,7 +161,15 @@ export async function handleRequest(
   const origin = getRequestOrigin(req);
   const config = getConfig(origin);
   const url = new URL(req.url || "/", config.publicBaseUrl);
-  const pathname = url.pathname;
+  const rewrittenPath = url.searchParams.get("__scc_path");
+  if (rewrittenPath !== null) {
+    url.searchParams.delete("__scc_path");
+  }
+  const pathname = rewrittenPath
+    ? rewrittenPath.startsWith("/")
+      ? rewrittenPath
+      : `/${rewrittenPath}`
+    : url.pathname;
 
   if (method === "OPTIONS") {
     setCorsHeaders(res);

@@ -69,6 +69,19 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     assert.equal(health.paid_tools_count, 10);
     assert.equal(health.tools_count, 12);
 
+    // Verify Vercel rewrite path reconstruction (?__scc_path=...)
+    const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
+    assert.equal(rewriteRes.status, 200);
+    const rewriteHealth = (await rewriteRes.json()) as Record<string, unknown>;
+    assert.equal(rewriteHealth.ok, true);
+
+    const rewriteDemo = await fetch(
+      `${baseUrl}/api/index?__scc_path=/scc/demo&tool=scc_pass_attest`,
+    );
+    assert.equal(rewriteDemo.status, 200);
+    const rewriteDemoJson = (await rewriteDemo.json()) as Record<string, unknown>;
+    assert.equal(rewriteDemoJson.tool_name, "scc_pass_attest");
+
     const srvRes = await fetch(`${baseUrl}/server.json`);
     assert.equal(srvRes.status, 200);
     const srv = (await srvRes.json()) as Record<string, unknown>;
