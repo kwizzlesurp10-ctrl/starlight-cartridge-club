@@ -59,12 +59,20 @@ export async function recordSettlementEntry(entry: SettlementFeedEntry): Promise
   await redisRequest(redis, `/ltrim/${feedKey}/0/${MAX_ENTRIES - 1}`);
 }
 
+export interface HotCabinetStats {
+  callId: string;
+  toolName: string;
+  displayName: string;
+  playCount: number;
+}
+
 export async function getSettlementFeed(limit = 12): Promise<{
   entries: SettlementFeedEntry[];
   aggregates: {
     sampleCount: number;
     totalMicroUsdInSample: string;
     byTransport: Record<string, number>;
+    hotCabinets: HotCabinetStats[];
   };
   backend: "memory" | "memory+upstash";
 }> {
@@ -107,6 +115,7 @@ export async function getSettlementFeed(limit = 12): Promise<{
 
   let total = 0n;
   const byTransport: Record<string, number> = {};
+  const byTool = new Map<string, HotCabinetStats>();
   for (const e of entries) {
     try {
       total += BigInt(e.amountMicroUsd);
@@ -114,7 +123,20 @@ export async function getSettlementFeed(limit = 12): Promise<{
       /* ignore */
     }
     byTransport[e.transport] = (byTransport[e.transport] ?? 0) + 1;
+    const existing = byTool.get(e.toolName);
+    if (existing) {
+      existing.playCount += 1;
+    } else {
+      byTool.set(e.toolName, {
+        callId: e.callId,
+        toolName: e.toolName,
+        displayName: e.displayName,
+        playCount: 1,
+      });
+    }
   }
+
+  const hotCabinets = [...byTool.values()].sort((a, b) => b.playCount - a.playCount);
 
   return {
     entries,
@@ -122,6 +144,7 @@ export async function getSettlementFeed(limit = 12): Promise<{
       sampleCount: entries.length,
       totalMicroUsdInSample: total.toString(),
       byTransport,
+      hotCabinets,
     },
     backend,
   };

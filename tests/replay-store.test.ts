@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import {
   clearReplayStore,
   getByFingerprint,
+  memoryRecordSettled,
   ReplayStoreUnavailableError,
   saveSettled,
 } from "../src/replay-store.ts";
@@ -70,5 +71,30 @@ describe("replay-store fail-closed Redis reads", () => {
     };
     assert.equal(await saveSettled("fp-one", "tx-one", rec), "saved");
     assert.equal(await saveSettled("fp-one", "tx-two", rec), "duplicate");
+  });
+
+  it("memoryRecordSettled makes getByFingerprint see receipt without Redis", async () => {
+    const savedUrl = process.env.SCC_UPSTASH_REDIS_REST_URL;
+    const savedToken = process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+    delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    clearReplayStore();
+    try {
+      const rec = {
+        fingerprint: "fp-mem",
+        requestDigest: "digest-m",
+        receipt: sampleReceipt(),
+      };
+      memoryRecordSettled("fp-mem", "tx-mem", rec);
+      const found = await getByFingerprint("fp-mem");
+      assert.ok(found);
+      assert.equal(found?.receipt.transaction, "0xabc");
+    } finally {
+      if (savedUrl) process.env.SCC_UPSTASH_REDIS_REST_URL = savedUrl;
+      else delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+      if (savedToken) process.env.SCC_UPSTASH_REDIS_REST_TOKEN = savedToken;
+      else delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+      clearReplayStore();
+    }
   });
 });

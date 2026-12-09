@@ -11,9 +11,11 @@
     "x402": "https://starlight-cartridge-club.vercel.app/.well-known/x402",
     "agentCard": "https://starlight-cartridge-club.vercel.app/.well-known/agent-card.json",
     "openapi": "https://starlight-cartridge-club.vercel.app/.well-known/openapi.json",
+    "agentQuickstart": "https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json",
+    "playbook": "https://starlight-cartridge-club.vercel.app/scc/playbook",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board"
   },
-  "freeTools": ["scc_clubhouse_directory", "scc_free_demo"],
+  "freeTools": ["scc_playbook_fetch", "scc_clubhouse_directory", "scc_free_demo"],
   "tools": [
     {
       "name": "scc_agent_card_lint",

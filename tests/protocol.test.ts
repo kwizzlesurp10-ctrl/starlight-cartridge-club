@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 12);
+    assert.equal(health.tools_count, 13);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 12);
+    assert.equal((card.skills as unknown[]).length, 13);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -268,6 +268,44 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
   });
 });
 
+describe("Agent playbook (Pass 5)", () => {
+  it("serves GET /scc/playbook with quickstart and directory slice", async () => {
+    const res = await fetch(`${baseUrl}/scc/playbook`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      quickstart: { payTo: string; freeTools: string[] };
+      directory: { total_paid_cabinets: number; cabinets: unknown[] };
+    };
+    assert.match(doc.schema, /playbook-fetch/);
+    assert.equal(doc.quickstart.payTo.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+    assert.ok(doc.quickstart.freeTools?.includes("scc_playbook_fetch"));
+    assert.equal(doc.directory.total_paid_cabinets, 10);
+    assert.equal(doc.directory.cabinets.length, 10);
+  });
+
+  it("MCP scc_playbook_fetch returns same schema", async () => {
+    const res = await fetch(`${baseUrl}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 99,
+        method: "tools/call",
+        params: { name: "scc_playbook_fetch", arguments: {} },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: { content?: Array<{ text?: string }> };
+    };
+    const text = rpc.result?.content?.[0]?.text;
+    assert.ok(text);
+    const parsed = JSON.parse(text!) as { schema: string };
+    assert.match(parsed.schema, /playbook-fetch/);
+  });
+});
+
 describe("Agent quickstart (Pass 4)", () => {
   it("serves /.well-known/agent-quickstart.json with payTo and cabinet list", async () => {
     const res = await fetch(`${baseUrl}/.well-known/agent-quickstart.json`);
@@ -365,12 +403,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 12 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 13 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 12);
+      assert.equal((card.tools as unknown[]).length, 13);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -382,7 +420,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 12);
+    assert.equal(listJson.result.tools.length, 13);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);

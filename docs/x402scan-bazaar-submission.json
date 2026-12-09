@@ -17,7 +17,9 @@
     "discoveryUrl": "https://starlight-cartridge-club.vercel.app/.well-known/x402",
     "trustUrl": "https://starlight-cartridge-club.vercel.app/.well-known/x402-trust.txt",
     "openapiUrl": "https://starlight-cartridge-club.vercel.app/.well-known/openapi.json",
-    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts"
+    "agentQuickstartUrl": "https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json",
+    "playbookUrl": "https://starlight-cartridge-club.vercel.app/scc/playbook",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts/playbook"
   },
   "transports": {
     "http402": {

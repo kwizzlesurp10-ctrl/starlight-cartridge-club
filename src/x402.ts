@@ -6,6 +6,7 @@ import {
   clearReplayStore as clearReplayStoreImpl,
   getByFingerprint,
   getByTxKey,
+  memoryRecordSettled,
   releaseSettlementClaim,
   ReplayStoreUnavailableError,
   replayStoreBackend,
@@ -552,7 +553,8 @@ export async function verifyAndSettlePayment(opts: {
     };
   }
 
-  const abortClaim = (): void => {
+  const abortClaim = (opts?: { settledOnChain?: boolean }): void => {
+    if (opts?.settledOnChain) return;
     void releaseSettlementClaim(fingerprint);
   };
 
@@ -593,14 +595,20 @@ export async function verifyAndSettlePayment(opts: {
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   };
 
-  const handleReplayStoreError = (err: unknown): PaymentCheckResult => {
-    abortClaim();
+  const handleReplayStoreError = (
+    err: unknown,
+    opts?: { settledOnChain?: boolean },
+  ): PaymentCheckResult => {
+    abortClaim(opts);
     if (err instanceof ReplayStoreUnavailableError) {
+      const message = opts?.settledOnChain
+        ? "Payment settled on-chain but replay ledger write failed — retry with the same Idempotency-Key (do not re-sign)."
+        : "Payment replay ledger is unavailable — settlement refused (fail-closed).";
       return {
         kind: "error",
         httpStatus: 502,
         code: err.code,
-        message: "Payment replay ledger is unavailable — settlement refused (fail-closed).",
+        message,
       };
     }
     throw err;
@@ -646,7 +654,12 @@ export async function verifyAndSettlePayment(opts: {
     try {
       return await persistSettled(txKey, receipt);
     } catch (err) {
-      return handleReplayStoreError(err);
+      memoryRecordSettled(fingerprint, txKey, {
+        fingerprint,
+        requestDigest,
+        receipt,
+      });
+      return handleReplayStoreError(err, { settledOnChain: true });
     }
   }
 
@@ -745,7 +758,12 @@ export async function verifyAndSettlePayment(opts: {
     try {
       return await persistSettled(txKey, receipt);
     } catch (storeErr) {
-      return handleReplayStoreError(storeErr);
+      memoryRecordSettled(fingerprint, txKey, {
+        fingerprint,
+        requestDigest,
+        receipt,
+      });
+      return handleReplayStoreError(storeErr, { settledOnChain: true });
     }
   } catch (err) {
     abortClaim();
