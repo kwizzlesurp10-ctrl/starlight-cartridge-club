@@ -260,7 +260,7 @@ export async function handleMcpRpc(
 
       try {
         const output = executeTool(spec, args);
-        if (fingerprint) cacheSettledOutput(fingerprint, output);
+        if (fingerprint) await cacheSettledOutput(fingerprint, output);
         return {
           status: 200,
           payload: jsonRpcResult(id, {

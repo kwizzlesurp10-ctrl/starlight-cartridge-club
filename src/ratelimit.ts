@@ -19,6 +19,10 @@ function redisConfig(): { url: string; token: string } | null {
   return { url: url.replace(/\/$/, ""), token };
 }
 
+function redisPathSegment(segment: string): string {
+  return encodeURIComponent(segment);
+}
+
 async function redisRequest(
   cfg: { url: string; token: string },
   commandPath: string,
@@ -39,6 +43,11 @@ export function clearRateLimitStore(): void {
 
 export function rateLimitBackend(): "memory" | "memory+upstash" {
   return redisConfig() ? "memory+upstash" : "memory";
+}
+
+function sanitizeClientKey(clientKey: string): string {
+  const trimmed = clientKey.trim().toLowerCase() || "unknown";
+  return trimmed.replace(/[^a-z0-9.:_%-]/g, "_").slice(0, 128);
 }
 
 function consumeMemoryBucket(key: string): { ok: true } | { ok: false; retryAfterSec: number } {
@@ -68,11 +77,11 @@ async function consumeRedisBucket(
   clientKey: string,
 ): Promise<{ ok: true } | { ok: false; retryAfterSec: number }> {
   const cfg = redisConfig();
-  if (!cfg) return consumeMemoryBucket(clientKey);
+  if (!cfg) return { ok: true };
 
   const windowSec = 60;
   const windowId = Math.floor(Date.now() / (windowSec * 1000));
-  const key = `${RL_PREFIX}${clientKey}:${windowId}`;
+  const key = redisPathSegment(`${RL_PREFIX}${clientKey}:${windowId}`);
 
   try {
     const count = await redisRequest(cfg, `/incr/${key}`);
@@ -85,14 +94,15 @@ async function consumeRedisBucket(
     }
     return { ok: true };
   } catch {
-    return consumeMemoryBucket(clientKey);
+    // Memory bucket already consumed; do not double-charge on Redis outage.
+    return { ok: true };
   }
 }
 
 export async function checkPaidRouteRateLimit(
   clientKey: string,
 ): Promise<{ ok: true } | { ok: false; retryAfterSec: number }> {
-  const key = clientKey.trim().toLowerCase() || "unknown";
+  const key = sanitizeClientKey(clientKey);
   const memory = consumeMemoryBucket(key);
   if (!memory.ok) return memory;
 

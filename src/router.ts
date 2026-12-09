@@ -14,6 +14,7 @@ import {
 } from "./config.ts";
 import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
+import { buildAgentQuickstart } from "./agent-quickstart.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
@@ -138,10 +139,14 @@ function getHeader(req: IncomingMessage, name: string): string | undefined {
 }
 
 function getClientIp(req: IncomingMessage): string {
-  const forwarded = getHeader(req, "x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+  const trustProxy =
+    process.env.SCC_TRUST_PROXY === "true" || Boolean(process.env.VERCEL);
+  if (trustProxy) {
+    const forwarded = getHeader(req, "x-forwarded-for");
+    if (forwarded) {
+      const first = forwarded.split(",")[0]?.trim();
+      if (first) return first;
+    }
   }
   const socket = req.socket as { remoteAddress?: string };
   return socket.remoteAddress || "unknown";
@@ -276,6 +281,11 @@ export async function handleRequest(
     return;
   }
 
+  if (pathname === "/.well-known/agent-quickstart.json" && method === "GET") {
+    sendJson(res, 200, buildAgentQuickstart(config));
+    return;
+  }
+
   if (
     (pathname === "/.well-known/agent-card.json" || pathname === "/.well-known/agent.json") &&
     method === "GET"
@@ -310,6 +320,7 @@ export async function handleRequest(
       "/.well-known/jwks.json",
       "/.well-known/x402-trust.txt",
       "/.well-known/openapi.json",
+      "/.well-known/agent-quickstart.json",
       "/scc/directory",
       "/scc/high-score-board",
     ];
@@ -598,7 +609,7 @@ export async function handleRequest(
 
     try {
       const output = executeTool(spec, args);
-      cacheSettledOutput(settled.fingerprint, output);
+      await cacheSettledOutput(settled.fingerprint, output);
       sendJson(res, 200, output, {
         "PAYMENT-RESPONSE": receiptHeader,
       });
