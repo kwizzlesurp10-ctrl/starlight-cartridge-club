@@ -6,6 +6,7 @@ import { after, before, describe, it } from "node:test";
 import { PAID_STARTER_TOOLS } from "../src/catalog.ts";
 import { clearKeystoreCache } from "../src/keystore.ts";
 import { handleRequest } from "../src/router.ts";
+import { clearRateLimitStore } from "../src/ratelimit.ts";
 import { clearReplayStore, encodeBase64Json } from "../src/x402.ts";
 
 let server: Server;
@@ -19,6 +20,7 @@ before(async () => {
   process.env.SCC_DEMO_SECRET = "test-demo-secret";
   clearKeystoreCache();
   clearReplayStore();
+  clearRateLimitStore();
 
   server = createServer((req, res) => {
     void handleRequest(req, res);
@@ -34,6 +36,7 @@ after(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
   clearKeystoreCache();
   clearReplayStore();
+  clearRateLimitStore();
   delete process.env.SCC_KEYSTORE_DIR;
   delete process.env.SCC_DEMO_MODE;
   delete process.env.SCC_DEMO_SECRET;
@@ -243,6 +246,40 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
     assert.equal(mismatchRes.status, 402);
     const mismatchJson = (await mismatchRes.json()) as { error: string };
     assert.equal(mismatchJson.error, "PAYTO_MISMATCH");
+
+    // 7. Insufficient authorization value -> 402 (before settlement)
+    const lowPayRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-low-amount", "1000"),
+      },
+      body: JSON.stringify({
+        agent_card: { protocolVersion: "0.3.0", skills: [] },
+        require_x402_extension: false,
+      }),
+    });
+    assert.equal(lowPayRes.status, 402);
+    const lowJson = (await lowPayRes.json()) as { error: string };
+    assert.equal(lowJson.error, "INSUFFICIENT_PAYMENT_AMOUNT");
+  });
+});
+
+describe("OpenAPI & enhanced health", () => {
+  it("serves /.well-known/openapi.json with paid paths and room402_keys_source on /health", async () => {
+    const oaRes = await fetch(`${baseUrl}/.well-known/openapi.json`);
+    assert.equal(oaRes.status, 200);
+    const oa = (await oaRes.json()) as { openapi: string; paths: Record<string, unknown> };
+    assert.equal(oa.openapi, "3.1.0");
+    assert.ok(oa.paths["/scc/agent-card-lint"]);
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    const health = (await healthRes.json()) as {
+      replay_ledger: string;
+      room402_keys_source: string;
+    };
+    assert.equal(health.replay_ledger, "memory");
+    assert.ok(["env", "disk", "tmp"].includes(health.room402_keys_source));
   });
 });
 

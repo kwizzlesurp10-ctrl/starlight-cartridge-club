@@ -12,9 +12,11 @@ import {
   isRetiredPayTo,
   type RuntimeConfig,
 } from "./config.ts";
-import { getPersistedKey } from "./keystore.ts";
+import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
+import { buildOpenApiDocument } from "./openapi.ts";
+import { checkPaidRouteRateLimit } from "./ratelimit.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import { executeTool, validateToolInput } from "./tools/index.ts";
 import {
@@ -23,6 +25,7 @@ import {
   cacheSettledOutput,
   decodePaymentHeader,
   encodeBase64Json,
+  getReplayLedgerBackend,
   verifyAndSettlePayment,
 } from "./x402.ts";
 
@@ -133,6 +136,16 @@ function getHeader(req: IncomingMessage, name: string): string | undefined {
   return typeof val === "string" ? val : undefined;
 }
 
+function getClientIp(req: IncomingMessage): string {
+  const forwarded = getHeader(req, "x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const socket = req.socket as { remoteAddress?: string };
+  return socket.remoteAddress || "unknown";
+}
+
 function buildServerJson(config: RuntimeConfig): Record<string, unknown> {
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -209,6 +222,9 @@ export async function handleRequest(
   // 2. Health endpoint
   if ((pathname === "/health" || pathname === "/api/health") && method === "GET") {
     const edKey = getPersistedKey("ed25519");
+    const p256Key = getPersistedKey("ecdsa_p256");
+    const edSource = room402KeysSource(edKey);
+    const p256Source = room402KeysSource(p256Key);
     sendJson(res, 200, {
       status: "ok",
       ok: true,
@@ -223,10 +239,16 @@ export async function handleRequest(
       facilitator_kind: config.facilitatorKind,
       facilitator_url: config.facilitatorUrl,
       demo_mode: config.demoMode,
+      replay_ledger: getReplayLedgerBackend(),
       tools_count: ALL_TOOLS.length,
       paid_tools_count: PAID_STARTER_TOOLS.length,
       room402_ed25519_key_id: edKey.keyId,
+      room402_p256_key_id: p256Key.keyId,
       room402_keystore_source: edKey.source,
+      room402_keys_source: edSource,
+      room402_ed25519_keys_source: edSource,
+      room402_p256_keys_source: p256Source,
+      room402_keys_production_ready: edSource === "env" && p256Source === "env",
     });
     return;
   }
@@ -240,6 +262,11 @@ export async function handleRequest(
   // 4. Discovery & Trust Surfaces
   if (pathname === "/.well-known/x402" && method === "GET") {
     sendJson(res, 200, buildWellKnownX402(config));
+    return;
+  }
+
+  if (pathname === "/.well-known/openapi.json" && method === "GET") {
+    sendJson(res, 200, buildOpenApiDocument(config));
     return;
   }
 
@@ -276,6 +303,7 @@ export async function handleRequest(
       "/.well-known/agent-card.json",
       "/.well-known/jwks.json",
       "/.well-known/x402-trust.txt",
+      "/.well-known/openapi.json",
       "/scc/directory",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -462,6 +490,20 @@ export async function handleRequest(
 
     if (method !== "POST") {
       sendJson(res, 405, { error: "Method Not Allowed" }, { Allow: "GET, POST" });
+      return;
+    }
+
+    const rate = checkPaidRouteRateLimit(getClientIp(req));
+    if (!rate.ok) {
+      sendJson(
+        res,
+        429,
+        {
+          error: "RATE_LIMIT",
+          message: "Too many paid cabinet plays from this IP — wait and retry.",
+        },
+        { "Retry-After": String(rate.retryAfterSec) },
+      );
       return;
     }
 

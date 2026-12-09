@@ -110,6 +110,13 @@ export function clearKeystoreCache(): void {
   cache.clear();
 }
 
+/** Health/discovery hint: env | disk | tmp (Vercel /tmp keystore). */
+export function room402KeysSource(mat: PersistedKeyMaterial): "env" | "disk" | "tmp" {
+  if (mat.source === "env") return "env";
+  if (mat.filePath?.startsWith("/tmp")) return "tmp";
+  return "disk";
+}
+
 export function signBytes(data: Buffer, algorithm: SigningAlgorithm = "ed25519"): {
   signatureBase64: string;
   keyId: string;

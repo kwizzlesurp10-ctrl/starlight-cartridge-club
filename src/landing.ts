@@ -130,6 +130,51 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     }
     th, td { padding: .75rem .7rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
     th { background: rgba(0,245,212,0.12); color: var(--cyan); }
+    tbody tr {
+      transition: background .2s ease, box-shadow .25s ease;
+    }
+    tbody tr:hover {
+      background: rgba(0, 245, 212, 0.08);
+      box-shadow: inset 0 0 24px rgba(0, 245, 212, 0.22), 0 0 12px rgba(255, 42, 133, 0.15);
+      animation: phosphor-flicker .4s ease-out 1;
+    }
+    @keyframes phosphor-flicker {
+      0% { filter: brightness(1.1); }
+      40% { filter: brightness(1.35); }
+      100% { filter: brightness(1); }
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .78rem;
+      padding: .25rem .55rem;
+      border-radius: 999px;
+      border: 1px solid var(--cyan);
+      margin-bottom: .75rem;
+      background: rgba(0,0,0,.35);
+    }
+    .status-chip .dot {
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 6px var(--muted);
+    }
+    .status-chip.ok .dot { background: #3dff9a; box-shadow: 0 0 8px #3dff9a; }
+    .status-chip.warn .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .status-chip.err .dot { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+    .sfx-btn {
+      margin-top: .5rem;
+      background: transparent;
+      border: 1px dashed var(--muted);
+      color: var(--muted);
+      font-size: .75rem;
+      padding: .25rem .5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
     .pill {
       display: inline-block;
       padding: .15rem .45rem;
@@ -159,6 +204,10 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     <section class="marquee">
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
+      <div id="health-chip" class="status-chip" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="health-chip-text">Polling /health…</span>
+      </div>
       <p>10 production-grade dual-purpose agent infrastructure cabinets: free Beat-1 Attract Demos, atomic Spark/Token pricing (<code>1 ⚡ = $0.0005</code> · <code>1 🪙 = 20 ⚡ = $0.01</code>), persisted Ed25519 Room #402 DSSE notary, and full HTTP 402 + Streamable HTTP MCP + A2A v0.3/v1.0 wire parity.</p>
       <div class="links">
         <a href="/.well-known/x402">/.well-known/x402</a>
@@ -167,8 +216,10 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/server.json">/server.json</a>
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
+        <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
+      <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
     </section>
 
     <h2>Starter Batch — Top 10 Live Cabinets</h2>
@@ -200,6 +251,54 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       Built by ${CANONICAL_BRANDING.author} · ${CANONICAL_BRANDING.organization} · <a href="${CANONICAL_BRANDING.website}">${CANONICAL_BRANDING.website}</a> · ${CANONICAL_BRANDING.location}
     </footer>
   </div>
+  <script>
+    (function () {
+      var chip = document.getElementById("health-chip");
+      var text = document.getElementById("health-chip-text");
+      fetch("/health", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+        .then(function (h) {
+          chip.classList.add("ok");
+          text.textContent =
+            "LIVE v" + h.version + " · " + h.paid_tools_count + " cabinets · " +
+            (h.replay_ledger || "memory") + " ledger · Room #402 " +
+            (h.room402_keys_source || "?");
+        })
+        .catch(function () {
+          chip.classList.add("err");
+          text.textContent = "OFFLINE — /health unreachable";
+        });
+
+      var sfxOn = false;
+      var btn = document.getElementById("coin-sfx");
+      var titleEl = document.querySelector(".marquee h1");
+      function playCoin() {
+        if (!sfxOn) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          var ctx = new Ctx();
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(880, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.12);
+          g.gain.setValueAtTime(0.06, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + 0.16);
+        } catch (e) { /* ignore */ }
+      }
+      titleEl.addEventListener("click", playCoin);
+      btn.addEventListener("click", function () {
+        sfxOn = !sfxOn;
+        btn.textContent = sfxOn
+          ? "🔊 Coin SFX on — click 🕹️ title to play"
+          : "🔇 Coin SFX (click to enable)";
+      });
+    })();
+  </script>
 </body>
 </html>`;
 }

@@ -49,4 +49,37 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 2 — 2026-12-09 (America/Chicago)
+
+### Changes made
+
+1. **Durable replay ledger (optional):** `src/replay-store.ts` — in-memory default + Upstash Redis REST when `SCC_UPSTASH_REDIS_REST_URL` / `SCC_UPSTASH_REDIS_REST_TOKEN` are set; `/health` reports `replay_ledger`.
+2. **Payment amount pre-check:** `authorization.value` must meet quoted micro-USD before demo settle or facilitator verify (`INSUFFICIENT_PAYMENT_AMOUNT`, all transports via shared `verifyAndSettlePayment`).
+3. **OpenAPI bundle:** `GET /.well-known/openapi.json` — HTTP x402 routes, schemas, and `x-x402` pricing hints for agents/scanners; linked from sitemap and lobby.
+4. **Glama / registry:** Expanded `glama.json` with per-tool pricing summaries, categories, and discovery URLs.
+5. **Landing pass 2:** Phosphor-glow cabinet row hover, live `/health` status chip, optional muted coin SFX (user-enabled), OpenAPI nav link.
+6. **Room #402 keys posture:** `/health` adds `room402_keys_source`, P-256 key id, and `room402_keys_production_ready` when both PEM env vars are set.
+7. **Rate limiting:** Light per-IP token bucket on paid `POST /scc/*` (`429` + `Retry-After`); in-memory per instance.
+8. **README:** “Serverless caveats” subsection with replay, keys, rate limits, and link to this log.
+9. **Tests:** OpenAPI + health fields, insufficient payment amount case.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (19 tests)
+- **Build:** No production `build` script (unchanged — Vercel native TS).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged across config, catalog examples, tests, and `.env.example`.
+
+### Next up (prioritized for Pass 3+)
+
+1. **Wire Upstash in production** — Create Vercel env vars and confirm `replay_ledger: memory+upstash` on `/health` after a cross-instance replay test.
+2. **Production Room #402 PEMs** — Set `SCC_ED25519_PRIVATE_KEY_PEM` and `SCC_P256_PRIVATE_KEY_PEM` on Vercel; verify `room402_keys_production_ready: true`.
+3. **Fleet-wide rate limiting** — Vercel Firewall rules or WAF for `POST /scc/*` aligned with in-app bucket.
+4. **MCP / A2A OpenAPI extensions** — Document `POST /mcp` tools/call and `/a2a` message/send payment shapes in the same bundle.
+5. **x402scan / Bazaar outreach** — Submit `openapi.json` + updated `glama.json` to directories once live deploy picks up Pass 2.
+6. **Landing polish** — CRT power-on animation, leaderboard of recent settlements (privacy-safe aggregates only).
+7. **Observability** — Structured JSON logs for `TAP_CODE_ALREADY_PUNCHED`, facilitator failures, and settlement success (no PII).
+
+---
+
 *Maintainer: enhancement agents / Keith S.*
