@@ -46,6 +46,27 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       line-height: 1.5;
       padding: 2rem 1.25rem 4rem;
       position: relative;
+      animation: crt-power-on 1.1s ease-out 1;
+    }
+    @keyframes crt-power-on {
+      0% {
+        filter: brightness(0) contrast(1.2);
+        opacity: 0;
+      }
+      8% {
+        filter: brightness(2.5) contrast(1.1);
+        opacity: 1;
+      }
+      18% {
+        filter: brightness(0.6);
+      }
+      28% {
+        filter: brightness(1.35);
+      }
+      100% {
+        filter: brightness(1);
+        opacity: 1;
+      }
     }
   body::after {
       content: "";
@@ -194,6 +215,38 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       font-size: .82rem;
     }
     footer { margin-top: 2rem; color: var(--muted); font-size: .82rem; text-align: center; }
+    .high-score {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+      font-size: .82rem;
+    }
+    .high-score h2 {
+      margin: 0 0 .6rem;
+      font-size: 1rem;
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(255, 183, 3, 0.35);
+    }
+    .high-score ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .high-score li {
+      padding: .35rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: baseline;
+    }
+    .high-score .agg {
+      margin-top: .65rem;
+      color: var(--muted);
+      font-size: .75rem;
+    }
   </style>
 </head>
 <body>
@@ -220,6 +273,13 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
       <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
+    </section>
+
+    <section class="high-score" id="high-score" aria-live="polite">
+      <h2>🏆 High Score Board — Recent Settlements</h2>
+      <p id="high-score-loading" style="margin:0;color:var(--muted);">Loading privacy-safe scores…</p>
+      <ul id="high-score-list" hidden></ul>
+      <p class="agg" id="high-score-agg" hidden></p>
     </section>
 
     <h2>Starter Batch — Top 10 Live Cabinets</h2>
@@ -297,6 +357,40 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
           ? "🔊 Coin SFX on — click 🕹️ title to play"
           : "🔇 Coin SFX (click to enable)";
       });
+
+      var hsLoad = document.getElementById("high-score-loading");
+      var hsList = document.getElementById("high-score-list");
+      var hsAgg = document.getElementById("high-score-agg");
+      fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (board) {
+          hsLoad.hidden = true;
+          var entries = board.entries || [];
+          if (!entries.length) {
+            hsLoad.hidden = false;
+            hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
+            return;
+          }
+          hsList.hidden = false;
+          entries.forEach(function (e) {
+            var li = document.createElement("li");
+            var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
+            li.innerHTML =
+              "<strong>" + e.displayName + "</strong> " +
+              "<code>" + e.callId + "</code> " +
+              "<span>" + usd + " USDC</span> " +
+              "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
+            hsList.appendChild(li);
+          });
+          var agg = board.aggregates || {};
+          hsAgg.hidden = false;
+          hsAgg.textContent =
+            "Sample: " + (agg.sampleCount || 0) + " plays · " +
+            ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
+        })
+        .catch(function () {
+          hsLoad.textContent = "Score board offline.";
+        });
     })();
   </script>
 </body>

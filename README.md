@@ -116,5 +116,7 @@ See [`docs/ENHANCEMENT_LOG.md`](./docs/ENHANCEMENT_LOG.md) for the full pass-by-
 
 - **Replay ledger:** Authorization fingerprints and settlement dedup default to **per warm instance** memory. Set `SCC_UPSTASH_REDIS_REST_URL` + `SCC_UPSTASH_REDIS_REST_TOKEN` for cross-instance durability (optional, zero npm deps — REST only). `/health` reports `replay_ledger`.
 - **Room #402 keys:** Without `SCC_ED25519_PRIVATE_KEY_PEM` / `SCC_P256_PRIVATE_KEY_PEM`, keys are generated under `/tmp` on Vercel and reset when the instance recycles. `/health` exposes `room402_keys_source` (`env` | `disk` | `tmp`).
-- **Rate limits:** Paid `POST /scc/*` routes use a light in-memory per-IP token bucket (`HTTP 429`) per instance; use Vercel Firewall for fleet-wide limits.
+- **Rate limits:** Paid `POST /scc/*` routes use a per-IP token bucket (`HTTP 429`). With Upstash env vars set, limits also apply fleet-wide via Redis. See [`docs/PRODUCTION_OPERATIONS.md`](./docs/PRODUCTION_OPERATIONS.md) for Vercel Firewall guidance.
+- **Lobby high-score board:** `GET /scc/high-score-board` — recent settlements without wallet IDs (optional Upstash-backed feed).
+- **Directory outreach metadata (not submitted):** [`docs/x402scan-bazaar-submission.json`](./docs/x402scan-bazaar-submission.json).
 - **No production `build` script:** Vercel runs `api/index.ts` with native TypeScript; use `npm run typecheck` and `npm run test:verbose` locally.

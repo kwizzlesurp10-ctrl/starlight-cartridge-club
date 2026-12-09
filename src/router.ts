@@ -16,7 +16,8 @@ import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
-import { checkPaidRouteRateLimit } from "./ratelimit.ts";
+import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
+import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import { executeTool, validateToolInput } from "./tools/index.ts";
 import {
@@ -249,6 +250,11 @@ export async function handleRequest(
       room402_ed25519_keys_source: edSource,
       room402_p256_keys_source: p256Source,
       room402_keys_production_ready: edSource === "env" && p256Source === "env",
+      upstash_replay_configured: Boolean(
+        process.env.SCC_UPSTASH_REDIS_REST_URL?.trim() &&
+          process.env.SCC_UPSTASH_REDIS_REST_TOKEN?.trim(),
+      ),
+      rate_limit_backend: rateLimitBackend(),
     });
     return;
   }
@@ -305,6 +311,7 @@ export async function handleRequest(
       "/.well-known/x402-trust.txt",
       "/.well-known/openapi.json",
       "/scc/directory",
+      "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
       t.httpPath,
@@ -417,6 +424,17 @@ export async function handleRequest(
   }
 
   // 7. Free Discovery & Attract Mode Routes (/scc/directory, /scc/demo, /scc/<slug>/sample)
+  if (pathname === "/scc/high-score-board" && method === "GET") {
+    const feed = await getSettlementFeed(12);
+    sendJson(res, 200, {
+      title: "Recent settlements (privacy-safe sample)",
+      disclaimer:
+        "No wallet addresses or transaction hashes. Sample from this instance / optional Upstash feed.",
+      ...feed,
+    });
+    return;
+  }
+
   if (pathname === "/scc/directory" && (method === "GET" || method === "POST")) {
     const dirSpec = TOOL_BY_NAME.get("scc_clubhouse_directory")!;
     const out = executeTool(dirSpec, {
@@ -493,7 +511,7 @@ export async function handleRequest(
       return;
     }
 
-    const rate = checkPaidRouteRateLimit(getClientIp(req));
+    const rate = await checkPaidRouteRateLimit(getClientIp(req));
     if (!rate.ok) {
       sendJson(
         res,

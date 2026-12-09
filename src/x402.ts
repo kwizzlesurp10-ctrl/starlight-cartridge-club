@@ -10,6 +10,8 @@ import {
   updateSettledOutput,
   type SettlementReceipt,
 } from "./replay-store.ts";
+import { fingerprintPrefix, logObservability } from "./observability.ts";
+import { recordSettlementEntry } from "./settlement-feed.ts";
 import { canonicalJson } from "./tools/canonical.ts";
 
 export type { SettlementReceipt };
@@ -436,6 +438,13 @@ export async function verifyAndSettlePayment(opts: {
         fingerprint,
       };
     }
+    logObservability({
+      event: "settlement_replay_rejected",
+      code: "TAP_CODE_ALREADY_PUNCHED",
+      tool: tool.toolName,
+      transport,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
     return {
       kind: "error",
       httpStatus: 409,
@@ -478,6 +487,22 @@ export async function verifyAndSettlePayment(opts: {
     };
 
     await saveSettled(fingerprint, txKey, { fingerprint, requestDigest, receipt });
+    logObservability({
+      event: "settlement_success",
+      tool: tool.toolName,
+      transport,
+      amountMicroUsd: requirement.amount,
+      facilitator: receipt.facilitator,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
+    recordSettlementEntry({
+      callId: tool.callId,
+      toolName: tool.toolName,
+      displayName: tool.displayName,
+      amountMicroUsd: requirement.amount,
+      transport,
+      settledAt: receipt.settledAt,
+    });
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   }
 
@@ -497,6 +522,16 @@ export async function verifyAndSettlePayment(opts: {
     });
     const verifyJson = (await verifyRes.json().catch(() => ({}))) as Record<string, unknown>;
     if (!verifyRes.ok || verifyJson.isValid === false) {
+      logObservability({
+        event: "facilitator_verify_failed",
+        code: "FACILITATOR_VERIFY_FAILED",
+        tool: tool.toolName,
+        transport,
+        facilitator: config.facilitatorKind,
+        message: String(
+          verifyJson.invalidReason || verifyJson.error || "Facilitator rejected payment verification.",
+        ).slice(0, 200),
+      });
       return {
         kind: "error",
         httpStatus: 402,
@@ -513,6 +548,16 @@ export async function verifyAndSettlePayment(opts: {
     });
     const settleJson = (await settleRes.json().catch(() => ({}))) as Record<string, unknown>;
     if (!settleRes.ok || settleJson.success === false) {
+      logObservability({
+        event: "facilitator_settle_failed",
+        code: "FACILITATOR_SETTLE_FAILED",
+        tool: tool.toolName,
+        transport,
+        facilitator: config.facilitatorKind,
+        message: String(
+          settleJson.errorReason || settleJson.error || "Facilitator failed to settle payment.",
+        ).slice(0, 200),
+      });
       return {
         kind: "error",
         httpStatus: 402,
@@ -547,8 +592,32 @@ export async function verifyAndSettlePayment(opts: {
     };
 
     await saveSettled(fingerprint, txKey, { fingerprint, requestDigest, receipt });
+    logObservability({
+      event: "settlement_success",
+      tool: tool.toolName,
+      transport,
+      amountMicroUsd: requirement.amount,
+      facilitator: receipt.facilitator,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
+    recordSettlementEntry({
+      callId: tool.callId,
+      toolName: tool.toolName,
+      displayName: tool.displayName,
+      amountMicroUsd: requirement.amount,
+      transport,
+      settledAt: receipt.settledAt,
+    });
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   } catch (err) {
+    logObservability({
+      event: "facilitator_unreachable",
+      code: "FACILITATOR_UNREACHABLE",
+      tool: tool.toolName,
+      transport,
+      facilitator: config.facilitatorKind,
+      message: (err as Error).message.slice(0, 200),
+    });
     return {
       kind: "error",
       httpStatus: 502,
