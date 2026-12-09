@@ -218,6 +218,7 @@ export async function handleRequest(
       network: config.network,
       asset: config.asset,
       pay_to_configured: Boolean(config.payTo),
+      pay_to: config.payTo,
       wallet_configured: false,
       facilitator_kind: config.facilitatorKind,
       facilitator_url: config.facilitatorUrl,
@@ -259,7 +260,40 @@ export async function handleRequest(
     sendText(
       res,
       200,
-      `User-agent: *\nAllow: /\n# x402 Discovery: ${config.publicBaseUrl}/.well-known/x402\n# A2A AgentCard: ${config.publicBaseUrl}/.well-known/agent-card.json\n# MCP Server Card: ${config.publicBaseUrl}/mcp\n`,
+      `User-agent: *\nAllow: /\nSitemap: ${config.publicBaseUrl}/sitemap.xml\n# x402 Discovery: ${config.publicBaseUrl}/.well-known/x402\n# A2A AgentCard: ${config.publicBaseUrl}/.well-known/agent-card.json\n# MCP Server Card: ${config.publicBaseUrl}/mcp\n`,
+    );
+    return;
+  }
+
+  if (pathname === "/sitemap.xml" && method === "GET") {
+    const staticUrls = [
+      "/",
+      "/health",
+      "/mcp",
+      "/a2a",
+      "/server.json",
+      "/.well-known/x402",
+      "/.well-known/agent-card.json",
+      "/.well-known/jwks.json",
+      "/.well-known/x402-trust.txt",
+      "/scc/directory",
+    ];
+    const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
+      t.httpPath,
+      t.samplePath,
+    ]);
+    const allPaths = [...staticUrls, ...toolUrls];
+    const urls = allPaths
+      .map(
+        (p) =>
+          `  <url><loc>${config.publicBaseUrl}${p}</loc><changefreq>weekly</changefreq></url>`,
+      )
+      .join("\n");
+    sendText(
+      res,
+      200,
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      "application/xml; charset=utf-8",
     );
     return;
   }

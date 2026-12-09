@@ -372,6 +372,9 @@ export async function verifyAndSettlePayment(opts: {
   }
 
   const paymentObj = payment as Record<string, unknown>;
+  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
+  const expectedPayTo = requirement.payTo.trim().toLowerCase();
+
   const targetPayTo = extractTargetPayTo(paymentObj);
   if (targetPayTo && isRetiredPayTo(targetPayTo, config)) {
     return {
@@ -379,6 +382,14 @@ export async function verifyAndSettlePayment(opts: {
       httpStatus: 403,
       code: "BOOTH_RETIRED",
       message: "BOOTH RETIRED — ACCESS REFUSED (target payTo address is retired).",
+    };
+  }
+  if (targetPayTo && targetPayTo.trim().toLowerCase() !== expectedPayTo) {
+    return {
+      kind: "error",
+      httpStatus: 402,
+      code: "PAYTO_MISMATCH",
+      message: `Payment authorization payTo does not match this cabinet's requirement (${requirement.payTo}).`,
     };
   }
 
@@ -402,8 +413,6 @@ export async function verifyAndSettlePayment(opts: {
         "TAP-CODE ALREADY PUNCHED — DUPLICATE REJECTED. This payment authorization was already settled; mint a fresh payment signature for a new play.",
     };
   }
-
-  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
 
   // Explicit opt-in Demo/Test verifier (strictly OFF unless SCC_DEMO_MODE=true)
   if (config.demoMode && paymentObj.demoToken === config.demoBearerSecret) {

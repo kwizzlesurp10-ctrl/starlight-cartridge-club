@@ -20,6 +20,12 @@ export function renderLandingHtml(config: RuntimeConfig): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="10 paid x402 v2 agent tools on Base USDC — lint, DLP, DAG, Merkle, quorum &amp; DSSE. Free Beat-1 demos via MCP Streamable HTTP and A2A." />
+  <meta property="og:title" content="The Starlight Cartridge Club — x402 Arcade" />
+  <meta property="og:description" content="90s arcade clubhouse for autonomous agents: HTTP 402, MCP, A2A on Base USDC." />
+  <meta property="og:url" content="${config.publicBaseUrl}/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="${config.publicBaseUrl}/" />
   <title>The Starlight Cartridge Club — x402 Arcade &amp; A2A Clubhouse</title>
   <style>
     :root {
@@ -39,6 +45,51 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       color: var(--text);
       line-height: 1.5;
       padding: 2rem 1.25rem 4rem;
+      position: relative;
+    }
+  body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      z-index: 9999;
+      opacity: 0.35;
+    }
+    .ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      border: 1px dashed var(--amber);
+      border-radius: 8px;
+      padding: .5rem 0;
+      margin-bottom: 1rem;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 28s linear infinite;
+      color: var(--amber);
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .coin {
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--cyan)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 12px var(--magenta)); }
     }
     .wrap { max-width: 1120px; margin: 0 auto; }
     .marquee {
@@ -102,8 +153,11 @@ export function renderLandingHtml(config: RuntimeConfig): string {
 </head>
 <body>
   <div class="wrap">
+    <div class="ticker" aria-hidden="true">
+      <span>★ INSERT COIN · SCOUT FREE AT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ON EVERY CABINET ★</span>
+    </div>
     <section class="marquee">
-      <h1>THE STARLIGHT CARTRIDGE CLUB</h1>
+      <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
       <p>10 production-grade dual-purpose agent infrastructure cabinets: free Beat-1 Attract Demos, atomic Spark/Token pricing (<code>1 ⚡ = $0.0005</code> · <code>1 🪙 = 20 ⚡ = $0.01</code>), persisted Ed25519 Room #402 DSSE notary, and full HTTP 402 + Streamable HTTP MCP + A2A v0.3/v1.0 wire parity.</p>
       <div class="links">
@@ -112,6 +166,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/mcp" class="gold">GET /mcp (Server Card)</a>
         <a href="/server.json">/server.json</a>
         <a href="/health">/health</a>
+        <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
     </section>

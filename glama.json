@@ -1,4 +1,10 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
-  "maintainers": ["kwizzlesurp10-ctrl"]
+  "name": "starlight-cartridge-club",
+  "description": "90s arcade x402 v2 MCP on Base USDC: agent card lint, pass attest, prompt guard, schema drift, DLP redact, DAG compile, Merkle receipts, spend breaker, quorum, DSSE sign.",
+  "url": "https://starlight-cartridge-club.vercel.app/mcp",
+  "maintainers": ["kwizzlesurp10-ctrl"],
+  "categories": ["payments", "security", "agents", "x402"],
+  "pricing": "micropayments-usdc-base",
+  "freeTools": ["scc_clubhouse_directory", "scc_free_demo"]
 }

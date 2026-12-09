@@ -97,7 +97,9 @@ curl -s -X POST https://starlight-cartridge-club.vercel.app/a2a \
 Zero external runtime dependencies — runs natively on Node.js 22+ TypeScript stripping:
 
 ```bash
-npm run test:verbose   # 17 unit, cryptographic, adversarial & end-to-end protocol tests
+npm install
+npm run typecheck      # strict TypeScript (no emit)
+npm run test:verbose   # 18 unit, cryptographic, adversarial & end-to-end protocol tests
 npm start              # Starts local server on http://127.0.0.1:3402
 ```
 

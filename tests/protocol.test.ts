@@ -223,6 +223,44 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
       body: JSON.stringify(payload),
     });
     assert.equal(retiredRes.status, 403);
+
+    // 6. Wrong payTo on authorization -> 402 PAYTO_MISMATCH (defense in depth)
+    const mismatchRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment(
+          "nonce-wrong-payto",
+          "2000",
+          "0x1111111111111111111111111111111111111111",
+        ),
+      },
+      body: JSON.stringify({
+        agent_card: { protocolVersion: "0.3.0", skills: [] },
+        require_x402_extension: false,
+      }),
+    });
+    assert.equal(mismatchRes.status, 402);
+    const mismatchJson = (await mismatchRes.json()) as { error: string };
+    assert.equal(mismatchJson.error, "PAYTO_MISMATCH");
+  });
+});
+
+describe("Crawler discovery (sitemap & health pay_to)", () => {
+  it("serves sitemap.xml with paid routes and exposes pay_to on /health", async () => {
+    const siteRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(siteRes.status, 200);
+    const xml = await siteRes.text();
+    assert.match(xml, /<urlset/);
+    assert.match(xml, /\/scc\/agent-card-lint\/sample/);
+    assert.match(xml, /\/\.well-known\/x402/);
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    const health = (await healthRes.json()) as { pay_to: string };
+    assert.equal(
+      health.pay_to.toLowerCase(),
+      "0x0d25a44f74868ece53b305c97139cf4b62963410",
+    );
   });
 });
 
