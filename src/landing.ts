@@ -20,6 +20,12 @@ export function renderLandingHtml(config: RuntimeConfig): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="10 paid x402 v2 agent tools on Base USDC — lint, DLP, DAG, Merkle, quorum &amp; DSSE. Free Beat-1 demos via MCP Streamable HTTP and A2A." />
+  <meta property="og:title" content="The Starlight Cartridge Club — x402 Arcade" />
+  <meta property="og:description" content="90s arcade clubhouse for autonomous agents: HTTP 402, MCP, A2A on Base USDC." />
+  <meta property="og:url" content="${config.publicBaseUrl}/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="${config.publicBaseUrl}/" />
   <title>The Starlight Cartridge Club — x402 Arcade &amp; A2A Clubhouse</title>
   <style>
     :root {
@@ -39,6 +45,72 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       color: var(--text);
       line-height: 1.5;
       padding: 2rem 1.25rem 4rem;
+      position: relative;
+      animation: crt-power-on 1.1s ease-out 1;
+    }
+    @keyframes crt-power-on {
+      0% {
+        filter: brightness(0) contrast(1.2);
+        opacity: 0;
+      }
+      8% {
+        filter: brightness(2.5) contrast(1.1);
+        opacity: 1;
+      }
+      18% {
+        filter: brightness(0.6);
+      }
+      28% {
+        filter: brightness(1.35);
+      }
+      100% {
+        filter: brightness(1);
+        opacity: 1;
+      }
+    }
+  body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      z-index: 9999;
+      opacity: 0.35;
+    }
+    .ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      border: 1px dashed var(--amber);
+      border-radius: 8px;
+      padding: .5rem 0;
+      margin-bottom: 1rem;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 28s linear infinite;
+      color: var(--amber);
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .coin {
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--cyan)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 12px var(--magenta)); }
     }
     .wrap { max-width: 1120px; margin: 0 auto; }
     .marquee {
@@ -79,6 +151,51 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     }
     th, td { padding: .75rem .7rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
     th { background: rgba(0,245,212,0.12); color: var(--cyan); }
+    tbody tr {
+      transition: background .2s ease, box-shadow .25s ease;
+    }
+    tbody tr:hover {
+      background: rgba(0, 245, 212, 0.08);
+      box-shadow: inset 0 0 24px rgba(0, 245, 212, 0.22), 0 0 12px rgba(255, 42, 133, 0.15);
+      animation: phosphor-flicker .4s ease-out 1;
+    }
+    @keyframes phosphor-flicker {
+      0% { filter: brightness(1.1); }
+      40% { filter: brightness(1.35); }
+      100% { filter: brightness(1); }
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .78rem;
+      padding: .25rem .55rem;
+      border-radius: 999px;
+      border: 1px solid var(--cyan);
+      margin-bottom: .75rem;
+      background: rgba(0,0,0,.35);
+    }
+    .status-chip .dot {
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 6px var(--muted);
+    }
+    .status-chip.ok .dot { background: #3dff9a; box-shadow: 0 0 8px #3dff9a; }
+    .status-chip.warn .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .status-chip.err .dot { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+    .sfx-btn {
+      margin-top: .5rem;
+      background: transparent;
+      border: 1px dashed var(--muted);
+      color: var(--muted);
+      font-size: .75rem;
+      padding: .25rem .5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
     .pill {
       display: inline-block;
       padding: .15rem .45rem;
@@ -98,13 +215,52 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       font-size: .82rem;
     }
     footer { margin-top: 2rem; color: var(--muted); font-size: .82rem; text-align: center; }
+    .high-score {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+      font-size: .82rem;
+    }
+    .high-score h2 {
+      margin: 0 0 .6rem;
+      font-size: 1rem;
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(255, 183, 3, 0.35);
+    }
+    .high-score ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .high-score li {
+      padding: .35rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: baseline;
+    }
+    .high-score .agg {
+      margin-top: .65rem;
+      color: var(--muted);
+      font-size: .75rem;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="ticker" aria-hidden="true">
+      <span>★ INSERT COIN · SCOUT FREE AT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ON EVERY CABINET ★</span>
+    </div>
     <section class="marquee">
-      <h1>THE STARLIGHT CARTRIDGE CLUB</h1>
+      <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
+      <div id="health-chip" class="status-chip" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="health-chip-text">Polling /health…</span>
+      </div>
       <p>10 production-grade dual-purpose agent infrastructure cabinets: free Beat-1 Attract Demos, atomic Spark/Token pricing (<code>1 ⚡ = $0.0005</code> · <code>1 🪙 = 20 ⚡ = $0.01</code>), persisted Ed25519 Room #402 DSSE notary, and full HTTP 402 + Streamable HTTP MCP + A2A v0.3/v1.0 wire parity.</p>
       <div class="links">
         <a href="/.well-known/x402">/.well-known/x402</a>
@@ -112,8 +268,18 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/mcp" class="gold">GET /mcp (Server Card)</a>
         <a href="/server.json">/server.json</a>
         <a href="/health">/health</a>
+        <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
+        <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
+      <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
+    </section>
+
+    <section class="high-score" id="high-score" aria-live="polite">
+      <h2>🏆 High Score Board — Recent Settlements</h2>
+      <p id="high-score-loading" style="margin:0;color:var(--muted);">Loading privacy-safe scores…</p>
+      <ul id="high-score-list" hidden></ul>
+      <p class="agg" id="high-score-agg" hidden></p>
     </section>
 
     <h2>Starter Batch — Top 10 Live Cabinets</h2>
@@ -145,6 +311,88 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       Built by ${CANONICAL_BRANDING.author} · ${CANONICAL_BRANDING.organization} · <a href="${CANONICAL_BRANDING.website}">${CANONICAL_BRANDING.website}</a> · ${CANONICAL_BRANDING.location}
     </footer>
   </div>
+  <script>
+    (function () {
+      var chip = document.getElementById("health-chip");
+      var text = document.getElementById("health-chip-text");
+      fetch("/health", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+        .then(function (h) {
+          chip.classList.add("ok");
+          text.textContent =
+            "LIVE v" + h.version + " · " + h.paid_tools_count + " cabinets · " +
+            (h.replay_ledger || "memory") + " ledger · Room #402 " +
+            (h.room402_keys_source || "?");
+        })
+        .catch(function () {
+          chip.classList.add("err");
+          text.textContent = "OFFLINE — /health unreachable";
+        });
+
+      var sfxOn = false;
+      var btn = document.getElementById("coin-sfx");
+      var titleEl = document.querySelector(".marquee h1");
+      function playCoin() {
+        if (!sfxOn) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          var ctx = new Ctx();
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(880, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.12);
+          g.gain.setValueAtTime(0.06, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + 0.16);
+        } catch (e) { /* ignore */ }
+      }
+      titleEl.addEventListener("click", playCoin);
+      btn.addEventListener("click", function () {
+        sfxOn = !sfxOn;
+        btn.textContent = sfxOn
+          ? "🔊 Coin SFX on — click 🕹️ title to play"
+          : "🔇 Coin SFX (click to enable)";
+      });
+
+      var hsLoad = document.getElementById("high-score-loading");
+      var hsList = document.getElementById("high-score-list");
+      var hsAgg = document.getElementById("high-score-agg");
+      fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (board) {
+          hsLoad.hidden = true;
+          var entries = board.entries || [];
+          if (!entries.length) {
+            hsLoad.hidden = false;
+            hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
+            return;
+          }
+          hsList.hidden = false;
+          entries.forEach(function (e) {
+            var li = document.createElement("li");
+            var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
+            li.innerHTML =
+              "<strong>" + e.displayName + "</strong> " +
+              "<code>" + e.callId + "</code> " +
+              "<span>" + usd + " USDC</span> " +
+              "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
+            hsList.appendChild(li);
+          });
+          var agg = board.aggregates || {};
+          hsAgg.hidden = false;
+          hsAgg.textContent =
+            "Sample: " + (agg.sampleCount || 0) + " plays · " +
+            ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
+        })
+        .catch(function () {
+          hsLoad.textContent = "Score board offline.";
+        });
+    })();
+  </script>
 </body>
 </html>`;
 }

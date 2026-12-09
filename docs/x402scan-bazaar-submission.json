@@ -1,0 +1,50 @@
+{
+  "submissionStatus": "ready-not-submitted",
+  "preparedAt": "2026-12-09",
+  "service": {
+    "name": "The Starlight Cartridge Club",
+    "slug": "starlight-cartridge-club",
+    "productionUrl": "https://starlight-cartridge-club.vercel.app",
+    "maintainerGitHub": "kwizzlesurp10-ctrl",
+    "contactEmail": "kwizzlesurp10@gmail.com"
+  },
+  "x402": {
+    "version": 2,
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "scheme": "exact",
+    "payTo": "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    "discoveryUrl": "https://starlight-cartridge-club.vercel.app/.well-known/x402",
+    "trustUrl": "https://starlight-cartridge-club.vercel.app/.well-known/x402-trust.txt",
+    "openapiUrl": "https://starlight-cartridge-club.vercel.app/.well-known/openapi.json",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts"
+  },
+  "transports": {
+    "http402": {
+      "pattern": "GET|POST /scc/<slug>",
+      "paymentHeader": "PAYMENT-SIGNATURE",
+      "receiptHeader": "PAYMENT-RESPONSE"
+    },
+    "mcp": {
+      "url": "https://starlight-cartridge-club.vercel.app/mcp",
+      "protocol": "streamable-http",
+      "paymentMeta": "params._meta[\"x402/payment\"]",
+      "receiptMeta": "result._meta[\"x402/payment-response\"]"
+    },
+    "a2a": {
+      "url": "https://starlight-cartridge-club.vercel.app/a2a",
+      "agentCardUrl": "https://starlight-cartridge-club.vercel.app/.well-known/agent-card.json",
+      "extension": "a2a-x402 v0.2"
+    }
+  },
+  "directories": {
+    "glamaManifest": "https://starlight-cartridge-club.vercel.app/glama.json",
+    "mcpRegistry": "https://starlight-cartridge-club.vercel.app/server.json",
+    "sitemap": "https://starlight-cartridge-club.vercel.app/sitemap.xml"
+  },
+  "notesForReviewer": [
+    "Seller-only service: wallet_configured false on /health by design.",
+    "Optional Upstash for cross-instance replay; see docs/PRODUCTION_OPERATIONS.md.",
+    "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet."
+  ]
+}

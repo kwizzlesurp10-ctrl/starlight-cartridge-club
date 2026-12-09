@@ -12,9 +12,12 @@ import {
   isRetiredPayTo,
   type RuntimeConfig,
 } from "./config.ts";
-import { getPersistedKey } from "./keystore.ts";
+import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
+import { buildOpenApiDocument } from "./openapi.ts";
+import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
+import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import { executeTool, validateToolInput } from "./tools/index.ts";
 import {
@@ -23,6 +26,7 @@ import {
   cacheSettledOutput,
   decodePaymentHeader,
   encodeBase64Json,
+  getReplayLedgerBackend,
   verifyAndSettlePayment,
 } from "./x402.ts";
 
@@ -133,6 +137,16 @@ function getHeader(req: IncomingMessage, name: string): string | undefined {
   return typeof val === "string" ? val : undefined;
 }
 
+function getClientIp(req: IncomingMessage): string {
+  const forwarded = getHeader(req, "x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const socket = req.socket as { remoteAddress?: string };
+  return socket.remoteAddress || "unknown";
+}
+
 function buildServerJson(config: RuntimeConfig): Record<string, unknown> {
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -209,6 +223,9 @@ export async function handleRequest(
   // 2. Health endpoint
   if ((pathname === "/health" || pathname === "/api/health") && method === "GET") {
     const edKey = getPersistedKey("ed25519");
+    const p256Key = getPersistedKey("ecdsa_p256");
+    const edSource = room402KeysSource(edKey);
+    const p256Source = room402KeysSource(p256Key);
     sendJson(res, 200, {
       status: "ok",
       ok: true,
@@ -218,14 +235,26 @@ export async function handleRequest(
       network: config.network,
       asset: config.asset,
       pay_to_configured: Boolean(config.payTo),
+      pay_to: config.payTo,
       wallet_configured: false,
       facilitator_kind: config.facilitatorKind,
       facilitator_url: config.facilitatorUrl,
       demo_mode: config.demoMode,
+      replay_ledger: getReplayLedgerBackend(),
       tools_count: ALL_TOOLS.length,
       paid_tools_count: PAID_STARTER_TOOLS.length,
       room402_ed25519_key_id: edKey.keyId,
+      room402_p256_key_id: p256Key.keyId,
       room402_keystore_source: edKey.source,
+      room402_keys_source: edSource,
+      room402_ed25519_keys_source: edSource,
+      room402_p256_keys_source: p256Source,
+      room402_keys_production_ready: edSource === "env" && p256Source === "env",
+      upstash_replay_configured: Boolean(
+        process.env.SCC_UPSTASH_REDIS_REST_URL?.trim() &&
+          process.env.SCC_UPSTASH_REDIS_REST_TOKEN?.trim(),
+      ),
+      rate_limit_backend: rateLimitBackend(),
     });
     return;
   }
@@ -239,6 +268,11 @@ export async function handleRequest(
   // 4. Discovery & Trust Surfaces
   if (pathname === "/.well-known/x402" && method === "GET") {
     sendJson(res, 200, buildWellKnownX402(config));
+    return;
+  }
+
+  if (pathname === "/.well-known/openapi.json" && method === "GET") {
+    sendJson(res, 200, buildOpenApiDocument(config));
     return;
   }
 
@@ -259,7 +293,42 @@ export async function handleRequest(
     sendText(
       res,
       200,
-      `User-agent: *\nAllow: /\n# x402 Discovery: ${config.publicBaseUrl}/.well-known/x402\n# A2A AgentCard: ${config.publicBaseUrl}/.well-known/agent-card.json\n# MCP Server Card: ${config.publicBaseUrl}/mcp\n`,
+      `User-agent: *\nAllow: /\nSitemap: ${config.publicBaseUrl}/sitemap.xml\n# x402 Discovery: ${config.publicBaseUrl}/.well-known/x402\n# A2A AgentCard: ${config.publicBaseUrl}/.well-known/agent-card.json\n# MCP Server Card: ${config.publicBaseUrl}/mcp\n`,
+    );
+    return;
+  }
+
+  if (pathname === "/sitemap.xml" && method === "GET") {
+    const staticUrls = [
+      "/",
+      "/health",
+      "/mcp",
+      "/a2a",
+      "/server.json",
+      "/.well-known/x402",
+      "/.well-known/agent-card.json",
+      "/.well-known/jwks.json",
+      "/.well-known/x402-trust.txt",
+      "/.well-known/openapi.json",
+      "/scc/directory",
+      "/scc/high-score-board",
+    ];
+    const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
+      t.httpPath,
+      t.samplePath,
+    ]);
+    const allPaths = [...staticUrls, ...toolUrls];
+    const urls = allPaths
+      .map(
+        (p) =>
+          `  <url><loc>${config.publicBaseUrl}${p}</loc><changefreq>weekly</changefreq></url>`,
+      )
+      .join("\n");
+    sendText(
+      res,
+      200,
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      "application/xml; charset=utf-8",
     );
     return;
   }
@@ -355,6 +424,17 @@ export async function handleRequest(
   }
 
   // 7. Free Discovery & Attract Mode Routes (/scc/directory, /scc/demo, /scc/<slug>/sample)
+  if (pathname === "/scc/high-score-board" && method === "GET") {
+    const feed = await getSettlementFeed(12);
+    sendJson(res, 200, {
+      title: "Recent settlements (privacy-safe sample)",
+      disclaimer:
+        "No wallet addresses or transaction hashes. Sample from this instance / optional Upstash feed.",
+      ...feed,
+    });
+    return;
+  }
+
   if (pathname === "/scc/directory" && (method === "GET" || method === "POST")) {
     const dirSpec = TOOL_BY_NAME.get("scc_clubhouse_directory")!;
     const out = executeTool(dirSpec, {
@@ -428,6 +508,20 @@ export async function handleRequest(
 
     if (method !== "POST") {
       sendJson(res, 405, { error: "Method Not Allowed" }, { Allow: "GET, POST" });
+      return;
+    }
+
+    const rate = await checkPaidRouteRateLimit(getClientIp(req));
+    if (!rate.ok) {
+      sendJson(
+        res,
+        429,
+        {
+          error: "RATE_LIMIT",
+          message: "Too many paid cabinet plays from this IP — wait and retry.",
+        },
+        { "Retry-After": String(rate.retryAfterSec) },
+      );
       return;
     }
 

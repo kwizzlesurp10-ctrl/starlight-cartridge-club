@@ -6,6 +6,8 @@ import { after, before, describe, it } from "node:test";
 import { PAID_STARTER_TOOLS } from "../src/catalog.ts";
 import { clearKeystoreCache } from "../src/keystore.ts";
 import { handleRequest } from "../src/router.ts";
+import { clearRateLimitStore } from "../src/ratelimit.ts";
+import { clearSettlementFeed } from "../src/settlement-feed.ts";
 import { clearReplayStore, encodeBase64Json } from "../src/x402.ts";
 
 let server: Server;
@@ -19,6 +21,8 @@ before(async () => {
   process.env.SCC_DEMO_SECRET = "test-demo-secret";
   clearKeystoreCache();
   clearReplayStore();
+  clearRateLimitStore();
+  clearSettlementFeed();
 
   server = createServer((req, res) => {
     void handleRequest(req, res);
@@ -34,6 +38,8 @@ after(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
   clearKeystoreCache();
   clearReplayStore();
+  clearRateLimitStore();
+  clearSettlementFeed();
   delete process.env.SCC_KEYSTORE_DIR;
   delete process.env.SCC_DEMO_MODE;
   delete process.env.SCC_DEMO_SECRET;
@@ -223,6 +229,123 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
       body: JSON.stringify(payload),
     });
     assert.equal(retiredRes.status, 403);
+
+    // 6. Wrong payTo on authorization -> 402 PAYTO_MISMATCH (defense in depth)
+    const mismatchRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment(
+          "nonce-wrong-payto",
+          "2000",
+          "0x1111111111111111111111111111111111111111",
+        ),
+      },
+      body: JSON.stringify({
+        agent_card: { protocolVersion: "0.3.0", skills: [] },
+        require_x402_extension: false,
+      }),
+    });
+    assert.equal(mismatchRes.status, 402);
+    const mismatchJson = (await mismatchRes.json()) as { error: string };
+    assert.equal(mismatchJson.error, "PAYTO_MISMATCH");
+
+    // 7. Insufficient authorization value -> 402 (before settlement)
+    const lowPayRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-low-amount", "1000"),
+      },
+      body: JSON.stringify({
+        agent_card: { protocolVersion: "0.3.0", skills: [] },
+        require_x402_extension: false,
+      }),
+    });
+    assert.equal(lowPayRes.status, 402);
+    const lowJson = (await lowPayRes.json()) as { error: string };
+    assert.equal(lowJson.error, "INSUFFICIENT_PAYMENT_AMOUNT");
+  });
+});
+
+describe("OpenAPI & enhanced health", () => {
+  it("serves /.well-known/openapi.json with paid paths and room402_keys_source on /health", async () => {
+    const oaRes = await fetch(`${baseUrl}/.well-known/openapi.json`);
+    assert.equal(oaRes.status, 200);
+    const oa = (await oaRes.json()) as {
+      openapi: string;
+      paths: Record<string, { post?: Record<string, unknown> }>;
+    };
+    assert.equal(oa.openapi, "3.1.0");
+    assert.ok(oa.paths["/scc/agent-card-lint"]);
+    const mcpPost = oa.paths["/mcp"]?.post as Record<string, unknown> | undefined;
+    assert.ok(mcpPost?.["x-x402"]);
+    const a2aPost = oa.paths["/a2a"]?.post as Record<string, unknown> | undefined;
+    assert.ok(a2aPost?.["x-x402"]);
+    assert.ok(oa.paths["/scc/high-score-board"]);
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    const health = (await healthRes.json()) as {
+      replay_ledger: string;
+      room402_keys_source: string;
+      upstash_replay_configured: boolean;
+      rate_limit_backend: string;
+    };
+    assert.equal(health.replay_ledger, "memory");
+    assert.equal(health.upstash_replay_configured, false);
+    assert.equal(health.rate_limit_backend, "memory");
+    assert.ok(["env", "disk", "tmp"].includes(health.room402_keys_source));
+  });
+});
+
+describe("High-score board & settlement feed (Pass 3)", () => {
+  it("records privacy-safe entries after paid HTTP settlement", async () => {
+    const payRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-hs-board-1", "2000"),
+      },
+      body: JSON.stringify({
+        agent_card: { protocolVersion: "0.3.0", skills: [] },
+        require_x402_extension: false,
+      }),
+    });
+    assert.equal(payRes.status, 200);
+
+    const boardRes = await fetch(`${baseUrl}/scc/high-score-board`);
+    assert.equal(boardRes.status, 200);
+    const board = (await boardRes.json()) as {
+      entries: Array<{ toolName: string; displayName: string; transport: string }>;
+      aggregates: { sampleCount: number };
+    };
+    assert.ok(board.entries.length >= 1);
+    assert.equal(board.entries[0].toolName, "scc_agent_card_lint");
+    assert.equal(board.entries[0].transport, "http");
+    assert.ok(board.aggregates.sampleCount >= 1);
+    assert.equal(
+      JSON.stringify(board).includes("0x1111"),
+      false,
+      "feed must not expose payer addresses",
+    );
+  });
+});
+
+describe("Crawler discovery (sitemap & health pay_to)", () => {
+  it("serves sitemap.xml with paid routes and exposes pay_to on /health", async () => {
+    const siteRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(siteRes.status, 200);
+    const xml = await siteRes.text();
+    assert.match(xml, /<urlset/);
+    assert.match(xml, /\/scc\/agent-card-lint\/sample/);
+    assert.match(xml, /\/\.well-known\/x402/);
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    const health = (await healthRes.json()) as { pay_to: string };
+    assert.equal(
+      health.pay_to.toLowerCase(),
+      "0x0d25a44f74868ece53b305c97139cf4b62963410",
+    );
   });
 });
 

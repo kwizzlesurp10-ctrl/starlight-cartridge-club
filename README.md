@@ -97,7 +97,9 @@ curl -s -X POST https://starlight-cartridge-club.vercel.app/a2a \
 Zero external runtime dependencies — runs natively on Node.js 22+ TypeScript stripping:
 
 ```bash
-npm run test:verbose   # 17 unit, cryptographic, adversarial & end-to-end protocol tests
+npm install
+npm run typecheck      # strict TypeScript (no emit)
+npm run test:verbose   # 18 unit, cryptographic, adversarial & end-to-end protocol tests
 npm start              # Starts local server on http://127.0.0.1:3402
 ```
 
@@ -107,3 +109,14 @@ npm start              # Starts local server on http://127.0.0.1:3402
 - **Zero External Runtime Dependencies:** Built strictly on Node.js built-ins (`node:crypto`, `node:http`, `node:fs`) for <20 ms serverless cold starts and minimal supply-chain risk.
 - **Triple-Transport Parity:** Every tool works identically over HTTP x402 v2 (`POST` + crawler-friendly `GET` `402`), Streamable HTTP MCP (`@x402/mcp` `_meta["x402/payment"]`), and A2A (`a2a-x402 v0.2` `input-required` → `completed`).
 - **Production Safety Invariants:** Settle-after-validation (`HTTP 422`), `(network, txHash)` replay protection (`HTTP 409`), idempotent cached replay (`X-Payment-Idempotent-Replay: 1`), retired-payee blocklist (`HTTP 403`), and persisted `0600` Ed25519 + ECDSA P-256 keys for Room #402 DSSE envelopes.
+
+### Serverless caveats (Vercel)
+
+See [`docs/ENHANCEMENT_LOG.md`](./docs/ENHANCEMENT_LOG.md) for the full pass-by-pass audit. In short:
+
+- **Replay ledger:** Authorization fingerprints and settlement dedup default to **per warm instance** memory. Set `SCC_UPSTASH_REDIS_REST_URL` + `SCC_UPSTASH_REDIS_REST_TOKEN` for cross-instance durability (optional, zero npm deps — REST only). `/health` reports `replay_ledger`.
+- **Room #402 keys:** Without `SCC_ED25519_PRIVATE_KEY_PEM` / `SCC_P256_PRIVATE_KEY_PEM`, keys are generated under `/tmp` on Vercel and reset when the instance recycles. `/health` exposes `room402_keys_source` (`env` | `disk` | `tmp`).
+- **Rate limits:** Paid `POST /scc/*` routes use a per-IP token bucket (`HTTP 429`). With Upstash env vars set, limits also apply fleet-wide via Redis. See [`docs/PRODUCTION_OPERATIONS.md`](./docs/PRODUCTION_OPERATIONS.md) for Vercel Firewall guidance.
+- **Lobby high-score board:** `GET /scc/high-score-board` — recent settlements without wallet IDs (optional Upstash-backed feed).
+- **Directory outreach metadata (not submitted):** [`docs/x402scan-bazaar-submission.json`](./docs/x402scan-bazaar-submission.json).
+- **No production `build` script:** Vercel runs `api/index.ts` with native TypeScript; use `npm run typecheck` and `npm run test:verbose` locally.

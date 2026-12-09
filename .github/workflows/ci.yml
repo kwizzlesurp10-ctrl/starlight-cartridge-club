@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - run: npm install
+      - name: Typecheck (strict TypeScript)
+        run: npm run typecheck
       - name: Run unit, cryptographic & protocol wire tests
         run: npm run test:verbose
       - name: Validate server.json constraints

@@ -1,0 +1,400 @@
+import { FREE_DISCOVERY_TOOLS, PAID_STARTER_TOOLS } from "./catalog.ts";
+import type { RuntimeConfig } from "./config.ts";
+
+export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unknown> {
+  const paidPaths: Record<string, unknown> = {};
+
+  for (const t of PAID_STARTER_TOOLS) {
+    paidPaths[t.httpPath] = {
+      get: {
+        operationId: `get402_${t.toolName}`,
+        summary: `${t.displayName} — x402 quote (HTTP 402)`,
+        description: t.description,
+        tags: [t.zone.replace(/^Zone \d+: /, "")],
+        responses: {
+          "402": {
+            description: "Payment required — PAYMENT-REQUIRED header contains x402 v2 challenge",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/PaymentRequired" },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        operationId: `post_${t.toolName}`,
+        summary: t.displayName,
+        description: `${t.description} Settled on ${config.network} USDC via x402 v2.`,
+        tags: [t.zone.replace(/^Zone \d+: /, "")],
+        parameters: [
+          {
+            name: "PAYMENT-SIGNATURE",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Base64-encoded x402 v2 PaymentPayload (alias: X-PAYMENT)",
+          },
+          {
+            name: "Idempotency-Key",
+            in: "header",
+            required: false,
+            schema: { type: "string" },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: t.inputSchema,
+              example: t.inputExample,
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Tool output — PAYMENT-RESPONSE header contains settlement receipt",
+            content: {
+              "application/json": {
+                schema: t.outputSchema,
+                example: t.outputExample,
+              },
+            },
+          },
+          "402": { description: "Payment invalid or insufficient" },
+          "409": { description: "TAP_CODE_ALREADY_PUNCHED — duplicate authorization" },
+          "422": { description: "INVALID_INPUT — payment not settled" },
+          "429": { description: "RATE_LIMIT — too many paid plays from this IP" },
+        },
+        "x-x402": {
+          amountMicroUsd: String(t.microUsd),
+          priceUsdc: (t.microUsd / 1_000_000).toFixed(6),
+          payTo: config.payTo,
+          network: config.network,
+          asset: config.asset,
+          sampleUrl: `${config.publicBaseUrl}${t.samplePath}`,
+        },
+      },
+    };
+    paidPaths[t.samplePath] = {
+      get: {
+        operationId: `sample_${t.toolName}`,
+        summary: `Beat-1 free demo — ${t.displayName}`,
+        responses: {
+          "200": {
+            description: "Sandbox output (no payment)",
+            content: { "application/json": { schema: t.outputSchema } },
+          },
+        },
+      },
+    };
+  }
+
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: config.serviceName,
+      version: config.version,
+      description:
+        "HTTP x402 v2 routes for The Starlight Cartridge Club — 10 paid agent cabinets on Base USDC, plus free discovery.",
+      contact: { name: "Keith S.", url: "https://kwizzlesurp.com" },
+    },
+    servers: [{ url: config.publicBaseUrl }],
+    paths: {
+      "/.well-known/x402": {
+        get: {
+          operationId: "discovery_x402",
+          summary: "x402 v2 discovery manifest",
+          responses: { "200": { description: "Full catalog" } },
+        },
+      },
+      "/health": {
+        get: {
+          operationId: "health",
+          summary: "Service health & payTo verification",
+          responses: { "200": { description: "JSON health payload" } },
+        },
+      },
+      "/mcp": {
+        get: {
+          operationId: "mcp_server_card",
+          summary: "MCP Streamable HTTP server card (200 JSON)",
+          responses: { "200": { description: "Server card with tools[] and x402 capabilities" } },
+        },
+        post: {
+          operationId: "mcp_jsonrpc",
+          summary: "MCP JSON-RPC (tools/list, tools/call, initialize)",
+          description:
+            "Paid tools require `params._meta[\"x402/payment\"]` with a base64 or object PaymentPayload on `tools/call`. " +
+            "Unpaid paid-tool calls return JSON-RPC result with `isError: true` and `structuredContent` PAYMENT_REQUIRED. " +
+            "Successful settlement returns `result._meta[\"x402/payment-response\"]` (SettlementReceipt).",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/McpJsonRpcRequest" },
+                examples: {
+                  toolsList: {
+                    summary: "tools/list",
+                    value: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
+                  },
+                  unpaidCall: {
+                    summary: "tools/call without payment (challenge)",
+                    value: {
+                      jsonrpc: "2.0",
+                      id: 2,
+                      method: "tools/call",
+                      params: { name: "scc_agent_card_lint", arguments: { agent_card: {}, require_x402_extension: false } },
+                    },
+                  },
+                  paidCall: {
+                    summary: "tools/call with @x402/mcp payment meta",
+                    value: {
+                      jsonrpc: "2.0",
+                      id: 3,
+                      method: "tools/call",
+                      params: {
+                        name: "scc_agent_card_lint",
+                        arguments: { agent_card: { protocolVersion: "0.3.0", skills: [] }, require_x402_extension: false },
+                        _meta: {
+                          "x402/payment": { $ref: "#/components/schemas/PaymentPayloadExample" },
+                          idempotencyKey: "optional-client-key",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "JSON-RPC 2.0 response (payment challenges use HTTP 200 + isError)",
+              content: {
+                "application/json": { schema: { $ref: "#/components/schemas/McpJsonRpcResponse" } },
+              },
+            },
+          },
+          "x-x402": {
+            paymentMetaKey: "x402/payment",
+            receiptMetaKey: "x402/payment-response",
+            transport: "mcp-streamable-http",
+            network: config.network,
+            payTo: config.payTo,
+          },
+        },
+      },
+      "/a2a": {
+        get: {
+          operationId: "a2a_agent_card",
+          summary: "A2A Agent Card (same as /.well-known/agent-card.json)",
+          responses: { "200": { description: "Agent card v0.3 with 12 skills" } },
+        },
+        post: {
+          operationId: "a2a_jsonrpc",
+          summary: "A2A JSON-RPC — message/send / SendMessage with a2a-x402 v0.2",
+          description:
+            "Unpaid skill invocation returns a Task in `input-required` with `status.message.metadata[\"x402.payment.status\"]=payment-required` " +
+            "and embedded PAYMENT-REQUIRED in metadata. Continuation supplies `metadata[\"x402.payment.payload\"]` (PaymentPayload) and " +
+            "`metadata[\"x402.payment.status\"]=payment-submitted`. Completed tasks include `metadata[\"x402.payment.receipts\"][]`.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/A2aJsonRpcRequest" },
+                examples: {
+                  unpaidSend: {
+                    summary: "message/send — unpaid (input-required)",
+                    value: {
+                      jsonrpc: "2.0",
+                      id: 10,
+                      method: "message/send",
+                      params: {
+                        message: {
+                          kind: "message",
+                          role: "user",
+                          parts: [
+                            {
+                              kind: "data",
+                              data: { skill: "scc-agent-card-lint", input: { agent_card: {}, require_x402_extension: false } },
+                            },
+                          ],
+                        },
+                      },
+                    },
+                  },
+                  paidContinuation: {
+                    summary: "SendMessage with payment on existing taskId",
+                    value: {
+                      jsonrpc: "2.0",
+                      id: 11,
+                      method: "SendMessage",
+                      params: {
+                        message: {
+                          kind: "message",
+                          role: "user",
+                          taskId: "<task-id-from-input-required>",
+                          parts: [{ kind: "text", text: "Payment attached" }],
+                          metadata: {
+                            "x402.payment.status": "payment-submitted",
+                            "x402.payment.payload": { $ref: "#/components/schemas/PaymentPayloadExample" },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "JSON-RPC Task or error",
+              content: {
+                "application/json": { schema: { $ref: "#/components/schemas/A2aJsonRpcResponse" } },
+              },
+            },
+          },
+          "x-x402": {
+            extension: "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2",
+            statusMetaKey: "x402.payment.status",
+            payloadMetaKey: "x402.payment.payload",
+            receiptsMetaKey: "x402.payment.receipts",
+            network: config.network,
+            payTo: config.payTo,
+          },
+        },
+      },
+      "/scc/high-score-board": {
+        get: {
+          operationId: "scc_high_score_board",
+          summary: "Privacy-safe recent settlement sample for lobby UI",
+          responses: {
+            "200": {
+              description: "Recent tool settlements without payer addresses or tx hashes",
+            },
+          },
+        },
+      },
+      "/scc/directory": {
+        get: {
+          operationId: "scc_clubhouse_directory",
+          summary: "Free clubhouse directory",
+          responses: { "200": { description: "All cabinets with quotes" } },
+        },
+      },
+      ...paidPaths,
+    },
+    components: {
+      schemas: {
+        PaymentRequired: {
+          type: "object",
+          properties: {
+            x402Version: { const: 2 },
+            error: { const: "PAYMENT_REQUIRED" },
+            accepts: { type: "array", items: { type: "object" } },
+          },
+        },
+        PaymentPayloadExample: {
+          type: "object",
+          description: "x402 v2 PaymentPayload (also accepted base64 in PAYMENT-SIGNATURE header for HTTP)",
+          properties: {
+            x402Version: { const: 2 },
+            payload: {
+              type: "object",
+              properties: {
+                signature: { type: "string" },
+                authorization: {
+                  type: "object",
+                  properties: {
+                    from: { type: "string" },
+                    to: { type: "string", example: config.payTo },
+                    value: { type: "string", description: "Amount in micro-USD" },
+                    nonce: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+        },
+        SettlementReceipt: {
+          type: "object",
+          properties: {
+            success: { type: "boolean" },
+            network: { type: "string" },
+            transaction: { type: "string" },
+            amount: { type: "string" },
+            payTo: { type: "string" },
+            settledAt: { type: "string", format: "date-time" },
+            facilitator: { type: "string" },
+          },
+        },
+        McpJsonRpcRequest: {
+          type: "object",
+          required: ["jsonrpc", "method"],
+          properties: {
+            jsonrpc: { const: "2.0" },
+            id: {},
+            method: { type: "string", enum: ["initialize", "tools/list", "tools/call", "ping"] },
+            params: { type: "object" },
+          },
+        },
+        McpJsonRpcResponse: {
+          type: "object",
+          properties: {
+            jsonrpc: { const: "2.0" },
+            id: {},
+            result: {
+              type: "object",
+              properties: {
+                isError: { type: "boolean" },
+                structuredContent: { $ref: "#/components/schemas/PaymentRequired" },
+                _meta: {
+                  type: "object",
+                  properties: {
+                    "x402/payment-response": { $ref: "#/components/schemas/SettlementReceipt" },
+                  },
+                },
+              },
+            },
+            error: { type: "object" },
+          },
+        },
+        A2aJsonRpcRequest: {
+          type: "object",
+          required: ["jsonrpc", "method", "params"],
+          properties: {
+            jsonrpc: { const: "2.0" },
+            id: {},
+            method: {
+              type: "string",
+              enum: ["message/send", "SendMessage", "GetTask", "tasks/get"],
+            },
+            params: { type: "object" },
+          },
+        },
+        A2aJsonRpcResponse: {
+          type: "object",
+          properties: {
+            jsonrpc: { const: "2.0" },
+            id: {},
+            result: {
+              type: "object",
+              description: "A2A Task with status.state and artifacts",
+              properties: {
+                id: { type: "string" },
+                status: { type: "object" },
+                artifacts: { type: "array" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "x-starlight": {
+      freeTools: FREE_DISCOVERY_TOOLS.map((t) => t.toolName),
+      paidToolCount: PAID_STARTER_TOOLS.length,
+      unitSystem: { sparkMicroUsd: 500, tokenSparks: 20 },
+    },
+  };
+}

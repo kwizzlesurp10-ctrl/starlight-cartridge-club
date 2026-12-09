@@ -1,7 +1,20 @@
 import { createHash, createPrivateKey, randomBytes, sign as cryptoSign } from "node:crypto";
 import { PAID_STARTER_TOOLS, FREE_DISCOVERY_TOOLS, type StarlightToolSpec } from "./catalog.ts";
 import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
+import {
+  clearReplayStore as clearReplayStoreImpl,
+  getByFingerprint,
+  getByTxKey,
+  replayStoreBackend,
+  saveSettled,
+  updateSettledOutput,
+  type SettlementReceipt,
+} from "./replay-store.ts";
+import { fingerprintPrefix, logObservability } from "./observability.ts";
+import { recordSettlementEntry } from "./settlement-feed.ts";
 import { canonicalJson } from "./tools/canonical.ts";
+
+export type { SettlementReceipt };
 
 export interface PaymentAccept {
   scheme: "exact";
@@ -32,17 +45,6 @@ export interface PaymentRequired {
   };
 }
 
-export interface SettlementReceipt {
-  success: boolean;
-  network: string;
-  transaction: string;
-  payer: string;
-  amount: string;
-  payTo: string;
-  settledAt: string;
-  facilitator: string;
-}
-
 export type PaymentCheckResult =
   | {
       kind: "ok";
@@ -58,27 +60,19 @@ export type PaymentCheckResult =
       message: string;
     };
 
-interface SettledRecord {
-  fingerprint: string;
-  requestDigest: string;
-  receipt: SettlementReceipt;
-  output?: Record<string, unknown>;
-}
-
-const settledByFingerprint = new Map<string, SettledRecord>();
-const settledByTxKey = new Map<string, SettledRecord>();
-
 export function clearReplayStore(): void {
-  settledByFingerprint.clear();
-  settledByTxKey.clear();
+  clearReplayStoreImpl();
 }
 
 export function cacheSettledOutput(
   fingerprint: string,
   output: Record<string, unknown>,
 ): void {
-  const rec = settledByFingerprint.get(fingerprint);
-  if (rec) rec.output = output;
+  void updateSettledOutput(fingerprint, output);
+}
+
+export function getReplayLedgerBackend(): string {
+  return replayStoreBackend();
 }
 
 export function buildPaymentRequired(opts: {
@@ -327,15 +321,51 @@ function extractPaymentFingerprint(paymentObj: Record<string, unknown>): string 
   return createHash("sha256").update(basis, "utf8").digest("hex");
 }
 
-function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null {
+function extractAuthorization(paymentObj: Record<string, unknown>): Record<string, unknown> {
   const inner =
     paymentObj.payload && typeof paymentObj.payload === "object"
       ? (paymentObj.payload as Record<string, unknown>)
       : paymentObj;
-  const auth =
-    inner.authorization && typeof inner.authorization === "object"
-      ? (inner.authorization as Record<string, unknown>)
-      : {};
+  return inner.authorization && typeof inner.authorization === "object"
+    ? (inner.authorization as Record<string, unknown>)
+    : {};
+}
+
+function extractAuthorizationValue(paymentObj: Record<string, unknown>): string | null {
+  const auth = extractAuthorization(paymentObj);
+  if (auth.value === undefined || auth.value === null) return null;
+  const v = String(auth.value).trim();
+  return v ? v : null;
+}
+
+function assertSufficientPaymentAmount(
+  paymentObj: Record<string, unknown>,
+  requiredAmount: string,
+): PaymentCheckResult | null {
+  const valueStr = extractAuthorizationValue(paymentObj);
+  if (!valueStr) return null;
+  try {
+    if (BigInt(valueStr) < BigInt(requiredAmount)) {
+      return {
+        kind: "error",
+        httpStatus: 402,
+        code: "INSUFFICIENT_PAYMENT_AMOUNT",
+        message: `Authorized amount ${valueStr} µUSD is below required ${requiredAmount} µUSD.`,
+      };
+    }
+  } catch {
+    return {
+      kind: "error",
+      httpStatus: 402,
+      code: "INVALID_PAYMENT_AMOUNT",
+      message: "Payment authorization value must be a valid integer micro-USD amount.",
+    };
+  }
+  return null;
+}
+
+function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null {
+  const auth = extractAuthorization(paymentObj);
   if (typeof auth.to === "string" && auth.to.trim()) return auth.to.trim();
   if (typeof paymentObj.payTo === "string" && paymentObj.payTo.trim()) {
     return paymentObj.payTo.trim();
@@ -372,6 +402,9 @@ export async function verifyAndSettlePayment(opts: {
   }
 
   const paymentObj = payment as Record<string, unknown>;
+  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
+  const expectedPayTo = requirement.payTo.trim().toLowerCase();
+
   const targetPayTo = extractTargetPayTo(paymentObj);
   if (targetPayTo && isRetiredPayTo(targetPayTo, config)) {
     return {
@@ -381,9 +414,20 @@ export async function verifyAndSettlePayment(opts: {
       message: "BOOTH RETIRED — ACCESS REFUSED (target payTo address is retired).",
     };
   }
+  if (targetPayTo && targetPayTo.trim().toLowerCase() !== expectedPayTo) {
+    return {
+      kind: "error",
+      httpStatus: 402,
+      code: "PAYTO_MISMATCH",
+      message: `Payment authorization payTo does not match this cabinet's requirement (${requirement.payTo}).`,
+    };
+  }
+
+  const insufficient = assertSufficientPaymentAmount(paymentObj, requirement.amount);
+  if (insufficient) return insufficient;
 
   const fingerprint = extractPaymentFingerprint(paymentObj);
-  const existing = settledByFingerprint.get(fingerprint);
+  const existing = await getByFingerprint(fingerprint);
   if (existing) {
     if (idempotencyKey && existing.requestDigest === requestDigest && existing.output) {
       return {
@@ -394,6 +438,13 @@ export async function verifyAndSettlePayment(opts: {
         fingerprint,
       };
     }
+    logObservability({
+      event: "settlement_replay_rejected",
+      code: "TAP_CODE_ALREADY_PUNCHED",
+      tool: tool.toolName,
+      transport,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
     return {
       kind: "error",
       httpStatus: 409,
@@ -403,27 +454,9 @@ export async function verifyAndSettlePayment(opts: {
     };
   }
 
-  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
-
   // Explicit opt-in Demo/Test verifier (strictly OFF unless SCC_DEMO_MODE=true)
   if (config.demoMode && paymentObj.demoToken === config.demoBearerSecret) {
-    const inner =
-      paymentObj.payload && typeof paymentObj.payload === "object"
-        ? (paymentObj.payload as Record<string, unknown>)
-        : {};
-    const auth =
-      inner.authorization && typeof inner.authorization === "object"
-        ? (inner.authorization as Record<string, unknown>)
-        : {};
-    const valueStr = String(auth.value ?? requirement.amount);
-    if (BigInt(valueStr) < BigInt(requirement.amount)) {
-      return {
-        kind: "error",
-        httpStatus: 402,
-        code: "INSUFFICIENT_PAYMENT_AMOUNT",
-        message: `Authorized amount ${valueStr} µUSD is below required ${requirement.amount} µUSD.`,
-      };
-    }
+    const auth = extractAuthorization(paymentObj);
     const payer =
       typeof auth.from === "string" && auth.from
         ? auth.from
@@ -433,7 +466,7 @@ export async function verifyAndSettlePayment(opts: {
       .digest("hex")}`;
 
     const txKey = `${config.network}::${txHash}`;
-    if (settledByTxKey.has(txKey)) {
+    if (await getByTxKey(txKey)) {
       return {
         kind: "error",
         httpStatus: 409,
@@ -453,9 +486,23 @@ export async function verifyAndSettlePayment(opts: {
       facilitator: "demo-local",
     };
 
-    const record: SettledRecord = { fingerprint, requestDigest, receipt };
-    settledByFingerprint.set(fingerprint, record);
-    settledByTxKey.set(txKey, record);
+    await saveSettled(fingerprint, txKey, { fingerprint, requestDigest, receipt });
+    logObservability({
+      event: "settlement_success",
+      tool: tool.toolName,
+      transport,
+      amountMicroUsd: requirement.amount,
+      facilitator: receipt.facilitator,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
+    recordSettlementEntry({
+      callId: tool.callId,
+      toolName: tool.toolName,
+      displayName: tool.displayName,
+      amountMicroUsd: requirement.amount,
+      transport,
+      settledAt: receipt.settledAt,
+    });
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   }
 
@@ -475,6 +522,16 @@ export async function verifyAndSettlePayment(opts: {
     });
     const verifyJson = (await verifyRes.json().catch(() => ({}))) as Record<string, unknown>;
     if (!verifyRes.ok || verifyJson.isValid === false) {
+      logObservability({
+        event: "facilitator_verify_failed",
+        code: "FACILITATOR_VERIFY_FAILED",
+        tool: tool.toolName,
+        transport,
+        facilitator: config.facilitatorKind,
+        message: String(
+          verifyJson.invalidReason || verifyJson.error || "Facilitator rejected payment verification.",
+        ).slice(0, 200),
+      });
       return {
         kind: "error",
         httpStatus: 402,
@@ -491,6 +548,16 @@ export async function verifyAndSettlePayment(opts: {
     });
     const settleJson = (await settleRes.json().catch(() => ({}))) as Record<string, unknown>;
     if (!settleRes.ok || settleJson.success === false) {
+      logObservability({
+        event: "facilitator_settle_failed",
+        code: "FACILITATOR_SETTLE_FAILED",
+        tool: tool.toolName,
+        transport,
+        facilitator: config.facilitatorKind,
+        message: String(
+          settleJson.errorReason || settleJson.error || "Facilitator failed to settle payment.",
+        ).slice(0, 200),
+      });
       return {
         kind: "error",
         httpStatus: 402,
@@ -504,7 +571,7 @@ export async function verifyAndSettlePayment(opts: {
       settleJson.transaction || settleJson.txHash || `0x${fingerprint}`,
     );
     const txKey = `${config.network}::${txHash.toLowerCase()}`;
-    if (settledByTxKey.has(txKey)) {
+    if (await getByTxKey(txKey)) {
       return {
         kind: "error",
         httpStatus: 409,
@@ -524,11 +591,33 @@ export async function verifyAndSettlePayment(opts: {
       facilitator: config.facilitatorKind,
     };
 
-    const record: SettledRecord = { fingerprint, requestDigest, receipt };
-    settledByFingerprint.set(fingerprint, record);
-    settledByTxKey.set(txKey, record);
+    await saveSettled(fingerprint, txKey, { fingerprint, requestDigest, receipt });
+    logObservability({
+      event: "settlement_success",
+      tool: tool.toolName,
+      transport,
+      amountMicroUsd: requirement.amount,
+      facilitator: receipt.facilitator,
+      fingerprintPrefix: fingerprintPrefix(fingerprint),
+    });
+    recordSettlementEntry({
+      callId: tool.callId,
+      toolName: tool.toolName,
+      displayName: tool.displayName,
+      amountMicroUsd: requirement.amount,
+      transport,
+      settledAt: receipt.settledAt,
+    });
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   } catch (err) {
+    logObservability({
+      event: "facilitator_unreachable",
+      code: "FACILITATOR_UNREACHABLE",
+      tool: tool.toolName,
+      transport,
+      facilitator: config.facilitatorKind,
+      message: (err as Error).message.slice(0, 200),
+    });
     return {
       kind: "error",
       httpStatus: 502,
