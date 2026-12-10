@@ -26,7 +26,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
       "After HTTP 502 post-settle ledger errors, retry the same Idempotency-Key (do not re-sign).",
       "MCP: pass PaymentPayload as a JSON object in params._meta[\"x402/payment\"] on tools/call (base64 string also accepted).",
       "HTTP: base64 PaymentPayload in PAYMENT-SIGNATURE header on POST /scc/*.",
-      "A2A: message/send with x402 payment metadata per agent-card skill.",
+      "A2A: message/send with x402 payment metadata; keep the same taskId on payment retries (acts as Idempotency-Key).",
     ],
     freeTools: ["scc_playbook_fetch", "scc_clubhouse_directory", "scc_free_demo"],
     discovery: {

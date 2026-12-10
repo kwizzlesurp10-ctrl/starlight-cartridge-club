@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import {
+  claimSettlementFingerprint,
   clearReplayStore,
   getByFingerprint,
   memoryRecordSettled,
+  releaseSettlementClaim,
   ReplayStoreUnavailableError,
   saveSettled,
 } from "../src/replay-store.ts";
@@ -87,6 +89,27 @@ describe("replay-store fail-closed Redis reads", () => {
     assert.ok(found);
     assert.equal(found?.receipt.transaction, "0xabc");
     assert.equal(found?.output, undefined);
+  });
+
+  it("releaseSettlementClaim only drops lock when claim token matches", async () => {
+    delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+    delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    clearReplayStore();
+    try {
+      const claim = await claimSettlementFingerprint("fp-lock", "digest-lock");
+      assert.equal(claim.status, "claimed");
+      if (claim.status !== "claimed") return;
+      await releaseSettlementClaim("fp-lock", "wrong-token");
+      const again = await claimSettlementFingerprint("fp-lock", "digest-lock");
+      assert.equal(again.status, "in_flight");
+      await releaseSettlementClaim("fp-lock", claim.claimToken);
+      const third = await claimSettlementFingerprint("fp-lock", "digest-lock");
+      assert.equal(third.status, "claimed");
+    } finally {
+      process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+      process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+      clearReplayStore();
+    }
   });
 
   it("memoryRecordSettled makes getByFingerprint see receipt without Redis", async () => {

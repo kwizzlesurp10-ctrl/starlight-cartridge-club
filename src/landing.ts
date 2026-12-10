@@ -127,6 +127,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       .ticker span { animation: none; padding-left: 0; white-space: normal; }
       .coin { animation: none; }
       .press-start { animation: none; opacity: 1; }
+      .high-score { animation: none; }
     }
     .coin {
       display: inline-block;
@@ -293,6 +294,11 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       border: 1px solid rgba(255, 183, 3, 0.45);
       background: rgba(0, 0, 0, 0.28);
       font-size: .82rem;
+      animation: score-glow 4s ease-in-out infinite;
+    }
+    @keyframes score-glow {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 42, 133, 0); }
+      50% { box-shadow: 0 0 24px rgba(0, 245, 212, 0.12); }
     }
     .high-score h2 {
       margin: 0 0 .6rem;
@@ -350,6 +356,20 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       box-shadow: 0 0 8px rgba(255, 42, 133, 0.45);
       transition: width .4s ease;
     }
+    .coin-age {
+      color: var(--cyan);
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+    .coin-age.last {
+      color: var(--amber);
+      font-weight: 700;
+    }
+    #high-score-refresh {
+      font-size: .72rem;
+      color: var(--muted);
+      margin: 0 0 .5rem;
+    }
   </style>
 </head>
 <body>
@@ -389,6 +409,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
 
     <section class="high-score" id="high-score" aria-live="polite">
       <h2>🏆 High Score Board — Recent Settlements</h2>
+      <p id="high-score-refresh" hidden>Live board · refresh every 45s</p>
       <p id="high-score-loading" style="margin:0;color:var(--muted);">Loading privacy-safe scores…</p>
       <ul id="high-score-list" hidden></ul>
       <p class="agg" id="high-score-agg" hidden></p>
@@ -495,54 +516,99 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       var hsLoad = document.getElementById("high-score-loading");
       var hsList = document.getElementById("high-score-list");
       var hsAgg = document.getElementById("high-score-agg");
+      var hsRefresh = document.getElementById("high-score-refresh");
       var hotWrap = document.getElementById("hot-cabs");
       var hotBars = document.getElementById("hot-cabs-bars");
-      fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function (board) {
-          hsLoad.hidden = true;
-          var entries = board.entries || [];
-          if (!entries.length) {
-            hsLoad.hidden = false;
-            hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
-            return;
-          }
-          hsList.hidden = false;
-          entries.forEach(function (e) {
-            var li = document.createElement("li");
-            var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
-            li.innerHTML =
-              "<strong>" + e.displayName + "</strong> " +
-              "<code>" + e.callId + "</code> " +
-              "<span>" + usd + " USDC</span> " +
-              "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
-            hsList.appendChild(li);
-          });
-          var agg = board.aggregates || {};
-          hsAgg.hidden = false;
-          hsAgg.textContent =
-            "Sample: " + (agg.sampleCount || 0) + " plays · " +
-            ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
-          var hot = agg.hotCabinets || [];
-          if (hot.length && hotWrap && hotBars) {
-            var maxPlays = hot[0].playCount || 1;
-            hotWrap.hidden = false;
-            hot.slice(0, 5).forEach(function (c) {
-              var row = document.createElement("div");
-              row.className = "hot-bar";
-              var pct = Math.round((c.playCount / maxPlays) * 100);
-              row.innerHTML =
-                "<span><code>" + c.callId + "</code></span>" +
-                "<div class=\\"track\\" title=\\"" + c.displayName + "\\">" +
-                "<div class=\\"fill\\" style=\\"width:" + pct + "%\\"></div></div>" +
-                "<span>" + c.playCount + "</span>";
-              hotBars.appendChild(row);
-            });
-          }
-        })
-        .catch(function () {
-          hsLoad.textContent = "Score board offline.";
+      var pollMs = 45000;
+
+      function relativeAge(iso) {
+        var t = Date.parse(iso);
+        if (!t) return "";
+        var sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+        if (sec < 60) return sec + "s ago";
+        if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+        if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+        return Math.floor(sec / 86400) + "d ago";
+      }
+
+      function paintBoard(board) {
+        while (hsList.firstChild) hsList.removeChild(hsList.firstChild);
+        while (hotBars.firstChild) hotBars.removeChild(hotBars.firstChild);
+        var entries = board.entries || [];
+        if (!entries.length) {
+          hsList.hidden = true;
+          hsAgg.hidden = true;
+          hotWrap.hidden = true;
+          hsLoad.hidden = false;
+          hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
+          return;
+        }
+        hsLoad.hidden = true;
+        hsList.hidden = false;
+        entries.forEach(function (e, idx) {
+          var li = document.createElement("li");
+          var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
+          var ageCls = idx === 0 ? "coin-age last" : "coin-age";
+          var ageLbl = idx === 0 ? "LAST COIN · " : "";
+          li.innerHTML =
+            "<strong>" + e.displayName + "</strong> " +
+            "<code>" + e.callId + "</code> " +
+            "<span>" + usd + " USDC</span> " +
+            "<span class=\\"" + ageCls + "\\">" + ageLbl + relativeAge(e.settledAt) + "</span> " +
+            "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
+          hsList.appendChild(li);
         });
+        var agg = board.aggregates || {};
+        hsAgg.hidden = false;
+        hsAgg.textContent =
+          "Sample: " + (agg.sampleCount || 0) + " plays · " +
+          ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
+        var hot = agg.hotCabinets || [];
+        if (hot.length) {
+          var maxPlays = hot[0].playCount || 1;
+          hotWrap.hidden = false;
+          hot.slice(0, 5).forEach(function (c) {
+            var row = document.createElement("div");
+            row.className = "hot-bar";
+            var pct = Math.round((c.playCount / maxPlays) * 100);
+            row.innerHTML =
+              "<span><code>" + c.callId + "</code></span>" +
+              "<div class=\\"track\\" title=\\"" + c.displayName + "\\">" +
+              "<div class=\\"fill\\" style=\\"width:" + pct + "%\\"></div></div>" +
+              "<span>" + c.playCount + "</span>";
+            hotBars.appendChild(row);
+          });
+        } else {
+          hotWrap.hidden = true;
+        }
+      }
+
+      function refreshBoard() {
+        return fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function (board) {
+            if (typeof board.pollIntervalSeconds === "number") {
+              pollMs = Math.max(15000, board.pollIntervalSeconds * 1000);
+              if (hsRefresh) {
+                hsRefresh.hidden = false;
+                hsRefresh.textContent = "Live board · refresh every " + board.pollIntervalSeconds + "s";
+              }
+            }
+            paintBoard(board);
+          })
+          .catch(function () {
+            if (hsLoad && !hsList.children.length) {
+              hsLoad.textContent = "Score board offline.";
+            }
+          });
+      }
+
+      function scheduleBoardPoll() {
+        refreshBoard().finally(function () {
+          window.setTimeout(scheduleBoardPoll, pollMs);
+        });
+      }
+      scheduleBoardPoll();
     })();
   </script>
 </body>

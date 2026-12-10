@@ -571,20 +571,27 @@ export async function verifyAndSettlePayment(opts: {
     };
   }
 
+  const claimToken = claim.status === "claimed" ? claim.claimToken : undefined;
+
   const abortClaim = (opts?: { settledOnChain?: boolean }): void => {
     if (opts?.settledOnChain) return;
-    void releaseSettlementClaim(fingerprint);
+    void releaseSettlementClaim(fingerprint, claimToken);
   };
 
   const persistSettled = async (
     txKey: string,
     receipt: SettlementReceipt,
   ): Promise<PaymentCheckResult> => {
-    const saveResult = await saveSettled(fingerprint, txKey, {
+    const saveResult = await saveSettled(
       fingerprint,
-      requestDigest,
-      receipt,
-    });
+      txKey,
+      {
+        fingerprint,
+        requestDigest,
+        receipt,
+      },
+      claimToken,
+    );
     if (saveResult === "duplicate") {
       abortClaim();
       return {

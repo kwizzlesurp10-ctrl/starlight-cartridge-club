@@ -389,6 +389,7 @@ describe("High-score board & settlement feed (Pass 3)", () => {
     assert.equal(board.entries[0].toolName, "scc_agent_card_lint");
     assert.equal(board.entries[0].transport, "http");
     assert.ok(board.aggregates.sampleCount >= 1);
+    assert.equal((board as { pollIntervalSeconds?: number }).pollIntervalSeconds, 45);
     assert.equal(
       JSON.stringify(board).includes("0x1111"),
       false,
@@ -616,5 +617,25 @@ describe("A2A JSON-RPC (/a2a) v0.3 & v1.0 + a2a-x402 v0.2 Flow", () => {
     });
     const getJson = (await getRes.json()) as { result: { status: { state: string } } };
     assert.equal(getJson.result.status.state, "completed");
+
+    const dupRes = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 13,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            taskId,
+            parts: [{ kind: "text", text: "Retry without new payment" }],
+          },
+        },
+      }),
+    });
+    const dupJson = (await dupRes.json()) as { result: { status: { state: string } } };
+    assert.equal(dupJson.result.status.state, "completed");
   });
 });

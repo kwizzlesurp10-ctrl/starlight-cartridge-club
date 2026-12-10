@@ -206,4 +206,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 7 — 2026-12-10
+
+### Pass 4 review fixes (remaining high severity)
+
+1. **Claim token locks:** Redis settlement locks store a unique claim token; `releaseSettlementClaim` and post-save cleanup use Lua compare-and-delete so a slow instance cannot delete another holder's lock after TTL handoff.
+
+### Changes made
+
+1. **A2A idempotency:** Paid `message/send` passes `taskId` as `Idempotency-Key`; completed tasks short-circuit retries; cached ledger output returns a completed task with `x402.idempotent-replay`.
+2. **Agent revenue UX:** `agent-quickstart.json` documents A2A task-id retry semantics; `x402scan-bazaar-submission.json` notes idempotency + manual deploy.
+3. **Lobby UX:** High-score board polls every 45s (`pollIntervalSeconds` on API); relative “last coin” ages; neon score-board glow (`prefers-reduced-motion` safe).
+4. **OpenAPI consumers:** High-score route exposes poll hint via live JSON (documented in enhancement log).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 8+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6+7 (includes post-settle recovery + A2A idempotency).
+2. **x402scan / Glama submit** — Publish playbook + quickstart after deploy.
+3. **Optional ledger reconcile admin** — Authenticated POST when telemetry shows stuck plays after Redis outages.
+4. **Cross-instance replay drill** — Script against production Upstash for fleet-wide `409` / idempotent replay.
+5. **Landing** — Optional WebSocket or SSE for score board (only if polling is too heavy).
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

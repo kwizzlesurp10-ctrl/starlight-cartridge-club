@@ -444,6 +444,7 @@ export async function handleRequest(
       title: "Recent settlements (privacy-safe sample)",
       disclaimer:
         "No wallet addresses or transaction hashes. Sample from this instance / optional Upstash feed.",
+      pollIntervalSeconds: 45,
       ...feed,
     });
     return;

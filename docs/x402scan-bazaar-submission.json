@@ -1,6 +1,6 @@
 {
   "submissionStatus": "ready-not-submitted",
-  "preparedAt": "2026-12-09",
+  "preparedAt": "2026-12-10",
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -47,6 +47,8 @@
   "notesForReviewer": [
     "Seller-only service: wallet_configured false on /health by design.",
     "Optional Upstash for cross-instance replay; see docs/PRODUCTION_OPERATIONS.md.",
-    "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet."
+    "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet.",
+    "A2A retries: keep the same taskId across payment continuations (idempotency).",
+    "Pass 7 deploy: manual Vercel production deploy required (repo not Git-linked)."
   ]
 }

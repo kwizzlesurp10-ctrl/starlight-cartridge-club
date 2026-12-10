@@ -3,6 +3,8 @@
  * when SCC_UPSTASH_REDIS_REST_URL + SCC_UPSTASH_REDIS_REST_TOKEN are set.
  */
 
+import { randomUUID } from "node:crypto";
+
 export interface SettlementReceipt {
   success: boolean;
   network: string;
@@ -36,7 +38,19 @@ const TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
 
 const memoryByFingerprint = new Map<string, SettledRecord>();
 const memoryByTxKey = new Map<string, SettledRecord>();
-const memoryClaims = new Map<string, string>(); // fingerprint -> requestDigest
+interface MemoryClaim {
+  requestDigest: string;
+  claimToken: string;
+}
+
+const memoryClaims = new Map<string, MemoryClaim>();
+
+const RELEASE_LOCK_LUA = `
+if redis.call("get", KEYS[1]) == ARGV[1] then
+  return redis.call("del", KEYS[1])
+end
+return 0
+`.trim();
 
 function redisConfig(): { url: string; token: string } | null {
   const url = process.env.SCC_UPSTASH_REDIS_REST_URL?.trim();
@@ -47,6 +61,25 @@ function redisConfig(): { url: string; token: string } | null {
 
 function redisPathSegment(segment: string): string {
   return encodeURIComponent(segment);
+}
+
+async function redisCommand(
+  cfg: { url: string; token: string },
+  args: string[],
+): Promise<unknown> {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+  });
+  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) {
+    throw new ReplayStoreUnavailableError(String(json.error || `Upstash HTTP ${res.status}`));
+  }
+  return json.result;
 }
 
 async function redisRequest(
@@ -95,9 +128,13 @@ export function replayStoreBackend(): "memory" | "upstash_redis" | "memory+upsta
 }
 
 export type SettlementClaimResult =
-  | { status: "claimed" }
+  | { status: "claimed"; claimToken: string }
   | { status: "settled"; record: SettledRecord }
   | { status: "in_flight" };
+
+function newClaimToken(): string {
+  return randomUUID();
+}
 
 export async function claimSettlementFingerprint(
   fingerprint: string,
@@ -113,13 +150,16 @@ export async function claimSettlementFingerprint(
     return { status: "in_flight" };
   }
 
+  const claimToken = newClaimToken();
+
   const redis = redisConfig();
   if (redis) {
-    const lockKey = redisPathSegment(`${KEY_PREFIX}lock:fp:${fingerprint}`);
+    const lockKey = `${KEY_PREFIX}lock:fp:${fingerprint}`;
+    const lockKeyEncoded = redisPathSegment(lockKey);
     try {
       const nx = await redisRequest(
         redis,
-        `/set/${lockKey}/${redisPathSegment(requestDigest)}?NX=true&EX=${LOCK_TTL_SECONDS}`,
+        `/set/${lockKeyEncoded}/${redisPathSegment(claimToken)}?NX=true&EX=${LOCK_TTL_SECONDS}`,
       );
       if (nx === null) {
         const remote = await readFingerprintFromRedis(redis, fingerprint);
@@ -132,27 +172,37 @@ export async function claimSettlementFingerprint(
       const raced = await readFingerprintFromRedis(redis, fingerprint);
       if (raced) {
         memoryByFingerprint.set(fingerprint, raced);
-        const lockKey = redisPathSegment(`${KEY_PREFIX}lock:fp:${fingerprint}`);
-        await redisRequest(redis, `/del/${lockKey}`).catch(() => undefined);
+        await releaseSettlementClaim(fingerprint, claimToken).catch(() => undefined);
         return { status: "settled", record: raced };
       }
+      memoryClaims.set(fingerprint, { requestDigest, claimToken });
+      return { status: "claimed", claimToken };
     } catch (err) {
       if (err instanceof ReplayStoreUnavailableError) throw err;
       throw new ReplayStoreUnavailableError((err as Error).message);
     }
   }
 
-  memoryClaims.set(fingerprint, requestDigest);
-  return { status: "claimed" };
+  memoryClaims.set(fingerprint, { requestDigest, claimToken });
+  return { status: "claimed", claimToken };
 }
 
-export async function releaseSettlementClaim(fingerprint: string): Promise<void> {
-  memoryClaims.delete(fingerprint);
+export async function releaseSettlementClaim(
+  fingerprint: string,
+  claimToken?: string,
+): Promise<void> {
+  const local = memoryClaims.get(fingerprint);
+  if (local) {
+    if (!claimToken || local.claimToken === claimToken) {
+      memoryClaims.delete(fingerprint);
+    }
+  }
+
   const redis = redisConfig();
-  if (!redis) return;
+  if (!redis || !claimToken) return;
   try {
-    const lockKey = redisPathSegment(`${KEY_PREFIX}lock:fp:${fingerprint}`);
-    await redisRequest(redis, `/del/${lockKey}`);
+    const lockKey = `${KEY_PREFIX}lock:fp:${fingerprint}`;
+    await redisCommand(redis, ["EVAL", RELEASE_LOCK_LUA, "1", lockKey, claimToken]);
   } catch {
     // Best-effort release
   }
@@ -230,6 +280,7 @@ export async function saveSettled(
   fingerprint: string,
   txKey: string,
   record: SettledRecord,
+  claimToken?: string,
 ): Promise<SaveSettledResult> {
   if (memoryByFingerprint.has(fingerprint) || memoryByTxKey.has(txKey)) {
     return "duplicate";
@@ -262,8 +313,7 @@ export async function saveSettled(
       await redisRequest(redis, `/del/${fpKey}`).catch(() => undefined);
       throw err;
     }
-    const lockKey = redisPathSegment(`${KEY_PREFIX}lock:fp:${fingerprint}`);
-    await redisRequest(redis, `/del/${lockKey}`).catch(() => undefined);
+    await releaseSettlementClaim(fingerprint, claimToken ?? memoryClaims.get(fingerprint)?.claimToken);
   } else if (memoryClaims.has(fingerprint)) {
     /* claimed in memory */
   } else if (!memoryByFingerprint.has(fingerprint)) {
