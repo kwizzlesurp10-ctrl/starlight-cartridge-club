@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a href="${t.samplePath}">Free Demo</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -247,6 +247,9 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       overflow: hidden;
       border: 1px solid rgba(0,245,212,0.28);
       font-size: .86rem;
+      box-shadow:
+        0 0 0 1px rgba(255, 42, 133, 0.25),
+        0 12px 32px rgba(0, 0, 0, 0.35);
     }
     th, td { padding: .75rem .7rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
     th { background: rgba(0,245,212,0.12); color: var(--cyan); }
@@ -397,6 +400,39 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       color: var(--muted);
       margin: 0 0 .5rem;
     }
+    .credit-meter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin: .85rem 0 0;
+      font-size: .72rem;
+      letter-spacing: .06em;
+    }
+    .credit-meter span {
+      padding: .25rem .55rem;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--cyan);
+      text-shadow: 0 0 6px rgba(0, 245, 212, 0.35);
+    }
+    .credit-meter span.gold {
+      border-color: var(--amber);
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 183, 3, 0.4);
+    }
+    a.free-play {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #ffe066, var(--amber));
+      padding: .12rem .45rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .72rem;
+      letter-spacing: .04em;
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -413,6 +449,11 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
       <p class="press-start" role="presentation">Insert coin · Free playbook → paid cabinets</p>
+      <div class="credit-meter" aria-hidden="true">
+        <span>CREDITS · SCOUT ∞</span>
+        <span class="gold">PLAYBOOK · FREE</span>
+        <span>LIVE SSE BOARD</span>
+      </div>
       <div id="health-chip" class="status-chip" role="status" aria-live="polite">
         <span class="dot" aria-hidden="true"></span>
         <span id="health-chip-text">Polling /health…</span>
@@ -649,7 +690,7 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
             if (typeof board.streamIntervalSeconds === "number" && hsRefresh) {
               hsRefresh.hidden = false;
               hsRefresh.textContent =
-                "Live SSE board · reconnects every ~" + (board.reconnectHintSeconds || 28) + "s";
+                "Live SSE board · reconnects every ~" + (board.reconnectHintSeconds || 55) + "s";
             }
             paintBoard(board);
           } catch (e) { /* ignore parse */ }

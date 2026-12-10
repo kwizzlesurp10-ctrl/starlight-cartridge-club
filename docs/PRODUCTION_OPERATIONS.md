@@ -67,3 +67,37 @@ Clients should still prefer Idempotency-Key retries; reconcile is for cases wher
 ## payTo wallet (do not change)
 
 Default seller wallet remains `0x0d25A44f74868eCE53B305C97139CF4B62963410` unless explicitly overridden via `X402_PAY_TO` (not recommended for production catalog parity).
+
+## Manual Vercel production deploy (repo not Git-linked)
+
+After merging enhancement PRs to `main` on GitHub:
+
+1. Pull `main` locally (or use the merged commit SHA).
+2. From the project root: `npx vercel --prod` (or Keith's existing deploy flow) targeting **starlight-cartridge-club**.
+3. Confirm `GET https://starlight-cartridge-club.vercel.app/health` shows expected fields (`replay_ledger`, `room402_keys_production_ready`, `ledger_reconcile_enabled` if configured).
+4. Smoke the lobby: `/` high-score board should prefer SSE (`/scc/high-score-board/stream`) with ~55s reconnect windows (Pass 9+).
+
+## Directory submission (x402scan / Glama) — after deploy
+
+Ship these public URLs (also catalogued in `docs/x402scan-bazaar-submission.json` and `glama.json`):
+
+| Artifact | URL |
+|----------|-----|
+| x402 discovery | `/.well-known/x402` |
+| OpenAPI | `/.well-known/openapi.json` |
+| Agent quickstart | `/.well-known/agent-quickstart.json` |
+| Free playbook | `/scc/playbook` |
+| MCP card | `/mcp` |
+| High-score SSE | `/scc/high-score-board/stream` (`Accept: text/event-stream`) |
+
+Submit or refresh listings on [Glama](https://glama.ai) (manifest at `/glama.json`) and x402scan/Bazaar using the prepared metadata file. Note **manual deploy** in reviewer notes until the Vercel project is Git-linked.
+
+## Cross-instance replay drill (production)
+
+When Upstash env vars are live on production:
+
+```bash
+npm run drill:replay -- --base https://starlight-cartridge-club.vercel.app
+```
+
+Requires `SCC_DEMO_MODE=true` on the target for bundled demo payments. Expect `409 TAP_CODE_ALREADY_PUNCHED` when reusing a spent signature with a fresh Idempotency-Key.

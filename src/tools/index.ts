@@ -5,6 +5,8 @@ import {
   type StarlightToolSpec,
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
+import { buildLiveLobbyHints } from "../lobby-board.ts";
+import { getSettlementFeed } from "../settlement-feed.ts";
 import {
   getConfig,
   MICRO_USD_PER_SPARK,
@@ -103,6 +105,34 @@ export function validateToolInput(
   return { ok: errors.length === 0, errors };
 }
 
+export async function executePlaybookFetch(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const includeQuickstart = args.include_quickstart !== false;
+  const includeLiveLobby = args.include_live_lobby === true;
+  const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
+    zone_filter: args.zone_filter,
+    affinity_filter: args.affinity_filter,
+  });
+  const config = runtimeConfig ?? getConfig();
+  const out: Record<string, unknown> = {
+    schema: "starlight-cartridge-club/playbook-fetch/v1",
+    directory,
+    mcp_tool: "scc_playbook_fetch",
+    http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
+    agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
+    live_lobby: buildLiveLobbyHints(config),
+  };
+  if (includeQuickstart) {
+    out.quickstart = buildAgentQuickstart(config);
+  }
+  if (includeLiveLobby) {
+    out.live_lobby_snapshot = await getSettlementFeed(12);
+  }
+  return out;
+}
+
 export function executeTool(
   spec: StarlightToolSpec,
   args: Record<string, unknown>,
@@ -187,25 +217,8 @@ export function executeTool(
         sample_output: sampleOutput,
       };
     }
-    case "scc_playbook_fetch": {
-      const includeQuickstart = args.include_quickstart !== false;
-      const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
-        zone_filter: args.zone_filter,
-        affinity_filter: args.affinity_filter,
-      });
-      const config = runtimeConfig ?? getConfig();
-      const out: Record<string, unknown> = {
-        schema: "starlight-cartridge-club/playbook-fetch/v1",
-        directory,
-        mcp_tool: "scc_playbook_fetch",
-        http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
-        agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
-      };
-      if (includeQuickstart) {
-        out.quickstart = buildAgentQuickstart(config);
-      }
-      return out;
-    }
+    case "scc_playbook_fetch":
+      throw new Error("Use executePlaybookFetch() for scc_playbook_fetch (async lobby snapshot).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

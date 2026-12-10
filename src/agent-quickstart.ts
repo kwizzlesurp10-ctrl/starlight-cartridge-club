@@ -17,7 +17,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
       microUsdPerSpark: 500,
     },
     rules: [
-      "Call scc_playbook_fetch or GET /scc/playbook for one-shot onboarding (free).",
+      "Call scc_playbook_fetch or GET /scc/playbook for one-shot onboarding (free); include_live_lobby true embeds privacy-safe high-score snapshot + SSE poll URLs.",
       "Call GET /scc/directory or scc_clubhouse_directory before any paid tool.",
       "Run Beat-1 demos at GET /scc/<slug>/sample (scc_free_demo) — zero USDC.",
       "Fetch GET on paid POST /scc/<slug> for HTTP 402 + PAYMENT-REQUIRED quote.",

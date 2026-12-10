@@ -20,9 +20,14 @@ import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
 import { reconcileLedgerOutput } from "./ledger-reconcile.ts";
 import { logObservability } from "./observability.ts";
+import {
+  LOBBY_POLL_INTERVAL_SECONDS,
+  LOBBY_STREAM_INTERVAL_MS,
+  LOBBY_STREAM_MAX_MS,
+} from "./lobby-board.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executeTool, validateToolInput } from "./tools/index.ts";
+import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
 import {
   buildPaymentRequired,
   buildWellKnownX402,
@@ -464,9 +469,10 @@ export async function handleRequest(
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
 
-    const streamIntervalMs = 20_000;
-    const maxStreamMs = 28_000;
+    const streamIntervalMs = LOBBY_STREAM_INTERVAL_MS;
+    const maxStreamMs = LOBBY_STREAM_MAX_MS;
 
     const pushBoard = async (): Promise<void> => {
       const feed = await getSettlementFeed(12);
@@ -500,7 +506,7 @@ export async function handleRequest(
       title: "Recent settlements (privacy-safe sample)",
       disclaimer:
         "No wallet addresses or transaction hashes. Sample from this instance / optional Upstash feed.",
-      pollIntervalSeconds: 45,
+      pollIntervalSeconds: LOBBY_POLL_INTERVAL_SECONDS,
       streamUrl: `${config.publicBaseUrl}/scc/high-score-board/stream`,
       ...feed,
     });
@@ -565,15 +571,15 @@ export async function handleRequest(
   }
 
   if (pathname === "/scc/playbook" && (method === "GET" || method === "POST")) {
-    const playbookSpec = TOOL_BY_NAME.get("scc_playbook_fetch")!;
     const includeParam = url.searchParams.get("include_quickstart");
-    const out = executeTool(
-      playbookSpec,
+    const liveParam = url.searchParams.get("include_live_lobby");
+    const out = await executePlaybookFetch(
       {
         zone_filter: url.searchParams.get("zone") || undefined,
         affinity_filter: url.searchParams.get("affinity") || undefined,
         include_quickstart:
           includeParam === "0" || includeParam === "false" ? false : undefined,
+        include_live_lobby: liveParam === "1" || liveParam === "true" ? true : undefined,
       },
       config,
     );

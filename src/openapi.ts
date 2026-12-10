@@ -360,6 +360,12 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
               in: "query",
               schema: { type: "boolean", default: true },
             },
+            {
+              name: "include_live_lobby",
+              in: "query",
+              schema: { type: "boolean", default: false },
+              description: "Embed live_lobby URLs and optional board snapshot",
+            },
           ],
           responses: { "200": { description: "playbook-fetch v1 JSON" } },
         },

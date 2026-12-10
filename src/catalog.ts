@@ -1196,6 +1196,11 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
           type: "boolean",
           description: "Include full agent-quickstart block (default true).",
         },
+        include_live_lobby: {
+          type: "boolean",
+          description:
+            "When true, embed live_lobby_snapshot (privacy-safe board) plus stream/poll URLs (default false).",
+        },
       },
       additionalProperties: false,
     },

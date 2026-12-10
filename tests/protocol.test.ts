@@ -282,6 +282,20 @@ describe("Agent playbook (Pass 5)", () => {
     assert.ok(doc.quickstart.freeTools?.includes("scc_playbook_fetch"));
     assert.equal(doc.directory.total_paid_cabinets, 10);
     assert.equal(doc.directory.cabinets.length, 10);
+    const lobby = (doc as { live_lobby?: { stream_url?: string; poll_url?: string } }).live_lobby;
+    assert.ok(lobby?.stream_url?.includes("/high-score-board/stream"));
+    assert.ok(lobby?.poll_url?.includes("/high-score-board"));
+  });
+
+  it("playbook include_live_lobby embeds board snapshot", async () => {
+    const res = await fetch(`${baseUrl}/scc/playbook?include_live_lobby=1`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      live_lobby_snapshot?: { entries: unknown[]; aggregates: unknown };
+    };
+    assert.ok(doc.live_lobby_snapshot);
+    assert.ok(Array.isArray(doc.live_lobby_snapshot.entries));
+    assert.ok(doc.live_lobby_snapshot.aggregates);
   });
 
   it("playbook quickstart discovery URLs match the request host", async () => {
@@ -314,8 +328,12 @@ describe("Agent playbook (Pass 5)", () => {
     };
     const text = rpc.result?.content?.[0]?.text;
     assert.ok(text);
-    const parsed = JSON.parse(text!) as { schema: string };
+    const parsed = JSON.parse(text!) as {
+      schema: string;
+      live_lobby?: { stream_url: string };
+    };
     assert.match(parsed.schema, /playbook-fetch/);
+    assert.match(parsed.live_lobby?.stream_url || "", /high-score-board\/stream/);
   });
 });
 

@@ -266,4 +266,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 9 — 2026-12-10
+
+### Review follow-up
+
+- Confirmed Pass 4–8 high-severity replay/settlement fixes remain in tree; no new unresolved bot findings on open PRs (Passes 6–8 not yet merged as separate PRs).
+
+### Changes made
+
+1. **Agent revenue UX:** `scc_playbook_fetch` / `GET /scc/playbook` always include `live_lobby` (poll + SSE URLs, intervals, agent note); optional `include_live_lobby` embeds `live_lobby_snapshot` from the settlement feed.
+2. **Lobby SSE:** Shared timing constants (`src/lobby-board.ts`); stream window ~55s with 18s tick; `X-Accel-Buffering: no`; Vercel `maxDuration` 60s for smoother reconnect cadence.
+3. **Arcade welcome:** Credit-meter strip, neon FREE PLAY badges on cabinet rows, cabinet table bezel glow.
+4. **Ops:** `npm run drill:replay`; production deploy + directory submit checklist in `docs/PRODUCTION_OPERATIONS.md`; x402scan metadata pass 9.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (35 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 10+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6–9 (playbook live lobby, longer SSE, reconcile).
+2. **x402scan / Glama submit** — Publish after deploy using `docs/x402scan-bazaar-submission.json`.
+3. **Run replay drill on production** — `npm run drill:replay` with Upstash live.
+4. **Optional:** Git-link Vercel project to `main` for automatic deploys.
+5. **Optional:** Dedicated edge/stream route if SSE still feels choppy under load.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*
