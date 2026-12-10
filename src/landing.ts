@@ -104,6 +104,29 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
+    .ticker.paused span { animation-play-state: paused; }
+    .ticker-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .5rem;
+      margin-bottom: .35rem;
+    }
+    .ticker-ctrl button {
+      font: inherit;
+      font-size: .72rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 6px;
+      padding: .2rem .5rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body { animation: none; }
+      .ticker span { animation: none; padding-left: 0; white-space: normal; }
+      .coin { animation: none; }
+    }
     .coin {
       display: inline-block;
       animation: pulse 1.8s ease-in-out infinite;
@@ -251,7 +274,10 @@ export function renderLandingHtml(config: RuntimeConfig): string {
 </head>
 <body>
   <div class="wrap">
-    <div class="ticker" aria-hidden="true">
+    <div class="ticker-ctrl">
+      <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
+    </div>
+    <div class="ticker" id="lobby-ticker">
       <span>★ INSERT COIN · SCOUT FREE AT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ON EVERY CABINET ★</span>
     </div>
     <section class="marquee">
@@ -270,6 +296,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
+        <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
       <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
@@ -313,6 +340,24 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
   </div>
   <script>
     (function () {
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var ticker = document.getElementById("lobby-ticker");
+      var tickerPause = document.getElementById("ticker-pause");
+      var tickerRunning = !reducedMotion;
+      function syncTickerUi() {
+        if (!ticker || !tickerPause) return;
+        ticker.classList.toggle("paused", !tickerRunning);
+        tickerPause.textContent = tickerRunning ? "Pause ticker" : "Resume ticker";
+        tickerPause.setAttribute("aria-pressed", tickerRunning ? "false" : "true");
+      }
+      if (tickerPause) {
+        tickerPause.addEventListener("click", function () {
+          tickerRunning = !tickerRunning;
+          syncTickerUi();
+        });
+      }
+      syncTickerUi();
+
       var chip = document.getElementById("health-chip");
       var text = document.getElementById("health-chip-text");
       fetch("/health", { headers: { Accept: "application/json" } })

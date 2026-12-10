@@ -1,0 +1,52 @@
+import { PAID_STARTER_TOOLS } from "./catalog.ts";
+import type { RuntimeConfig } from "./config.ts";
+
+/** Machine-readable playbook for autonomous agents — scout free, pay once, never replay. */
+export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unknown> {
+  const base = config.publicBaseUrl;
+  return {
+    schema: "starlight-cartridge-club/agent-quickstart/v1",
+    service: config.serviceName,
+    version: config.version,
+    payTo: config.payTo,
+    network: config.network,
+    asset: config.asset,
+    sparkTokenRates: {
+      sparksPerUsd: 2000,
+      tokensPerSpark: 0.05,
+      microUsdPerSpark: 500,
+    },
+    rules: [
+      "Call GET /scc/directory or scc_clubhouse_directory before any paid tool.",
+      "Run Beat-1 demos at GET /scc/<slug>/sample (scc_free_demo) — zero USDC.",
+      "Fetch GET on paid POST /scc/<slug> for HTTP 402 + PAYMENT-REQUIRED quote.",
+      "Sign exactly the quoted micro-USD amount to payTo; one authorization = one play (409 on replay).",
+      "Use Idempotency-Key on retries; wait for cached output instead of re-signing.",
+      "MCP: base64 PaymentPayload in params._meta[\"x402/payment\"] on tools/call.",
+      "A2A: message/send with x402 payment metadata per agent-card skill.",
+    ],
+    discovery: {
+      x402: `${base}/.well-known/x402`,
+      openapi: `${base}/.well-known/openapi.json`,
+      mcpCard: `${base}/mcp`,
+      agentCard: `${base}/.well-known/agent-card.json`,
+      health: `${base}/health`,
+      highScoreBoard: `${base}/scc/high-score-board`,
+    },
+    cabinets: PAID_STARTER_TOOLS.map((t) => ({
+      callId: t.callId,
+      toolName: t.toolName,
+      displayName: t.displayName,
+      microUsd: String(t.microUsd),
+      httpPath: t.httpPath,
+      samplePath: t.samplePath,
+      mcpTool: t.toolName,
+      a2aSkillId: t.a2aSkillId,
+      zone: t.zone,
+    })),
+    curlExamplePaid: {
+      step1_quote: `curl -sS ${base}/scc/agent-card-lint`,
+      step2_pay: `curl -sS -X POST ${base}/scc/agent-card-lint -H 'Content-Type: application/json' -H 'PAYMENT-SIGNATURE: <base64 x402 v2 PaymentPayload>' -H 'Idempotency-Key: <uuid>' -d @input.json`,
+    },
+  };
+}

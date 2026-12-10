@@ -24,6 +24,10 @@ function redisConfig(): { url: string; token: string } | null {
   return { url: url.replace(/\/$/, ""), token };
 }
 
+function redisPathSegment(segment: string): string {
+  return encodeURIComponent(segment);
+}
+
 async function redisRequest(
   cfg: { url: string; token: string },
   commandPath: string,
@@ -42,22 +46,17 @@ export function clearSettlementFeed(): void {
   memoryFeed.length = 0;
 }
 
-export function recordSettlementEntry(entry: SettlementFeedEntry): void {
+export async function recordSettlementEntry(entry: SettlementFeedEntry): Promise<void> {
   memoryFeed.unshift(entry);
   if (memoryFeed.length > MAX_ENTRIES) memoryFeed.length = MAX_ENTRIES;
 
   const redis = redisConfig();
   if (!redis) return;
 
-  void (async () => {
-    try {
-      const payload = encodeURIComponent(JSON.stringify(entry));
-      await redisRequest(redis, `/lpush/${FEED_KEY}/${payload}`);
-      await redisRequest(redis, `/ltrim/${FEED_KEY}/0/${MAX_ENTRIES - 1}`);
-    } catch {
-      // Memory feed is sufficient for lobby UX
-    }
-  })();
+  const payload = redisPathSegment(JSON.stringify(entry));
+  const feedKey = redisPathSegment(FEED_KEY);
+  await redisRequest(redis, `/lpush/${feedKey}/${payload}`);
+  await redisRequest(redis, `/ltrim/${feedKey}/0/${MAX_ENTRIES - 1}`);
 }
 
 export async function getSettlementFeed(limit = 12): Promise<{
@@ -69,39 +68,42 @@ export async function getSettlementFeed(limit = 12): Promise<{
   };
   backend: "memory" | "memory+upstash";
 }> {
-  let entries = memoryFeed.slice(0, Math.min(limit, MAX_ENTRIES));
+  const cap = Math.min(limit, MAX_ENTRIES);
+  const backend: "memory" | "memory+upstash" = redisConfig() ? "memory+upstash" : "memory";
+  let entries: SettlementFeedEntry[] = [];
 
   const redis = redisConfig();
-  const backend: "memory" | "memory+upstash" = redis ? "memory+upstash" : "memory";
-
-  if (redis && entries.length < limit) {
+  if (redis) {
     try {
-      const raw = await redisRequest(redis, `/lrange/${FEED_KEY}/0/${limit - 1}`);
+      const feedKey = redisPathSegment(FEED_KEY);
+      const raw = await redisRequest(redis, `/lrange/${feedKey}/0/${cap - 1}`);
       if (Array.isArray(raw)) {
-        const fromRedis: SettlementFeedEntry[] = [];
         for (const item of raw) {
           if (typeof item !== "string") continue;
           try {
             const parsed = JSON.parse(item) as SettlementFeedEntry;
-            if (parsed.toolName && parsed.settledAt) fromRedis.push(parsed);
+            if (parsed.toolName && parsed.settledAt) entries.push(parsed);
           } catch {
             /* skip */
           }
         }
-        const seen = new Set(entries.map((e) => `${e.toolName}:${e.settledAt}`));
-        for (const e of fromRedis) {
-          const k = `${e.toolName}:${e.settledAt}`;
-          if (!seen.has(k)) {
-            entries.push(e);
-            seen.add(k);
-          }
-        }
-        entries = entries.slice(0, limit);
       }
     } catch {
-      /* use memory only */
+      entries = [];
     }
   }
+
+  const seen = new Set(entries.map((e) => `${e.toolName}:${e.settledAt}`));
+  for (const e of memoryFeed) {
+    const k = `${e.toolName}:${e.settledAt}`;
+    if (!seen.has(k)) {
+      entries.push(e);
+      seen.add(k);
+    }
+  }
+
+  entries.sort((a, b) => (a.settledAt < b.settledAt ? 1 : a.settledAt > b.settledAt ? -1 : 0));
+  entries = entries.slice(0, cap);
 
   let total = 0n;
   const byTransport: Record<string, number> = {};

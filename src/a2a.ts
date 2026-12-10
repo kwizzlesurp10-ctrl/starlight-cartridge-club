@@ -383,7 +383,7 @@ export async function handleA2aRpc(
   }
 
   const output = executeTool(spec, args);
-  if (fingerprint) cacheSettledOutput(fingerprint, output);
+  if (fingerprint) await cacheSettledOutput(fingerprint, output);
 
   const completedTask: A2aTaskRecord = {
     id: taskId,

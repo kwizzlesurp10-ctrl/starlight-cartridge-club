@@ -82,4 +82,60 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 3 — 2026-12-09 (merged PR #2)
+
+### Changes made
+
+1. **Observability:** Structured JSON stderr logs for settlement success, replay rejection, and facilitator failures (`src/observability.ts`).
+2. **High-score board:** `GET /scc/high-score-board` + lobby widget; privacy-safe feed (`src/settlement-feed.ts`).
+3. **OpenAPI MCP/A2A:** `POST /mcp` and `POST /a2a` payment extension docs in `openapi.json`.
+4. **Landing:** CRT power-on animation; live settlement leaderboard on homepage.
+5. **Fleet rate limit hook:** Upstash-backed window counter when env vars are set (`src/ratelimit.ts`).
+
+### Verified
+
+- `npm run typecheck`, `npm run test:verbose` on merge.
+
+### Next up (prioritized for Pass 4+)
+
+1. **Fail-closed replay reads** — Redis outages must reject settlement, not return “not seen”.
+2. **Atomic replay claims** — NX locks + duplicate-safe `saveSettled` across instances.
+3. **Await idempotent output + feed writes** — serverless-safe persistence before response ends.
+4. **Agent onboarding artifact** — machine-readable quickstart for scouts and paid flows.
+5. **OpenAPI sample route accuracy** — document `scc_free_demo` envelope on `/sample` paths.
+
+---
+
+## Pass 4 — 2026-12-09
+
+### Changes made
+
+1. **Security (fail-closed replay):** `getByFingerprint` / `getByTxKey` throw `ReplayStoreUnavailableError`; `verifyAndSettlePayment` returns `502 REPLAY_STORE_UNAVAILABLE` instead of settling when Upstash read fails.
+2. **Security (atomic replay):** `claimSettlementFingerprint` (Redis `SET NX` lock + in-memory claims); `saveSettled` uses `SET NX` on fingerprint and tx keys; in-flight duplicates return `409 SETTLEMENT_IN_PROGRESS`.
+3. **Idempotency durability:** `cacheSettledOutput` is awaited in HTTP, MCP, and A2A handlers; `updateSettledOutput` refreshes Redis-backed records missing `output`.
+4. **Settlement feed:** Always merge Upstash list with local entries sorted by `settledAt`; `recordSettlementEntry` awaited before completing paid responses.
+5. **Rate limiting:** Sanitized Redis key segments; Redis outage no longer double-charges memory bucket; `getClientIp` trusts `X-Forwarded-For` only on Vercel / `SCC_TRUST_PROXY=true`.
+6. **Agent revenue UX:** `GET /.well-known/agent-quickstart.json` — payTo, rules, cabinet index, curl examples; linked from lobby and sitemap.
+7. **OpenAPI:** Sample routes document `scc_free_demo` response envelope (not raw paid output schema).
+8. **Landing a11y:** Ticker pause/resume control; `prefers-reduced-motion` disables marquee and CRT power-on.
+9. **Tests:** `tests/replay-store.test.ts`; agent-quickstart protocol test.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (23 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 5+)
+
+1. **Production Upstash confirmation** — Verify `replay_ledger: memory+upstash` on live `/health` after cross-instance replay drill.
+2. **Room #402 PEM env vars** — Set both PEMs on Vercel; confirm `room402_keys_production_ready: true`.
+3. **Redis Lua rate limit** — Atomic INCR+EXPIRE script; optional fail-closed mode when fleet limiter is required.
+4. **x402scan / Glama submit** — Ship `agent-quickstart.json` + refreshed OpenAPI to directories.
+5. **MCP tool: scc_playbook_fetch** — Zero-cost wrapper that returns agent-quickstart + directory slice for one-shot agent bootstrap.
+6. **Leaderboard polish** — Per-tool “hot cabinet” sparkline on lobby using aggregated feed only.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

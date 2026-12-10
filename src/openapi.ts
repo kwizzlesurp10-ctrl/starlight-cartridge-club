@@ -1,4 +1,4 @@
-import { FREE_DISCOVERY_TOOLS, PAID_STARTER_TOOLS } from "./catalog.ts";
+import { FREE_DISCOVERY_TOOLS, PAID_STARTER_TOOLS, TOOL_BY_NAME } from "./catalog.ts";
 import type { RuntimeConfig } from "./config.ts";
 
 export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unknown> {
@@ -76,14 +76,26 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
         },
       },
     };
+    const demoSchema = TOOL_BY_NAME.get("scc_free_demo")!.outputSchema;
     paidPaths[t.samplePath] = {
       get: {
         operationId: `sample_${t.toolName}`,
         summary: `Beat-1 free demo — ${t.displayName}`,
         responses: {
           "200": {
-            description: "Sandbox output (no payment)",
-            content: { "application/json": { schema: t.outputSchema } },
+            description: "scc_free_demo envelope with sample_output (no payment)",
+            content: {
+              "application/json": {
+                schema: demoSchema,
+                example: {
+                  demo_mode: true,
+                  tool_name: t.toolName,
+                  cost_sparks: 0,
+                  sample_input: t.inputExample,
+                  sample_output: t.outputExample,
+                },
+              },
+            },
           },
         },
       },

@@ -3,6 +3,7 @@
 export type ObservabilityEvent =
   | "settlement_success"
   | "settlement_replay_rejected"
+  | "replay_ledger_unavailable"
   | "facilitator_verify_failed"
   | "facilitator_settle_failed"
   | "facilitator_unreachable";

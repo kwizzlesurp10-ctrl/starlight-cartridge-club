@@ -268,6 +268,21 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
   });
 });
 
+describe("Agent quickstart (Pass 4)", () => {
+  it("serves /.well-known/agent-quickstart.json with payTo and cabinet list", async () => {
+    const res = await fetch(`${baseUrl}/.well-known/agent-quickstart.json`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      payTo: string;
+      cabinets: Array<{ toolName: string }>;
+    };
+    assert.match(doc.schema, /agent-quickstart/);
+    assert.equal(doc.payTo.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+    assert.equal(doc.cabinets.length, 10);
+  });
+});
+
 describe("OpenAPI & enhanced health", () => {
   it("serves /.well-known/openapi.json with paid paths and room402_keys_source on /health", async () => {
     const oaRes = await fetch(`${baseUrl}/.well-known/openapi.json`);
