@@ -201,6 +201,19 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
     assert.equal(idemRes.status, 200);
     assert.equal(idemRes.headers.get("x-payment-idempotent-replay"), "1");
 
+    const wrongIdemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+        "Idempotency-Key": "idem-2",
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(wrongIdemRes.status, 409);
+    const wrongIdemJson = (await wrongIdemRes.json()) as { error: string };
+    assert.equal(wrongIdemJson.error, "IDEMPOTENCY_KEY_MISMATCH");
+
     // 3b. Same spent nonce, identical body, but NO Idempotency-Key -> 409 (no free re-run)
     const noIdemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
       method: "POST",
@@ -287,8 +300,12 @@ describe("Agent playbook (Pass 5)", () => {
       schema: string;
       quickstart: { payTo: string; freeTools: string[] };
       directory: { total_paid_cabinets: number; cabinets: unknown[] };
+      spark_meter?: { schema: string; cabinets: unknown[] };
     };
     assert.match(doc.schema, /playbook-fetch/);
+    assert.ok(doc.spark_meter);
+    assert.match(String(doc.spark_meter?.schema), /spark-meter/);
+    assert.equal(doc.spark_meter?.cabinets.length, 10);
     assert.equal(doc.quickstart.payTo.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
     assert.ok(doc.quickstart.freeTools?.includes("scc_playbook_fetch"));
     assert.equal(doc.directory.total_paid_cabinets, 10);

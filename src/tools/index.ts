@@ -111,6 +111,7 @@ export async function executePlaybookFetch(
   runtimeConfig?: RuntimeConfig,
 ): Promise<Record<string, unknown>> {
   const includeQuickstart = args.include_quickstart !== false;
+  const includeSparkMeter = args.include_spark_meter !== false;
   const includeLiveLobby = args.include_live_lobby === true;
   const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
     zone_filter: args.zone_filter,
@@ -128,6 +129,9 @@ export async function executePlaybookFetch(
   };
   if (includeQuickstart) {
     out.quickstart = buildAgentQuickstart(config);
+  }
+  if (includeSparkMeter) {
+    out.spark_meter = buildSparkMeter(config);
   }
   if (includeLiveLobby) {
     out.live_lobby_snapshot = await getSettlementFeed(12);

@@ -434,6 +434,26 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       letter-spacing: .04em;
       box-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
     }
+    .spark-chip {
+      margin-top: .65rem;
+      font-size: .72rem;
+      padding: .45rem .7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 183, 3, 0.55);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 183, 3, 0.35);
+      letter-spacing: .04em;
+    }
+    .spark-chip a { color: var(--cyan); }
+    .cabinet-bezel h2 {
+      display: inline-block;
+      padding: .35rem .75rem;
+      border: 2px solid var(--magenta);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.35), inset 0 0 12px rgba(0, 245, 212, 0.08);
+      border-radius: 6px;
+      text-shadow: 0 0 10px rgba(255, 42, 133, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -459,6 +479,9 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <span class="dot" aria-hidden="true"></span>
         <span id="health-chip-text">Polling /health…</span>
       </div>
+      <p id="spark-chip" class="spark-chip" role="status" aria-live="polite" hidden>
+        Loading spark price board…
+      </p>
       <p>10 production-grade dual-purpose agent infrastructure cabinets: free Beat-1 Attract Demos, atomic Spark/Token pricing (<code>1 ⚡ = $0.0005</code> · <code>1 🪙 = 20 ⚡ = $0.01</code>), persisted Ed25519 Room #402 DSSE notary, and full HTTP 402 + Streamable HTTP MCP + A2A v0.3/v1.0 wire parity.</p>
       <div class="links">
         <a href="/.well-known/x402">/.well-known/x402</a>
@@ -489,7 +512,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       </div>
     </section>
 
-    <h2>Starter Batch — Top 10 Live Cabinets</h2>
+    <div class="cabinet-bezel"><h2>Starter Batch — Top 10 Live Cabinets</h2></div>
     <table>
       <thead>
         <tr>
@@ -552,6 +575,23 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         .catch(function () {
           chip.classList.add("err");
           text.textContent = "OFFLINE — /health unreachable";
+        });
+
+      var sparkChip = document.getElementById("spark-chip");
+      fetch("/scc/spark-meter", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (m) {
+          var totals = m.totals || {};
+          sparkChip.hidden = false;
+          sparkChip.innerHTML =
+            "⚡ PRICE BOARD · " + (totals.paid_cabinets || 10) + " cabinets · " +
+            (totals.min_sparks || "?") + "–" + (totals.max_sparks || "?") + " sparks · " +
+            "auth <code>" + (totals.min_micro_usd || "?") + "–" + (totals.max_micro_usd || "?") + "</code> micro-USDC · " +
+            '<a href="/scc/spark-meter">full board</a>';
+        })
+        .catch(function () {
+          sparkChip.hidden = false;
+          sparkChip.textContent = "⚡ PRICE BOARD offline — try /scc/spark-meter";
         });
 
       var sfxOn = false;
@@ -705,12 +745,12 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         });
         es.onerror = function () {
           if (typeof EventSource === "undefined") return;
-          if (es.readyState === EventSource.CONNECTING) return;
+          if (streamEvents > 0) return;
           if (pollFallbackTimer) return;
           pollFallbackTimer = window.setTimeout(function () {
             pollFallbackTimer = null;
-            if (es.readyState === EventSource.CLOSED && streamEvents === 0) {
-              es.close();
+            if (streamEvents === 0) {
+              try { es.close(); } catch (e) { /* ignore */ }
               scheduleBoardPoll();
             }
           }, 12000);

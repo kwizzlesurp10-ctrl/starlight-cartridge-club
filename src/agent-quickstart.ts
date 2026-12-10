@@ -23,7 +23,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
       "Run Beat-1 demos at GET /scc/<slug>/sample (scc_free_demo) — zero USDC.",
       "Fetch GET on paid POST /scc/<slug> for HTTP 402 + PAYMENT-REQUIRED quote.",
       "Sign exactly the quoted micro-USD amount to payTo; one authorization = one play (409 on replay).",
-      "Use Idempotency-Key on retries; wait for cached output instead of re-signing.",
+      "Use Idempotency-Key on retries; the same key must be reused for a settled authorization (409 IDEMPOTENCY_KEY_MISMATCH on key swap).",
       "After HTTP 502 post-settle ledger errors, retry the same Idempotency-Key (do not re-sign).",
       "Operators: when telemetry shows receipt-without-output fleet-wide, POST /scc/ledger-reconcile with Bearer SCC_LEDGER_RECONCILE_TOKEN (optional env).",
       "MCP: pass PaymentPayload as a JSON object in params._meta[\"x402/payment\"] on tools/call (base64 string also accepted).",

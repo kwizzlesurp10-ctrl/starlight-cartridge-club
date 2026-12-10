@@ -1201,6 +1201,10 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
           description:
             "When true, embed live_lobby_snapshot (privacy-safe board) plus stream/poll URLs (default false).",
         },
+        include_spark_meter: {
+          type: "boolean",
+          description: "Include spark-meter v1 price board in the playbook payload (default true).",
+        },
       },
       additionalProperties: false,
     },

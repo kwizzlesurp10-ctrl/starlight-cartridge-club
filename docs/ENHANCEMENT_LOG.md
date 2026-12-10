@@ -330,4 +330,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 11 — 2026-12-10
+
+### PR #5 / #6 review fixes
+
+1. **Idempotency key binding (P2 + Medium):** `SettledRecord.idempotencyKey` is stored on settle; outputless replays call `bindIdempotencyKeyIfUnset`; mismatched keys return `409 IDEMPOTENCY_KEY_MISMATCH`; missing key on digest match returns `409 IDEMPOTENCY_KEY_REQUIRED`.
+2. **Post-settle lock vs reconcile (High):** After on-chain settle, failed NX ledger writes call `upsertSettledReceipt` (SET, not NX) and release the claim lock when durable; 24h lock extension remains only when upsert also fails.
+3. **Lobby SSE (Medium):** Score board starts JSON poll fallback after 12s when no SSE `board` events were received, including during prolonged `CONNECTING` reconnects.
+
+### Changes made
+
+1. **Agent revenue UX:** `scc_playbook_fetch` / `GET /scc/playbook` embed `spark_meter` by default (`include_spark_meter: false` to omit); lobby live price-board chip from `/scc/spark-meter`; cabinet table neon bezel.
+2. **Ops:** `npm run deploy:check` — non-destructive production smoke GETs (`scripts/deploy-check.mjs`).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 12+)
+
+1. **Merge PR #5, #6, then Pass 11** — Manual Vercel production deploy (project not Git-linked).
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 11).
+3. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+4. **`npm run deploy:check`** — Confirm live health, playbook spark_meter, quickstart after deploy.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

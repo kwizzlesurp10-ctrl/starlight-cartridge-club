@@ -101,3 +101,12 @@ npm run drill:replay -- --base https://starlight-cartridge-club.vercel.app
 ```
 
 Requires `SCC_DEMO_MODE=true` on the target for bundled demo payments. Expect `409 TAP_CODE_ALREADY_PUNCHED` when reusing a spent signature with a fresh Idempotency-Key.
+
+## Post-deploy smoke (read-only)
+
+```bash
+npm run deploy:check
+# or: BASE_URL=https://your-preview.vercel.app npm run deploy:check
+```
+
+Checks `/health`, agent-quickstart, `/scc/spark-meter`, and `/scc/playbook` (expects embedded `spark_meter` after Pass 11+).
