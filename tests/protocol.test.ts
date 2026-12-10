@@ -284,6 +284,19 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.directory.cabinets.length, 10);
   });
 
+  it("playbook quickstart discovery URLs match the request host", async () => {
+    const res = await fetch(`${baseUrl}/scc/playbook`);
+    const doc = (await res.json()) as {
+      http_playbook_url?: string;
+      agent_quickstart_url?: string;
+      quickstart: { discovery: { playbook: string } };
+    };
+    const host = new URL(baseUrl).origin;
+    assert.ok(doc.http_playbook_url?.startsWith(host));
+    assert.ok(doc.agent_quickstart_url?.startsWith(host));
+    assert.ok(doc.quickstart.discovery.playbook.startsWith(host));
+  });
+
   it("MCP scc_playbook_fetch returns same schema", async () => {
     const res = await fetch(`${baseUrl}/mcp`, {
       method: "POST",

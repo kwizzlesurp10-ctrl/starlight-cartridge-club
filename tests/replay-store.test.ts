@@ -73,6 +73,22 @@ describe("replay-store fail-closed Redis reads", () => {
     assert.equal(await saveSettled("fp-one", "tx-two", rec), "duplicate");
   });
 
+  it("memoryRecordSettled is visible even when Upstash env is configured", async () => {
+    clearReplayStore();
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ result: null }), { status: 200 });
+    const rec = {
+      fingerprint: "fp-mem-redis",
+      requestDigest: "digest-r",
+      receipt: sampleReceipt(),
+    };
+    memoryRecordSettled("fp-mem-redis", "tx-mem-r", rec);
+    const found = await getByFingerprint("fp-mem-redis");
+    assert.ok(found);
+    assert.equal(found?.receipt.transaction, "0xabc");
+    assert.equal(found?.output, undefined);
+  });
+
   it("memoryRecordSettled makes getByFingerprint see receipt without Redis", async () => {
     const savedUrl = process.env.SCC_UPSTASH_REDIS_REST_URL;
     const savedToken = process.env.SCC_UPSTASH_REDIS_REST_TOKEN;

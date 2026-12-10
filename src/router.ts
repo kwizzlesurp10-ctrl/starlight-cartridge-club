@@ -260,6 +260,8 @@ export async function handleRequest(
           process.env.SCC_UPSTASH_REDIS_REST_TOKEN?.trim(),
       ),
       rate_limit_backend: rateLimitBackend(),
+      post_settle_recovery:
+        "Retry paid POST with the same Idempotency-Key after 502 ledger errors (do not re-sign).",
     });
     return;
   }
@@ -460,12 +462,16 @@ export async function handleRequest(
   if (pathname === "/scc/playbook" && (method === "GET" || method === "POST")) {
     const playbookSpec = TOOL_BY_NAME.get("scc_playbook_fetch")!;
     const includeParam = url.searchParams.get("include_quickstart");
-    const out = executeTool(playbookSpec, {
-      zone_filter: url.searchParams.get("zone") || undefined,
-      affinity_filter: url.searchParams.get("affinity") || undefined,
-      include_quickstart:
-        includeParam === "0" || includeParam === "false" ? false : undefined,
-    });
+    const out = executeTool(
+      playbookSpec,
+      {
+        zone_filter: url.searchParams.get("zone") || undefined,
+        affinity_filter: url.searchParams.get("affinity") || undefined,
+        include_quickstart:
+          includeParam === "0" || includeParam === "false" ? false : undefined,
+      },
+      config,
+    );
     sendJson(res, 200, out);
     return;
   }
@@ -622,8 +628,12 @@ export async function handleRequest(
     }
 
     try {
-      const output = executeTool(spec, args);
-      await cacheSettledOutput(settled.fingerprint, output);
+      const output = executeTool(spec, args, config);
+      try {
+        await cacheSettledOutput(settled.fingerprint, output);
+      } catch {
+        /* client still gets output; retry with Idempotency-Key caches ledger */
+      }
       sendJson(res, 200, output, {
         "PAYMENT-RESPONSE": receiptHeader,
       });

@@ -5,7 +5,13 @@ import {
   type StarlightToolSpec,
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
-import { getConfig, MICRO_USD_PER_SPARK, MICRO_USD_PER_TOKEN, SPARKS_PER_TOKEN } from "../config.ts";
+import {
+  getConfig,
+  MICRO_USD_PER_SPARK,
+  MICRO_USD_PER_TOKEN,
+  SPARKS_PER_TOKEN,
+  type RuntimeConfig,
+} from "../config.ts";
 import { runAgentCardLint, type AgentCardLintInput } from "./scc01-agent-card-lint.ts";
 import { runPassAttest, type PassAttestInput } from "./scc02-pass-attest.ts";
 import {
@@ -100,6 +106,7 @@ export function validateToolInput(
 export function executeTool(
   spec: StarlightToolSpec,
   args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
 ): Record<string, unknown> {
   switch (spec.toolName) {
     case "scc_agent_card_lint":
@@ -186,7 +193,7 @@ export function executeTool(
         zone_filter: args.zone_filter,
         affinity_filter: args.affinity_filter,
       });
-      const config = getConfig();
+      const config = runtimeConfig ?? getConfig();
       const out: Record<string, unknown> = {
         schema: "starlight-cartridge-club/playbook-fetch/v1",
         directory,

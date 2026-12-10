@@ -487,6 +487,14 @@ export async function verifyAndSettlePayment(opts: {
         }
         throw err;
       }
+      if (existing.receipt) {
+        return {
+          kind: "ok",
+          receipt: existing.receipt,
+          idempotentReplay: true,
+          fingerprint,
+        };
+      }
       return {
         kind: "error",
         httpStatus: 409,
@@ -528,14 +536,24 @@ export async function verifyAndSettlePayment(opts: {
 
   if (claim.status === "settled") {
     const rec = claim.record;
-    if (idempotencyKey && rec.requestDigest === requestDigest && rec.output) {
-      return {
-        kind: "ok",
-        receipt: rec.receipt,
-        idempotentReplay: true,
-        cachedOutput: rec.output,
-        fingerprint,
-      };
+    if (rec.requestDigest === requestDigest) {
+      if (rec.output) {
+        return {
+          kind: "ok",
+          receipt: rec.receipt,
+          idempotentReplay: true,
+          cachedOutput: rec.output,
+          fingerprint,
+        };
+      }
+      if (idempotencyKey || rec.receipt) {
+        return {
+          kind: "ok",
+          receipt: rec.receipt,
+          idempotentReplay: true,
+          fingerprint,
+        };
+      }
     }
     return {
       kind: "error",
@@ -584,14 +602,18 @@ export async function verifyAndSettlePayment(opts: {
       facilitator: receipt.facilitator,
       fingerprintPrefix: fingerprintPrefix(fingerprint),
     });
-    await recordSettlementEntry({
-      callId: tool.callId,
-      toolName: tool.toolName,
-      displayName: tool.displayName,
-      amountMicroUsd: requirement.amount,
-      transport,
-      settledAt: receipt.settledAt,
-    });
+    try {
+      await recordSettlementEntry({
+        callId: tool.callId,
+        toolName: tool.toolName,
+        displayName: tool.displayName,
+        amountMicroUsd: requirement.amount,
+        transport,
+        settledAt: receipt.settledAt,
+      });
+    } catch {
+      /* feed is best-effort */
+    }
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   };
 
@@ -600,18 +622,19 @@ export async function verifyAndSettlePayment(opts: {
     opts?: { settledOnChain?: boolean },
   ): PaymentCheckResult => {
     abortClaim(opts);
-    if (err instanceof ReplayStoreUnavailableError) {
-      const message = opts?.settledOnChain
-        ? "Payment settled on-chain but replay ledger write failed — retry with the same Idempotency-Key (do not re-sign)."
-        : "Payment replay ledger is unavailable — settlement refused (fail-closed).";
-      return {
-        kind: "error",
-        httpStatus: 502,
-        code: err.code,
-        message,
-      };
-    }
-    throw err;
+    const storeErr =
+      err instanceof ReplayStoreUnavailableError
+        ? err
+        : new ReplayStoreUnavailableError((err as Error).message);
+    const message = opts?.settledOnChain
+      ? "Payment settled on-chain but replay ledger write failed — retry with the same Idempotency-Key (do not re-sign)."
+      : "Payment replay ledger is unavailable — settlement refused (fail-closed).";
+    return {
+      kind: "error",
+      httpStatus: 502,
+      code: storeErr.code,
+      message,
+    };
   };
 
   // Explicit opt-in Demo/Test verifier (strictly OFF unless SCC_DEMO_MODE=true)

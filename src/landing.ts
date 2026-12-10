@@ -126,6 +126,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       body { animation: none; }
       .ticker span { animation: none; padding-left: 0; white-space: normal; }
       .coin { animation: none; }
+      .press-start { animation: none; opacity: 1; }
     }
     .coin {
       display: inline-block;
@@ -136,13 +137,60 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       50% { transform: scale(1.08); filter: drop-shadow(0 0 12px var(--magenta)); }
     }
     .wrap { max-width: 1120px; margin: 0 auto; }
+    .arcade-bezel {
+      position: relative;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, #2a1f5c 0%, #150d33 45%, #1e1548 100%);
+      border: 4px solid #3d2d7a;
+      box-shadow:
+        0 0 0 2px var(--cyan),
+        0 12px 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 32px rgba(0, 245, 212, 0.08);
+    }
+    .arcade-bezel::before {
+      content: "PLAYER 1";
+      position: absolute;
+      top: .65rem;
+      left: 1.25rem;
+      font-size: .65rem;
+      letter-spacing: .25em;
+      color: var(--magenta);
+      text-shadow: 0 0 8px var(--magenta);
+    }
+    .press-start {
+      display: inline-block;
+      margin: .75rem 0 0;
+      padding: .35rem .85rem;
+      border: 2px solid var(--amber);
+      border-radius: 6px;
+      color: var(--amber);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      animation: blink-start 1.2s step-end infinite;
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.35);
+    }
+    @keyframes blink-start {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.25; }
+    }
+    .welcome-tagline {
+      margin: 0 0 .5rem;
+      font-size: .8rem;
+      color: var(--magenta);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
     .marquee {
       border: 2px solid var(--cyan);
       box-shadow: 0 0 24px rgba(0,245,212,0.22), inset 0 0 18px rgba(255,42,133,0.16);
       background: var(--panel);
       border-radius: 14px;
       padding: 1.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0;
     }
     h1 {
       margin: 0 0 .5rem;
@@ -312,9 +360,12 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     <div class="ticker" id="lobby-ticker">
       <span>★ INSERT COIN · FREE PLAYBOOK AT /scc/playbook · SCOUT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ★</span>
     </div>
+    <div class="arcade-bezel">
     <section class="marquee">
+      <p class="welcome-tagline">◈ Welcome to the neon floor — agents insert coin at the velvet rope ◈</p>
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
+      <p class="press-start" role="presentation">Insert coin · Free playbook → paid cabinets</p>
       <div id="health-chip" class="status-chip" role="status" aria-live="polite">
         <span class="dot" aria-hidden="true"></span>
         <span id="health-chip-text">Polling /health…</span>
@@ -334,6 +385,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       </div>
       <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
     </section>
+    </div>
 
     <section class="high-score" id="high-score" aria-live="polite">
       <h2>🏆 High Score Board — Recent Settlements</h2>

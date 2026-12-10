@@ -53,9 +53,14 @@ async function redisRequest(
   cfg: { url: string; token: string },
   commandPath: string,
 ): Promise<unknown> {
-  const res = await fetch(`${cfg.url}${commandPath}`, {
-    headers: { Authorization: `Bearer ${cfg.token}` },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.url}${commandPath}`, {
+      headers: { Authorization: `Bearer ${cfg.token}` },
+    });
+  } catch (err) {
+    throw new ReplayStoreUnavailableError((err as Error).message);
+  }
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     throw new ReplayStoreUnavailableError(String(json.error || `Upstash HTTP ${res.status}`));
@@ -124,6 +129,13 @@ export async function claimSettlementFingerprint(
         }
         return { status: "in_flight" };
       }
+      const raced = await readFingerprintFromRedis(redis, fingerprint);
+      if (raced) {
+        memoryByFingerprint.set(fingerprint, raced);
+        const lockKey = redisPathSegment(`${KEY_PREFIX}lock:fp:${fingerprint}`);
+        await redisRequest(redis, `/del/${lockKey}`).catch(() => undefined);
+        return { status: "settled", record: raced };
+      }
     } catch (err) {
       if (err instanceof ReplayStoreUnavailableError) throw err;
       throw new ReplayStoreUnavailableError((err as Error).message);
@@ -181,9 +193,7 @@ export async function getByFingerprint(
 ): Promise<SettledRecord | null> {
   if (!opts?.bypassMemory) {
     const mem = memoryByFingerprint.get(fingerprint);
-    if (mem && (mem.output !== undefined || !redisConfig())) {
-      return mem;
-    }
+    if (mem) return mem;
   }
 
   const redis = redisConfig();
@@ -271,13 +281,15 @@ export async function updateSettledOutput(
   output: Record<string, unknown>,
 ): Promise<void> {
   let rec = memoryByFingerprint.get(fingerprint);
-  if (!rec || rec.output === undefined) {
+  if (rec) {
+    rec = { ...rec, output };
+    memoryByFingerprint.set(fingerprint, rec);
+  } else {
     const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
-    if (fresh) rec = fresh;
+    if (!fresh) return;
+    rec = { ...fresh, output };
+    memoryByFingerprint.set(fingerprint, rec);
   }
-  if (!rec) return;
-  rec.output = output;
-  memoryByFingerprint.set(fingerprint, rec);
 
   const redis = redisConfig();
   if (!redis) return;

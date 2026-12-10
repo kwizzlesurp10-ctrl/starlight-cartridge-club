@@ -53,10 +53,14 @@ export async function recordSettlementEntry(entry: SettlementFeedEntry): Promise
   const redis = redisConfig();
   if (!redis) return;
 
-  const payload = redisPathSegment(JSON.stringify(entry));
-  const feedKey = redisPathSegment(FEED_KEY);
-  await redisRequest(redis, `/lpush/${feedKey}/${payload}`);
-  await redisRequest(redis, `/ltrim/${feedKey}/0/${MAX_ENTRIES - 1}`);
+  try {
+    const payload = redisPathSegment(JSON.stringify(entry));
+    const feedKey = redisPathSegment(FEED_KEY);
+    await redisRequest(redis, `/lpush/${feedKey}/${payload}`);
+    await redisRequest(redis, `/ltrim/${feedKey}/0/${MAX_ENTRIES - 1}`);
+  } catch {
+    /* memory feed already updated — never fail a paid play over lobby stats */
+  }
 }
 
 export interface HotCabinetStats {

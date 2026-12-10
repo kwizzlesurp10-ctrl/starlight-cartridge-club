@@ -382,8 +382,14 @@ export async function handleA2aRpc(
     receipts = [settled.receipt];
   }
 
-  const output = executeTool(spec, args);
-  if (fingerprint) await cacheSettledOutput(fingerprint, output);
+  const output = executeTool(spec, args, config);
+  if (fingerprint) {
+    try {
+      await cacheSettledOutput(fingerprint, output);
+    } catch {
+      /* completed task retained in memory; ledger cache may be retried */
+    }
+  }
 
   const completedTask: A2aTaskRecord = {
     id: taskId,
