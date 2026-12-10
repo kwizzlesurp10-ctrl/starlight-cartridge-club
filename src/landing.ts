@@ -151,6 +151,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     }
     @media (prefers-reduced-motion: reduce) {
       body { animation: none; }
+      body::before { animation: none; opacity: 0.28; }
       .ticker span { animation: none; padding-left: 0; white-space: normal; }
       .coin { animation: none; }
       .press-start { animation: none; opacity: 1; }
@@ -467,6 +468,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
+        <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
@@ -683,8 +685,14 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
           return;
         }
         var es = new EventSource("/scc/high-score-board/stream");
-        var fellBack = false;
+        var pollFallbackTimer = null;
+        var streamEvents = 0;
         es.addEventListener("board", function (ev) {
+          streamEvents += 1;
+          if (pollFallbackTimer) {
+            window.clearTimeout(pollFallbackTimer);
+            pollFallbackTimer = null;
+          }
           try {
             var board = JSON.parse(ev.data);
             if (typeof board.streamIntervalSeconds === "number" && hsRefresh) {
@@ -696,10 +704,16 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
           } catch (e) { /* ignore parse */ }
         });
         es.onerror = function () {
-          if (fellBack) return;
-          fellBack = true;
-          es.close();
-          scheduleBoardPoll();
+          if (typeof EventSource === "undefined") return;
+          if (es.readyState === EventSource.CONNECTING) return;
+          if (pollFallbackTimer) return;
+          pollFallbackTimer = window.setTimeout(function () {
+            pollFallbackTimer = null;
+            if (es.readyState === EventSource.CLOSED && streamEvents === 0) {
+              es.close();
+              scheduleBoardPoll();
+            }
+          }, 12000);
         };
       }
       startBoardStream();

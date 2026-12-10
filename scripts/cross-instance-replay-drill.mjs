@@ -28,6 +28,8 @@ const baseUrl = (flag("--base", process.env.SCC_DRILL_BASE_URL) || "https://star
   "",
 );
 const slug = flag("--slug", "agent-card-lint");
+/** Default cabinet scc_agent_card_lint costs 4 Sparks = 2000 micro-USD. */
+const defaultAmountMicroUsd = flag("--amount", "2000");
 const demoSecret = process.env.SCC_DEMO_SECRET || "starlight-demo-1996";
 
 function b64(obj) {
@@ -51,7 +53,7 @@ async function postPaid(idempotencyKey, nonce) {
       authorization: {
         from: "0x1111111111111111111111111111111111111111",
         to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
-        value: "500",
+        value: String(defaultAmountMicroUsd),
         nonce,
       },
     },

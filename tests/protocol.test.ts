@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 13);
+    assert.equal(health.tools_count, 14);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 13);
+    assert.equal((card.skills as unknown[]).length, 14);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -200,6 +200,17 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
     });
     assert.equal(idemRes.status, 200);
     assert.equal(idemRes.headers.get("x-payment-idempotent-replay"), "1");
+
+    // 3b. Same spent nonce, identical body, but NO Idempotency-Key -> 409 (no free re-run)
+    const noIdemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(noIdemRes.status, 409);
 
     // 4. Replaying same spent nonce on DIFFERENT payload -> 409 Conflict (TAP-CODE ALREADY PUNCHED)
     const replayRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
@@ -335,6 +346,20 @@ describe("Agent playbook (Pass 5)", () => {
     assert.match(parsed.schema, /playbook-fetch/);
     assert.match(parsed.live_lobby?.stream_url || "", /high-score-board\/stream/);
   });
+
+  it("serves GET /scc/spark-meter with micro-USD quotes", async () => {
+    const res = await fetch(`${baseUrl}/scc/spark-meter`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      cabinets: Array<{ amount_micro_usd: string; tool_name: string }>;
+      totals: { paid_cabinets: number };
+    };
+    assert.match(doc.schema, /spark-meter/);
+    assert.equal(doc.totals.paid_cabinets, 10);
+    assert.ok(doc.cabinets.some((c) => c.tool_name === "scc_agent_card_lint"));
+    assert.equal(doc.cabinets.find((c) => c.tool_name === "scc_agent_card_lint")?.amount_micro_usd, "2000");
+  });
 });
 
 describe("Agent quickstart (Pass 4)", () => {
@@ -368,6 +393,7 @@ describe("OpenAPI & enhanced health", () => {
     assert.ok(a2aPost?.["x-x402"]);
     assert.ok(oa.paths["/scc/high-score-board"]);
     assert.ok(oa.paths["/scc/high-score-board/stream"]);
+    assert.ok(oa.paths["/scc/spark-meter"]);
     assert.ok(oa.paths["/scc/ledger-reconcile"]);
 
     const healthRes = await fetch(`${baseUrl}/health`);
@@ -499,12 +525,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 13 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 14 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 13);
+      assert.equal((card.tools as unknown[]).length, 14);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -516,7 +542,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 13);
+    assert.equal(listJson.result.tools.length, 14);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);
@@ -592,6 +618,40 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
 });
 
 describe("A2A JSON-RPC (/a2a) v0.3 & v1.0 + a2a-x402 v0.2 Flow", () => {
+  it("completes free scc-playbook-fetch skill via executePlaybookFetch", async () => {
+    const res = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 5,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: { skill: "scc-playbook-fetch", input: {} },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: {
+        status?: { state: string };
+        artifacts?: Array<{ parts: Array<{ data?: { schema?: string } }> }>;
+      };
+    };
+    assert.equal(rpc.result?.status?.state, "completed");
+    const data = rpc.result?.artifacts?.[0]?.parts?.[0]?.data;
+    assert.match(data?.schema || "", /playbook-fetch/);
+  });
+
   it("transitions unpaid message/send from input-required to completed with Artifact + receipt", async () => {
     const unpaid = await fetch(`${baseUrl}/a2a`, {
       method: "POST",

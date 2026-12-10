@@ -336,6 +336,7 @@ export async function handleRequest(
       "/.well-known/agent-quickstart.json",
       "/scc/directory",
       "/scc/playbook",
+      "/scc/spark-meter",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -566,6 +567,13 @@ export async function handleRequest(
       zone_filter: url.searchParams.get("zone") || undefined,
       affinity_filter: url.searchParams.get("affinity") || undefined,
     });
+    sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/spark-meter" && (method === "GET" || method === "POST")) {
+    const meterSpec = TOOL_BY_NAME.get("scc_spark_meter")!;
+    const out = executeTool(meterSpec, {}, config);
     sendJson(res, 200, out);
     return;
   }

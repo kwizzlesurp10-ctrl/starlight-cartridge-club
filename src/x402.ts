@@ -4,9 +4,11 @@ import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
 import {
   claimSettlementFingerprint,
   clearReplayStore as clearReplayStoreImpl,
+  extendSettlementLock,
   getByFingerprint,
   getByTxKey,
   memoryRecordSettled,
+  POST_SETTLE_LOCK_HOLD_SECONDS,
   releaseSettlementClaim,
   ReplayStoreUnavailableError,
   replayStoreBackend,
@@ -536,7 +538,7 @@ export async function verifyAndSettlePayment(opts: {
 
   if (claim.status === "settled") {
     const rec = claim.record;
-    if (rec.requestDigest === requestDigest) {
+    if (rec.requestDigest === requestDigest && idempotencyKey) {
       if (rec.output) {
         return {
           kind: "ok",
@@ -546,14 +548,12 @@ export async function verifyAndSettlePayment(opts: {
           fingerprint,
         };
       }
-      if (idempotencyKey || rec.receipt) {
-        return {
-          kind: "ok",
-          receipt: rec.receipt,
-          idempotentReplay: true,
-          fingerprint,
-        };
-      }
+      return {
+        kind: "ok",
+        receipt: rec.receipt,
+        idempotentReplay: true,
+        fingerprint,
+      };
     }
     return {
       kind: "error",
@@ -624,6 +624,27 @@ export async function verifyAndSettlePayment(opts: {
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
   };
 
+  const finalizeSettledOnChain = async (
+    txKey: string,
+    receipt: SettlementReceipt,
+  ): Promise<PaymentCheckResult> => {
+    try {
+      return await persistSettled(txKey, receipt);
+    } catch (storeErr) {
+      memoryRecordSettled(fingerprint, txKey, {
+        fingerprint,
+        requestDigest,
+        receipt,
+      });
+      void extendSettlementLock(
+        fingerprint,
+        claimToken,
+        POST_SETTLE_LOCK_HOLD_SECONDS,
+      );
+      return handleReplayStoreError(storeErr, { settledOnChain: true });
+    }
+  };
+
   const handleReplayStoreError = (
     err: unknown,
     opts?: { settledOnChain?: boolean },
@@ -656,20 +677,6 @@ export async function verifyAndSettlePayment(opts: {
       .digest("hex")}`;
 
     const txKey = `${config.network}::${txHash}`;
-    try {
-      if (await getByTxKey(txKey)) {
-        abortClaim();
-        return {
-          kind: "error",
-          httpStatus: 409,
-          code: "TAP_CODE_ALREADY_PUNCHED",
-          message: "Settlement (network, txHash) already recorded.",
-        };
-      }
-    } catch (err) {
-      return handleReplayStoreError(err);
-    }
-
     const receipt: SettlementReceipt = {
       success: true,
       network: config.network,
@@ -682,15 +689,24 @@ export async function verifyAndSettlePayment(opts: {
     };
 
     try {
-      return await persistSettled(txKey, receipt);
-    } catch (err) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      return handleReplayStoreError(err, { settledOnChain: true });
+      if (await getByTxKey(txKey)) {
+        abortClaim();
+        return {
+          kind: "error",
+          httpStatus: 409,
+          code: "TAP_CODE_ALREADY_PUNCHED",
+          message: "Settlement (network, txHash) already recorded.",
+        };
+      }
+    } catch (storeErr) {
+      try {
+        return await persistSettled(txKey, receipt);
+      } catch {
+        return finalizeSettledOnChain(txKey, receipt);
+      }
     }
+
+    return finalizeSettledOnChain(txKey, receipt);
   }
 
   // Live x402 v2 Facilitator verify + settle
@@ -782,24 +798,14 @@ export async function verifyAndSettlePayment(opts: {
         };
       }
     } catch (storeErr) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      return handleReplayStoreError(storeErr, { settledOnChain: true });
+      try {
+        return await persistSettled(txKey, receipt);
+      } catch {
+        return finalizeSettledOnChain(txKey, receipt);
+      }
     }
 
-    try {
-      return await persistSettled(txKey, receipt);
-    } catch (storeErr) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      return handleReplayStoreError(storeErr, { settledOnChain: true });
-    }
+    return finalizeSettledOnChain(txKey, receipt);
   } catch (err) {
     abortClaim();
     if (err instanceof ReplayStoreUnavailableError) {

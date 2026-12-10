@@ -34,6 +34,8 @@ export class ReplayStoreUnavailableError extends Error {
 
 const KEY_PREFIX = "scc:replay:";
 const LOCK_TTL_SECONDS = 120;
+/** Hold settlement lock after on-chain settle when durable ledger write fails (blocks double-settle). */
+export const POST_SETTLE_LOCK_HOLD_SECONDS = 60 * 60 * 24;
 const TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
 
 const memoryByFingerprint = new Map<string, SettledRecord>();
@@ -44,6 +46,14 @@ interface MemoryClaim {
 }
 
 const memoryClaims = new Map<string, MemoryClaim>();
+
+const EXTEND_LOCK_LUA = `
+if redis.call("get", KEYS[1]) == ARGV[1] then
+  return redis.call("expire", KEYS[1], ARGV[2])
+else
+  return 0
+end
+`;
 
 const RELEASE_LOCK_LUA = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
@@ -156,6 +166,7 @@ export async function claimSettlementFingerprint(
   if (redis) {
     const lockKey = `${KEY_PREFIX}lock:fp:${fingerprint}`;
     const lockKeyEncoded = redisPathSegment(lockKey);
+    let lockAcquired = false;
     try {
       const nx = await redisRequest(
         redis,
@@ -169,6 +180,7 @@ export async function claimSettlementFingerprint(
         }
         return { status: "in_flight" };
       }
+      lockAcquired = true;
       const raced = await readFingerprintFromRedis(redis, fingerprint);
       if (raced) {
         memoryByFingerprint.set(fingerprint, raced);
@@ -178,6 +190,9 @@ export async function claimSettlementFingerprint(
       memoryClaims.set(fingerprint, { requestDigest, claimToken });
       return { status: "claimed", claimToken };
     } catch (err) {
+      if (lockAcquired) {
+        await releaseSettlementClaim(fingerprint, claimToken).catch(() => undefined);
+      }
       if (err instanceof ReplayStoreUnavailableError) throw err;
       throw new ReplayStoreUnavailableError((err as Error).message);
     }
@@ -185,6 +200,30 @@ export async function claimSettlementFingerprint(
 
   memoryClaims.set(fingerprint, { requestDigest, claimToken });
   return { status: "claimed", claimToken };
+}
+
+/** Extend Redis lock TTL when settle succeeded but ledger write failed (prevents double-settle). */
+export async function extendSettlementLock(
+  fingerprint: string,
+  claimToken: string | undefined,
+  seconds: number,
+): Promise<void> {
+  if (!claimToken || seconds <= 0) return;
+  const redis = redisConfig();
+  if (!redis) return;
+  try {
+    const lockKey = `${KEY_PREFIX}lock:fp:${fingerprint}`;
+    await redisCommand(redis, [
+      "EVAL",
+      EXTEND_LOCK_LUA,
+      "1",
+      lockKey,
+      claimToken,
+      String(Math.min(Math.floor(seconds), TTL_SECONDS)),
+    ]);
+  } catch {
+    /* best-effort */
+  }
 }
 
 export async function releaseSettlementClaim(

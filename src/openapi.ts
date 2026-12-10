@@ -342,6 +342,15 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           responses: { "200": { description: "All cabinets with quotes" } },
         },
       },
+      "/scc/spark-meter": {
+        get: {
+          operationId: "scc_spark_meter",
+          summary: "Free spark / micro-USDC price board",
+          description:
+            "Compact paid-cabinet quotes for x402 authorization.value budgeting. MCP tool scc_spark_meter.",
+          responses: { "200": { description: "spark-meter v1 JSON" } },
+        },
+      },
       "/scc/playbook": {
         get: {
           operationId: "scc_playbook_fetch",

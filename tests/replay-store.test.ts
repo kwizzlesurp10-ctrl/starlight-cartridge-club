@@ -112,6 +112,39 @@ describe("replay-store fail-closed Redis reads", () => {
     }
   });
 
+  it("releases Redis lock when fingerprint recheck fails after SET NX", async () => {
+    clearReplayStore();
+    let failFingerprintReadOnce = true;
+    globalThis.fetch = async (input, init) => {
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as string[];
+        if (body[0] === "EVAL") {
+          return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+        }
+      }
+      const url = String(input);
+      if (url.includes("/set/") && url.includes("lock") && url.includes("NX=true")) {
+        return new Response(JSON.stringify({ result: "OK" }), { status: 200 });
+      }
+      if (
+        failFingerprintReadOnce &&
+        url.includes("/get/") &&
+        !url.includes("lock")
+      ) {
+        failFingerprintReadOnce = false;
+        return new Response(JSON.stringify({ error: "boom" }), { status: 503 });
+      }
+      return new Response(JSON.stringify({ result: null }), { status: 200 });
+    };
+
+    await assert.rejects(
+      () => claimSettlementFingerprint("fp-race-read-fail", "digest-x"),
+      (err: unknown) => err instanceof ReplayStoreUnavailableError,
+    );
+    const retry = await claimSettlementFingerprint("fp-race-read-fail", "digest-x");
+    assert.equal(retry.status, "claimed");
+  });
+
   it("memoryRecordSettled makes getByFingerprint see receipt without Redis", async () => {
     const savedUrl = process.env.SCC_UPSTASH_REDIS_REST_URL;
     const savedToken = process.env.SCC_UPSTASH_REDIS_REST_TOKEN;

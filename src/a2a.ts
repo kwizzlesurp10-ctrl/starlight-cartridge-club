@@ -6,7 +6,7 @@ import {
   type RuntimeConfig,
 } from "./config.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executeTool, validateToolInput } from "./tools/index.ts";
+import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
 import {
   buildPaymentRequired,
   cacheSettledOutput,
@@ -434,7 +434,10 @@ export async function handleA2aRpc(
     }
   }
 
-  const output = executeTool(spec, args, config);
+  const output =
+    spec.toolName === "scc_playbook_fetch"
+      ? await executePlaybookFetch(args, config)
+      : executeTool(spec, args, config);
   if (fingerprint) {
     try {
       await cacheSettledOutput(fingerprint, output);

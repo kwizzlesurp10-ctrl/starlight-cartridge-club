@@ -13,10 +13,16 @@
     "openapi": "https://starlight-cartridge-club.vercel.app/.well-known/openapi.json",
     "agentQuickstart": "https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json",
     "playbook": "https://starlight-cartridge-club.vercel.app/scc/playbook",
+    "sparkMeter": "https://starlight-cartridge-club.vercel.app/scc/spark-meter",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
-  "freeTools": ["scc_playbook_fetch", "scc_clubhouse_directory", "scc_free_demo"],
+  "freeTools": [
+    "scc_playbook_fetch",
+    "scc_spark_meter",
+    "scc_clubhouse_directory",
+    "scc_free_demo"
+  ],
   "tools": [
     {
       "name": "scc_agent_card_lint",

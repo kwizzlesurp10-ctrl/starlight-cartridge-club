@@ -296,4 +296,38 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 10 — 2026-12-10
+
+### PR #5 review fixes (Codex + Bugbot)
+
+1. **Idempotency gate:** Settled claims and replay-success paths require `Idempotency-Key` when `requestDigest` matches — blocks duplicate paid runs without a key (P1/Medium).
+2. **Post-settle double settle:** After on-chain settle, ledger write failures call `finalizeSettledOnChain` with `memoryRecordSettled` + `extendSettlementLock` (24h) so other instances cannot re-settle during Redis outages (High).
+3. **Claim lock hygiene:** `claimSettlementFingerprint` releases Redis `SET NX` locks when the post-lock fingerprint read fails (P2).
+4. **A2A playbook:** Free `scc-playbook-fetch` uses `executePlaybookFetch` (async) like HTTP/MCP (P2).
+5. **Lobby SSE:** EventSource no longer permanently falls back to poll on planned server reconnects; poll only after sustained `CLOSED` without events (Medium).
+6. **Replay drill:** Default demo `authorization.value` is `2000` micro-USD for `agent-card-lint` (Medium).
+7. **a11y:** Starfield twinkle disabled under `prefers-reduced-motion` (Low).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_spark_meter` / `GET /scc/spark-meter` — compact micro-USDC price board for all paid cabinets; linked from playbook, quickstart, lobby, OpenAPI, Glama, and x402scan metadata.
+2. **Discoverability:** `tools_count` now 14; sitemap includes `/scc/spark-meter`.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 11+)
+
+1. **Merge PR #5 then PR #10** — Pass 10 branches from Pass 9; ship via manual Vercel production deploy (repo not Git-linked).
+2. **x402scan / Glama submit** — After deploy, use `docs/x402scan-bazaar-submission.json` (pass 10).
+3. **Run replay drill on production** — `npm run drill:replay` with `SCC_DEMO_MODE` + Upstash live.
+4. **Optional:** Git-link Vercel to `main` for automatic deploys.
+5. **Optional:** Edge stream route if SSE choppy at scale.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

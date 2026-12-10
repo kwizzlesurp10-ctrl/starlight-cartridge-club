@@ -6,6 +6,7 @@ import {
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
 import { buildLiveLobbyHints } from "../lobby-board.ts";
+import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
 import {
   getConfig,
@@ -121,6 +122,7 @@ export async function executePlaybookFetch(
     directory,
     mcp_tool: "scc_playbook_fetch",
     http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
+    http_spark_meter_url: `${config.publicBaseUrl}/scc/spark-meter`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -219,6 +221,8 @@ export function executeTool(
     }
     case "scc_playbook_fetch":
       throw new Error("Use executePlaybookFetch() for scc_playbook_fetch (async lobby snapshot).");
+    case "scc_spark_meter":
+      return buildSparkMeter(runtimeConfig ?? getConfig());
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }
