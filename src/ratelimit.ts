@@ -19,16 +19,29 @@ function redisConfig(): { url: string; token: string } | null {
   return { url: url.replace(/\/$/, ""), token };
 }
 
-function redisPathSegment(segment: string): string {
-  return encodeURIComponent(segment);
+const RATE_LIMIT_LUA = `
+local current = redis.call("INCR", KEYS[1])
+if current == 1 then
+  redis.call("EXPIRE", KEYS[1], tonumber(ARGV[1]))
+end
+return current
+`.trim();
+
+function failClosedOnRedisOutage(): boolean {
+  return process.env.SCC_RATE_LIMIT_FAIL_CLOSED === "true";
 }
 
-async function redisRequest(
+async function redisCommand(
   cfg: { url: string; token: string },
-  commandPath: string,
+  args: string[],
 ): Promise<unknown> {
-  const res = await fetch(`${cfg.url}${commandPath}`, {
-    headers: { Authorization: `Bearer ${cfg.token}` },
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
   });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
@@ -72,7 +85,7 @@ function consumeMemoryBucket(key: string): { ok: true } | { ok: false; retryAfte
   return { ok: true };
 }
 
-/** Fixed window per minute in Redis — shared across serverless instances. */
+/** Fixed window per minute in Redis — atomic INCR+EXPIRE via Lua; shared across instances. */
 async function consumeRedisBucket(
   clientKey: string,
 ): Promise<{ ok: true } | { ok: false; retryAfterSec: number }> {
@@ -81,19 +94,25 @@ async function consumeRedisBucket(
 
   const windowSec = 60;
   const windowId = Math.floor(Date.now() / (windowSec * 1000));
-  const key = redisPathSegment(`${RL_PREFIX}${clientKey}:${windowId}`);
+  const redisKey = `${RL_PREFIX}${clientKey}:${windowId}`;
 
   try {
-    const count = await redisRequest(cfg, `/incr/${key}`);
-    if (typeof count === "number" && count === 1) {
-      await redisRequest(cfg, `/expire/${key}/${windowSec + 5}`);
-    }
+    const count = await redisCommand(cfg, [
+      "EVAL",
+      RATE_LIMIT_LUA,
+      "1",
+      redisKey,
+      String(windowSec + 5),
+    ]);
     if (typeof count === "number" && count > MAX_TOKENS) {
       const retryAfterSec = windowSec - (Math.floor(Date.now() / 1000) % windowSec);
       return { ok: false, retryAfterSec: Math.max(1, retryAfterSec) };
     }
     return { ok: true };
   } catch {
+    if (failClosedOnRedisOutage()) {
+      return { ok: false, retryAfterSec: 30 };
+    }
     // Memory bucket already consumed; do not double-charge on Redis outage.
     return { ok: true };
   }

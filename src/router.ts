@@ -322,6 +322,7 @@ export async function handleRequest(
       "/.well-known/openapi.json",
       "/.well-known/agent-quickstart.json",
       "/scc/directory",
+      "/scc/playbook",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -451,6 +452,19 @@ export async function handleRequest(
     const out = executeTool(dirSpec, {
       zone_filter: url.searchParams.get("zone") || undefined,
       affinity_filter: url.searchParams.get("affinity") || undefined,
+    });
+    sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/playbook" && (method === "GET" || method === "POST")) {
+    const playbookSpec = TOOL_BY_NAME.get("scc_playbook_fetch")!;
+    const includeParam = url.searchParams.get("include_quickstart");
+    const out = executeTool(playbookSpec, {
+      zone_filter: url.searchParams.get("zone") || undefined,
+      affinity_filter: url.searchParams.get("affinity") || undefined,
+      include_quickstart:
+        includeParam === "0" || includeParam === "false" ? false : undefined,
     });
     sendJson(res, 200, out);
     return;

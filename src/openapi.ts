@@ -295,6 +295,28 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           responses: { "200": { description: "All cabinets with quotes" } },
         },
       },
+      "/scc/playbook": {
+        get: {
+          operationId: "scc_playbook_fetch",
+          summary: "Free agent onboarding playbook (quickstart + directory)",
+          description:
+            "One-shot bootstrap for autonomous agents: payTo, rules, discovery URLs, and filtered cabinet index. MCP tool scc_playbook_fetch.",
+          parameters: [
+            {
+              name: "zone",
+              in: "query",
+              schema: { type: "string" },
+              description: "Optional zone substring filter for directory slice",
+            },
+            {
+              name: "include_quickstart",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+          ],
+          responses: { "200": { description: "playbook-fetch v1 JSON" } },
+        },
+      },
       ...paidPaths,
     },
     components: {

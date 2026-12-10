@@ -270,6 +270,38 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       color: var(--muted);
       font-size: .75rem;
     }
+    .hot-cabs {
+      margin-top: 1rem;
+      padding-top: .75rem;
+      border-top: 1px dashed rgba(0, 245, 212, 0.25);
+    }
+    .hot-cabs h3 {
+      margin: 0 0 .5rem;
+      font-size: .85rem;
+      color: var(--cyan);
+      letter-spacing: .04em;
+    }
+    .hot-bar {
+      display: grid;
+      grid-template-columns: 6rem 1fr 2rem;
+      gap: .35rem .5rem;
+      align-items: center;
+      margin: .25rem 0;
+      font-size: .72rem;
+    }
+    .hot-bar .track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      border: 1px solid rgba(0, 245, 212, 0.2);
+    }
+    .hot-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--magenta), var(--amber));
+      box-shadow: 0 0 8px rgba(255, 42, 133, 0.45);
+      transition: width .4s ease;
+    }
   </style>
 </head>
 <body>
@@ -278,7 +310,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ INSERT COIN · SCOUT FREE AT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ON EVERY CABINET ★</span>
+      <span>★ INSERT COIN · FREE PLAYBOOK AT /scc/playbook · SCOUT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ★</span>
     </div>
     <section class="marquee">
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
@@ -295,6 +327,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/server.json">/server.json</a>
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
+        <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
@@ -307,6 +340,10 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <p id="high-score-loading" style="margin:0;color:var(--muted);">Loading privacy-safe scores…</p>
       <ul id="high-score-list" hidden></ul>
       <p class="agg" id="high-score-agg" hidden></p>
+      <div class="hot-cabs" id="hot-cabs" hidden>
+        <h3>🔥 Hot Cabinets (sample)</h3>
+        <div id="hot-cabs-bars"></div>
+      </div>
     </section>
 
     <h2>Starter Batch — Top 10 Live Cabinets</h2>
@@ -329,7 +366,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     <pre>=== STARLIGHT CARTRIDGE CLUB — LAMINATED CLUBHOUSE PASS ===
 CLUB_ENDPOINT:   ${config.publicBaseUrl}/mcp
 DISCOVERY_URL:   ${config.publicBaseUrl}/.well-known/x402
-RULE 1: Scout free first via scc_clubhouse_directory or scc_free_demo (/scc/&lt;slug&gt;/sample).
+RULE 1: Bootstrap free via scc_playbook_fetch or GET /scc/playbook — then scc_free_demo samples.
 RULE 2: Check amber 402 quotes against your per-play and daily Spark allowance before signing.
 RULE 3: One tap per authorization — never replay a spent payment signature (HTTP 409).
 === END CLUBHOUSE PASS ===</pre>
@@ -406,6 +443,8 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       var hsLoad = document.getElementById("high-score-loading");
       var hsList = document.getElementById("high-score-list");
       var hsAgg = document.getElementById("high-score-agg");
+      var hotWrap = document.getElementById("hot-cabs");
+      var hotBars = document.getElementById("hot-cabs-bars");
       fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
         .then(function (board) {
@@ -432,6 +471,22 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
           hsAgg.textContent =
             "Sample: " + (agg.sampleCount || 0) + " plays · " +
             ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
+          var hot = agg.hotCabinets || [];
+          if (hot.length && hotWrap && hotBars) {
+            var maxPlays = hot[0].playCount || 1;
+            hotWrap.hidden = false;
+            hot.slice(0, 5).forEach(function (c) {
+              var row = document.createElement("div");
+              row.className = "hot-bar";
+              var pct = Math.round((c.playCount / maxPlays) * 100);
+              row.innerHTML =
+                "<span><code>" + c.callId + "</code></span>" +
+                "<div class=\\"track\\" title=\\"" + c.displayName + "\\">" +
+                "<div class=\\"fill\\" style=\\"width:" + pct + "%\\"></div></div>" +
+                "<span>" + c.playCount + "</span>";
+              hotBars.appendChild(row);
+            });
+          }
         })
         .catch(function () {
           hsLoad.textContent = "Score board offline.";

@@ -138,4 +138,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 5 — 2026-12-09
+
+### Pass 4 review fixes
+
+1. **Post-settle ledger failure:** After facilitator/demo settle succeeds, `memoryRecordSettled` records the receipt in-memory; `releaseSettlementClaim` is skipped so the Redis lock is not dropped while another instance could double-execute; clients get `502` with guidance to retry the same `Idempotency-Key`.
+
+### Changes made
+
+1. **Free MCP/HTTP tool `scc_playbook_fetch`:** `GET /scc/playbook` returns agent-quickstart + directory slice for one-shot agent bootstrap (MCP, A2A, HTTP).
+2. **Discoverability:** `agent-quickstart.json` lists `freeTools` and playbook URL; `glama.json` + `x402scan-bazaar-submission.json` updated; sitemap includes `/scc/playbook`; OpenAPI documents playbook route.
+3. **Rate limiting:** Upstash fleet counter uses atomic Lua `INCR`+`EXPIRE`; optional `SCC_RATE_LIMIT_FAIL_CLOSED=true` returns `429` when Redis is unavailable (memory bucket still applies first).
+4. **Lobby UX:** “Hot Cabinets” sparkline bars on the high-score board from privacy-safe `hotCabinets` aggregates.
+5. **Tests:** Playbook HTTP/MCP protocol tests; `memoryRecordSettled` replay-store test; `tools_count` now 13.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+- **Room #402:** Keystore / keyId handling unchanged.
+
+### Next up (prioritized for Pass 6+)
+
+1. **Production Upstash confirmation** — Live `/health` `replay_ledger: memory+upstash` after cross-instance replay drill.
+2. **Room #402 PEM env vars** — Both PEMs on Vercel; `room402_keys_production_ready: true`.
+3. **x402scan / Glama submit** — Publish playbook + quickstart URLs to directories after deploy.
+4. **Post-settle 502 recovery** — Optional admin/reconcile path when ledger write fails after on-chain settle.
+5. **README** — Document `scc_playbook_fetch`, `SCC_RATE_LIMIT_FAIL_CLOSED`, and playbook HTTP route.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

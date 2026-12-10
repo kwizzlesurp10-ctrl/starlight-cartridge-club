@@ -1159,6 +1159,69 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       sample_output: {},
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00C",
+    displayName: "Agent Playbook Fetch",
+    toolName: "scc_playbook_fetch",
+    routeSlug: "playbook",
+    a2aSkillId: "scc-playbook-fetch",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Playbook",
+    tags: ["discovery", "free", "onboarding", "x402", "agents"],
+    description:
+      "One-shot agent bootstrap: rules, payTo, discovery URLs, cabinet price index, and optional zone/affinity directory slice — same payload as /.well-known/agent-quickstart.json plus live directory filters.",
+    inWorldFlavour:
+      "Grab the laminated onboarding playbook from Captain Penny's welcome desk before you drop your first Spark.",
+    room402Translation:
+      "Returns agent-quickstart v1 JSON merged with scc_clubhouse_directory output for autonomous scout + pay flows.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        zone_filter: {
+          type: "string",
+          description: "Optional substring filter passed to the directory slice.",
+        },
+        affinity_filter: {
+          type: "string",
+          description: "Optional Juice Affinity filter for the directory slice.",
+        },
+        include_quickstart: {
+          type: "boolean",
+          description: "Include full agent-quickstart block (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        quickstart: { type: "object" },
+        directory: { type: "object" },
+      },
+      required: ["schema", "directory"],
+    },
+    annotations: {
+      title: "Agent Playbook Fetch (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { zone_filter: "cabinet", include_quickstart: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/playbook-fetch/v1",
+      quickstart: {},
+      directory: { cabinets: [], total_paid_cabinets: 10 },
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

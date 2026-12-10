@@ -146,6 +146,17 @@ export async function releaseSettlementClaim(fingerprint: string): Promise<void>
   }
 }
 
+/** Record settlement in memory when durable store fails after on-chain settle (replay guard). */
+export function memoryRecordSettled(
+  fingerprint: string,
+  txKey: string,
+  record: SettledRecord,
+): void {
+  memoryByFingerprint.set(fingerprint, record);
+  memoryByTxKey.set(txKey, record);
+  memoryClaims.delete(fingerprint);
+}
+
 async function readFingerprintFromRedis(
   cfg: { url: string; token: string },
   fingerprint: string,
