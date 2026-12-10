@@ -18,6 +18,8 @@ import { buildAgentQuickstart } from "./agent-quickstart.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
+import { reconcileLedgerOutput } from "./ledger-reconcile.ts";
+import { logObservability } from "./observability.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import { executeTool, validateToolInput } from "./tools/index.ts";
@@ -262,6 +264,10 @@ export async function handleRequest(
       rate_limit_backend: rateLimitBackend(),
       post_settle_recovery:
         "Retry paid POST with the same Idempotency-Key after 502 ledger errors (do not re-sign).",
+      ledger_reconcile_enabled: Boolean(config.ledgerReconcileToken),
+      ledger_reconcile_path: config.ledgerReconcileToken
+        ? `${config.publicBaseUrl}/scc/ledger-reconcile`
+        : undefined,
     });
     return;
   }
@@ -438,6 +444,56 @@ export async function handleRequest(
   }
 
   // 7. Free Discovery & Attract Mode Routes (/scc/directory, /scc/demo, /scc/<slug>/sample)
+  if (pathname === "/scc/high-score-board/stream" && method === "GET") {
+    const accept = getHeader(req, "accept") || "";
+    if (!accept.includes("text/event-stream")) {
+      sendJson(
+        res,
+        406,
+        {
+          error: "NOT_ACCEPTABLE",
+          message: "Use Accept: text/event-stream for the live score board feed.",
+          jsonPollUrl: `${config.publicBaseUrl}/scc/high-score-board`,
+        },
+        { Allow: "GET" },
+      );
+      return;
+    }
+    setCorsHeaders(res);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+
+    const streamIntervalMs = 20_000;
+    const maxStreamMs = 28_000;
+
+    const pushBoard = async (): Promise<void> => {
+      const feed = await getSettlementFeed(12);
+      const payload = JSON.stringify({
+        title: "Recent settlements (privacy-safe sample)",
+        streamIntervalSeconds: streamIntervalMs / 1000,
+        reconnectHintSeconds: maxStreamMs / 1000,
+        ...feed,
+      });
+      res.write(`event: board\ndata: ${payload}\n\n`);
+    };
+
+    await pushBoard();
+    const timer = setInterval(() => {
+      void pushBoard().catch(() => undefined);
+    }, streamIntervalMs);
+    const endTimer = setTimeout(() => {
+      clearInterval(timer);
+      res.end();
+    }, maxStreamMs);
+    res.on("close", () => {
+      clearInterval(timer);
+      clearTimeout(endTimer);
+    });
+    return;
+  }
+
   if (pathname === "/scc/high-score-board" && method === "GET") {
     const feed = await getSettlementFeed(12);
     sendJson(res, 200, {
@@ -445,7 +501,55 @@ export async function handleRequest(
       disclaimer:
         "No wallet addresses or transaction hashes. Sample from this instance / optional Upstash feed.",
       pollIntervalSeconds: 45,
+      streamUrl: `${config.publicBaseUrl}/scc/high-score-board/stream`,
       ...feed,
+    });
+    return;
+  }
+
+  if (pathname === "/scc/ledger-reconcile" && method === "POST") {
+    if (!config.ledgerReconcileToken) {
+      sendJson(res, 404, {
+        error: "NOT_FOUND",
+        message: "Ledger reconcile is not enabled on this deployment.",
+      });
+      return;
+    }
+    const auth = getHeader(req, "authorization");
+    const expected = `Bearer ${config.ledgerReconcileToken}`;
+    if (auth !== expected) {
+      sendJson(res, 401, {
+        error: "UNAUTHORIZED",
+        message: "Bearer SCC_LEDGER_RECONCILE_TOKEN required.",
+      });
+      return;
+    }
+    const parsed = await readJsonBody(req);
+    if (!parsed.ok) {
+      sendJson(res, 400, { error: "INVALID_JSON", message: parsed.error });
+      return;
+    }
+    const body = parsed.data as Record<string, unknown>;
+    const result = await reconcileLedgerOutput({
+      fingerprint: String(body.fingerprint ?? ""),
+      requestDigest: String(body.requestDigest ?? ""),
+      output: body.output as Record<string, unknown>,
+    });
+    if (!result.ok) {
+      sendJson(res, result.httpStatus, {
+        error: result.code,
+        message: result.message,
+      });
+      return;
+    }
+    logObservability({
+      event: "ledger_reconcile_success",
+      fingerprintPrefix: result.fingerprint.slice(0, 12),
+    });
+    sendJson(res, 200, {
+      ok: true,
+      fingerprint: result.fingerprint,
+      message: "Ledger output attached — idempotent retries may now return cached output.",
     });
     return;
   }

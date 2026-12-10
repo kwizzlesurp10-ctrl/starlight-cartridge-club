@@ -41,12 +41,39 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     body {
       margin: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: radial-gradient(circle at top, #231552 0%, var(--bg) 60%);
+      background:
+        radial-gradient(circle at top, #231552 0%, var(--bg) 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 42, 133, 0.03) 0,
+          rgba(255, 42, 133, 0.03) 1px,
+          transparent 1px,
+          transparent 40px
+        );
       color: var(--text);
       line-height: 1.5;
       padding: 2rem 1.25rem 4rem;
       position: relative;
       animation: crt-power-on 1.1s ease-out 1;
+    }
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(0, 245, 212, 0.55), transparent),
+        radial-gradient(1px 1px at 30% 80%, rgba(255, 183, 3, 0.45), transparent),
+        radial-gradient(1px 1px at 70% 35%, rgba(255, 42, 133, 0.5), transparent),
+        radial-gradient(1px 1px at 88% 65%, rgba(0, 245, 212, 0.4), transparent);
+      background-size: 100% 100%;
+      opacity: 0.35;
+      z-index: 0;
+      animation: star-twinkle 6s ease-in-out infinite alternate;
+    }
+    @keyframes star-twinkle {
+      0% { opacity: 0.22; }
+      100% { opacity: 0.42; }
     }
     @keyframes crt-power-on {
       0% {
@@ -137,7 +164,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--cyan)); }
       50% { transform: scale(1.08); filter: drop-shadow(0 0 12px var(--magenta)); }
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; position: relative; z-index: 1; }
     .arcade-bezel {
       position: relative;
       padding: 1.25rem;
@@ -608,7 +635,33 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
           window.setTimeout(scheduleBoardPoll, pollMs);
         });
       }
-      scheduleBoardPoll();
+
+      function startBoardStream() {
+        if (reducedMotion || typeof EventSource === "undefined") {
+          scheduleBoardPoll();
+          return;
+        }
+        var es = new EventSource("/scc/high-score-board/stream");
+        var fellBack = false;
+        es.addEventListener("board", function (ev) {
+          try {
+            var board = JSON.parse(ev.data);
+            if (typeof board.streamIntervalSeconds === "number" && hsRefresh) {
+              hsRefresh.hidden = false;
+              hsRefresh.textContent =
+                "Live SSE board · reconnects every ~" + (board.reconnectHintSeconds || 28) + "s";
+            }
+            paintBoard(board);
+          } catch (e) { /* ignore parse */ }
+        });
+        es.onerror = function () {
+          if (fellBack) return;
+          fellBack = true;
+          es.close();
+          scheduleBoardPoll();
+        };
+      }
+      startBoardStream();
     })();
   </script>
 </body>

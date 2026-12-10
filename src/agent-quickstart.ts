@@ -24,6 +24,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
       "Sign exactly the quoted micro-USD amount to payTo; one authorization = one play (409 on replay).",
       "Use Idempotency-Key on retries; wait for cached output instead of re-signing.",
       "After HTTP 502 post-settle ledger errors, retry the same Idempotency-Key (do not re-sign).",
+      "Operators: when telemetry shows receipt-without-output fleet-wide, POST /scc/ledger-reconcile with Bearer SCC_LEDGER_RECONCILE_TOKEN (optional env).",
       "MCP: pass PaymentPayload as a JSON object in params._meta[\"x402/payment\"] on tools/call (base64 string also accepted).",
       "HTTP: base64 PaymentPayload in PAYMENT-SIGNATURE header on POST /scc/*.",
       "A2A: message/send with x402 payment metadata; keep the same taskId on payment retries (acts as Idempotency-Key).",
@@ -37,6 +38,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
       agentCard: `${base}/.well-known/agent-card.json`,
       health: `${base}/health`,
       highScoreBoard: `${base}/scc/high-score-board`,
+      highScoreStream: `${base}/scc/high-score-board/stream`,
     },
     cabinets: PAID_STARTER_TOOLS.map((t) => ({
       callId: t.callId,

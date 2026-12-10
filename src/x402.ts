@@ -760,6 +760,17 @@ export async function verifyAndSettlePayment(opts: {
       settleJson.transaction || settleJson.txHash || `0x${fingerprint}`,
     );
     const txKey = `${config.network}::${txHash.toLowerCase()}`;
+    const receipt: SettlementReceipt = {
+      success: true,
+      network: String(settleJson.network || config.network),
+      transaction: txHash,
+      payer: String(settleJson.payer || verifyJson.payer || "unknown"),
+      amount: requirement.amount,
+      payTo: config.payTo,
+      settledAt: new Date().toISOString(),
+      facilitator: config.facilitatorKind,
+    };
+
     try {
       if (await getByTxKey(txKey)) {
         abortClaim();
@@ -771,19 +782,13 @@ export async function verifyAndSettlePayment(opts: {
         };
       }
     } catch (storeErr) {
-      return handleReplayStoreError(storeErr);
+      memoryRecordSettled(fingerprint, txKey, {
+        fingerprint,
+        requestDigest,
+        receipt,
+      });
+      return handleReplayStoreError(storeErr, { settledOnChain: true });
     }
-
-    const receipt: SettlementReceipt = {
-      success: true,
-      network: String(settleJson.network || config.network),
-      transaction: txHash,
-      payer: String(settleJson.payer || verifyJson.payer || "unknown"),
-      amount: requirement.amount,
-      payTo: config.payTo,
-      settledAt: new Date().toISOString(),
-      facilitator: config.facilitatorKind,
-    };
 
     try {
       return await persistSettled(txKey, receipt);

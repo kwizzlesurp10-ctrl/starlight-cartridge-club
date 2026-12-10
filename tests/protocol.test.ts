@@ -349,6 +349,8 @@ describe("OpenAPI & enhanced health", () => {
     const a2aPost = oa.paths["/a2a"]?.post as Record<string, unknown> | undefined;
     assert.ok(a2aPost?.["x-x402"]);
     assert.ok(oa.paths["/scc/high-score-board"]);
+    assert.ok(oa.paths["/scc/high-score-board/stream"]);
+    assert.ok(oa.paths["/scc/ledger-reconcile"]);
 
     const healthRes = await fetch(`${baseUrl}/health`);
     const health = (await healthRes.json()) as {
@@ -390,11 +392,73 @@ describe("High-score board & settlement feed (Pass 3)", () => {
     assert.equal(board.entries[0].transport, "http");
     assert.ok(board.aggregates.sampleCount >= 1);
     assert.equal((board as { pollIntervalSeconds?: number }).pollIntervalSeconds, 45);
+    assert.match((board as { streamUrl?: string }).streamUrl || "", /high-score-board\/stream/);
     assert.equal(
       JSON.stringify(board).includes("0x1111"),
       false,
       "feed must not expose payer addresses",
     );
+  });
+
+  it("serves SSE score board when Accept is text/event-stream", async () => {
+    const res = await fetch(`${baseUrl}/scc/high-score-board/stream`, {
+      headers: { Accept: "text/event-stream" },
+    });
+    assert.equal(res.status, 200);
+    const reader = res.body?.getReader();
+    assert.ok(reader);
+    const { value } = await reader.read();
+    await reader.cancel();
+    const chunk = new TextDecoder().decode(value);
+    assert.match(chunk, /event: board/);
+    assert.match(chunk, /data: \{/);
+  });
+});
+
+describe("Ledger reconcile (operator)", () => {
+  it("rejects without token when disabled", async () => {
+    const res = await fetch(`${baseUrl}/scc/ledger-reconcile`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fingerprint: "x", requestDigest: "y", output: {} }),
+    });
+    assert.equal(res.status, 404);
+  });
+
+  it("attaches output when Bearer token is configured", async () => {
+    const { memoryRecordSettled, getByFingerprint } = await import("../src/replay-store.ts");
+    memoryRecordSettled("fp-http-reconcile", "tx-http-reconcile", {
+      fingerprint: "fp-http-reconcile",
+      requestDigest: "digest-http-reconcile",
+      receipt: {
+        success: true,
+        network: "eip155:8453",
+        transaction: "0xhttprec",
+        payer: "0x",
+        amount: "2000",
+        payTo: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+        settledAt: new Date().toISOString(),
+        facilitator: "demo-local",
+      },
+    });
+
+    process.env.SCC_LEDGER_RECONCILE_TOKEN = "test-reconcile-token";
+    const recRes = await fetch(`${baseUrl}/scc/ledger-reconcile`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer test-reconcile-token",
+      },
+      body: JSON.stringify({
+        fingerprint: "fp-http-reconcile",
+        requestDigest: "digest-http-reconcile",
+        output: { reconciled: true },
+      }),
+    });
+    delete process.env.SCC_LEDGER_RECONCILE_TOKEN;
+    assert.equal(recRes.status, 200);
+    const stored = await getByFingerprint("fp-http-reconcile");
+    assert.equal((stored?.output as { reconciled?: boolean })?.reconciled, true);
   });
 });
 

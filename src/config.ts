@@ -62,6 +62,7 @@ export interface RuntimeConfig {
   demoBearerSecret: string;
   x402TrustVerification: string;
   sealkeeperClaimToken: string | undefined;
+  ledgerReconcileToken: string | undefined;
   retiredPayToHashes: Set<string>;
   port: number;
 }
@@ -130,6 +131,7 @@ export function getConfig(requestOrigin?: string): RuntimeConfig {
     x402TrustVerification:
       process.env.X402_TRUST_VERIFICATION?.trim() || DEFAULT_X402_TRUST_VERIFICATION,
     sealkeeperClaimToken: process.env.SEALKEEPER_CLAIM_TOKEN?.trim() || undefined,
+    ledgerReconcileToken: process.env.SCC_LEDGER_RECONCILE_TOKEN?.trim() || undefined,
     retiredPayToHashes: retiredHashes,
     port: Number(process.env.PORT || 3402),
   };

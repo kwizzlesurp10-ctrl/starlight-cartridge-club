@@ -236,4 +236,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 8 — 2026-12-10
+
+### Pass 4–7 review fixes (remaining)
+
+1. **Post-settle tx dedup read:** After facilitator `/settle` succeeds, a `getByTxKey` Redis read failure now records the receipt in memory and returns `502` with Idempotency-Key guidance (`settledOnChain`) instead of releasing the claim and implying settlement was refused.
+
+### Changes made
+
+1. **Operator ledger reconcile:** `POST /scc/ledger-reconcile` when `SCC_LEDGER_RECONCILE_TOKEN` is set — Bearer auth attaches tool `output` to an existing settled fingerprint (`src/ledger-reconcile.ts`); `/health` exposes `ledger_reconcile_enabled`.
+2. **Lobby SSE:** `GET /scc/high-score-board/stream` (`Accept: text/event-stream`) pushes privacy-safe board JSON (~20s interval, ~28s serverless window); lobby prefers `EventSource` with poll fallback.
+3. **Arcade welcome:** Subtle starfield + grid lane background on the landing page (`prefers-reduced-motion` safe for ticker/CRT).
+4. **Ops tooling:** `scripts/cross-instance-replay-drill.mjs` for production idempotency/`409` checks; OpenAPI + agent-quickstart + Glama/x402scan metadata updated.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 9+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6–8 (A2A idempotency, reconcile, SSE lobby).
+2. **x402scan / Glama submit** — Publish playbook + quickstart + SSE stream URL after deploy.
+3. **Run replay drill on production** — `node scripts/cross-instance-replay-drill.mjs` with Upstash live.
+4. **Optional:** Longer SSE via Vercel streaming config if 28s reconnect feels choppy.
+5. **Optional:** MCP tool wrapper for high-score stream URL in playbook output.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

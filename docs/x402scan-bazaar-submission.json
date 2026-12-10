@@ -1,6 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
+  "enhancementPass": 8,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -49,6 +50,6 @@
     "Optional Upstash for cross-instance replay; see docs/PRODUCTION_OPERATIONS.md.",
     "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet.",
     "A2A retries: keep the same taskId across payment continuations (idempotency).",
-    "Pass 7 deploy: manual Vercel production deploy required (repo not Git-linked)."
+    "Pass 8: includes A2A idempotency, SSE score board, agent-quickstart + playbook — manual Vercel deploy required (repo not Git-linked)."
   ]
 }
