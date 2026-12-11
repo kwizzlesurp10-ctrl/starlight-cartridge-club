@@ -6,7 +6,8 @@ export type ObservabilityEvent =
   | "replay_ledger_unavailable"
   | "facilitator_verify_failed"
   | "facilitator_settle_failed"
-  | "facilitator_unreachable";
+  | "facilitator_unreachable"
+  | "ledger_reconcile_success";
 
 export interface ObservabilityFields {
   event: ObservabilityEvent;

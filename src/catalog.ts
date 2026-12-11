@@ -1196,6 +1196,11 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
           type: "boolean",
           description: "Include full agent-quickstart block (default true).",
         },
+        include_live_lobby: {
+          type: "boolean",
+          description:
+            "When true, embed live_lobby_snapshot (privacy-safe board) plus stream/poll URLs (default false).",
+        },
       },
       additionalProperties: false,
     },
@@ -1220,6 +1225,58 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       schema: "starlight-cartridge-club/playbook-fetch/v1",
       quickstart: {},
       directory: { cabinets: [], total_paid_cabinets: 10 },
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00D",
+    displayName: "Spark Meter",
+    toolName: "scc_spark_meter",
+    routeSlug: "spark-meter",
+    a2aSkillId: "scc-spark-meter",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Spark Meter",
+    tags: ["discovery", "free", "pricing", "x402", "budget"],
+    description:
+      "Free compact price board listing every paid cabinet with sparks, micro-USDC authorization amounts, and sample paths — use before signing x402 payments.",
+    inWorldFlavour:
+      "The coin-count LED above the change machine shows exactly how many Sparks each cabinet eats.",
+    room402Translation:
+      "Returns spark-meter v1 JSON with payTo, unit_system, per-cabinet amount_micro_usd, and min/max totals.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        pay_to: { type: "string" },
+        cabinets: { type: "array" },
+        totals: { type: "object" },
+      },
+      required: ["schema", "cabinets", "totals"],
+    },
+    annotations: {
+      title: "Spark Meter (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: {},
+    outputExample: {
+      schema: "starlight-cartridge-club/spark-meter/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+      cabinets: [],
+      totals: { paid_cabinets: 10, min_sparks: 4, max_sparks: 320 },
     },
   }),
 ];

@@ -4,9 +4,11 @@ import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
 import {
   claimSettlementFingerprint,
   clearReplayStore as clearReplayStoreImpl,
+  extendSettlementLock,
   getByFingerprint,
   getByTxKey,
   memoryRecordSettled,
+  POST_SETTLE_LOCK_HOLD_SECONDS,
   releaseSettlementClaim,
   ReplayStoreUnavailableError,
   replayStoreBackend,
@@ -487,6 +489,14 @@ export async function verifyAndSettlePayment(opts: {
         }
         throw err;
       }
+      if (existing.receipt) {
+        return {
+          kind: "ok",
+          receipt: existing.receipt,
+          idempotentReplay: true,
+          fingerprint,
+        };
+      }
       return {
         kind: "error",
         httpStatus: 409,
@@ -528,12 +538,20 @@ export async function verifyAndSettlePayment(opts: {
 
   if (claim.status === "settled") {
     const rec = claim.record;
-    if (idempotencyKey && rec.requestDigest === requestDigest && rec.output) {
+    if (rec.requestDigest === requestDigest && idempotencyKey) {
+      if (rec.output) {
+        return {
+          kind: "ok",
+          receipt: rec.receipt,
+          idempotentReplay: true,
+          cachedOutput: rec.output,
+          fingerprint,
+        };
+      }
       return {
         kind: "ok",
         receipt: rec.receipt,
         idempotentReplay: true,
-        cachedOutput: rec.output,
         fingerprint,
       };
     }
@@ -553,20 +571,27 @@ export async function verifyAndSettlePayment(opts: {
     };
   }
 
+  const claimToken = claim.status === "claimed" ? claim.claimToken : undefined;
+
   const abortClaim = (opts?: { settledOnChain?: boolean }): void => {
     if (opts?.settledOnChain) return;
-    void releaseSettlementClaim(fingerprint);
+    void releaseSettlementClaim(fingerprint, claimToken);
   };
 
   const persistSettled = async (
     txKey: string,
     receipt: SettlementReceipt,
   ): Promise<PaymentCheckResult> => {
-    const saveResult = await saveSettled(fingerprint, txKey, {
+    const saveResult = await saveSettled(
       fingerprint,
-      requestDigest,
-      receipt,
-    });
+      txKey,
+      {
+        fingerprint,
+        requestDigest,
+        receipt,
+      },
+      claimToken,
+    );
     if (saveResult === "duplicate") {
       abortClaim();
       return {
@@ -584,15 +609,40 @@ export async function verifyAndSettlePayment(opts: {
       facilitator: receipt.facilitator,
       fingerprintPrefix: fingerprintPrefix(fingerprint),
     });
-    await recordSettlementEntry({
-      callId: tool.callId,
-      toolName: tool.toolName,
-      displayName: tool.displayName,
-      amountMicroUsd: requirement.amount,
-      transport,
-      settledAt: receipt.settledAt,
-    });
+    try {
+      await recordSettlementEntry({
+        callId: tool.callId,
+        toolName: tool.toolName,
+        displayName: tool.displayName,
+        amountMicroUsd: requirement.amount,
+        transport,
+        settledAt: receipt.settledAt,
+      });
+    } catch {
+      /* feed is best-effort */
+    }
     return { kind: "ok", receipt, idempotentReplay: false, fingerprint };
+  };
+
+  const finalizeSettledOnChain = async (
+    txKey: string,
+    receipt: SettlementReceipt,
+  ): Promise<PaymentCheckResult> => {
+    try {
+      return await persistSettled(txKey, receipt);
+    } catch (storeErr) {
+      memoryRecordSettled(fingerprint, txKey, {
+        fingerprint,
+        requestDigest,
+        receipt,
+      });
+      void extendSettlementLock(
+        fingerprint,
+        claimToken,
+        POST_SETTLE_LOCK_HOLD_SECONDS,
+      );
+      return handleReplayStoreError(storeErr, { settledOnChain: true });
+    }
   };
 
   const handleReplayStoreError = (
@@ -600,18 +650,19 @@ export async function verifyAndSettlePayment(opts: {
     opts?: { settledOnChain?: boolean },
   ): PaymentCheckResult => {
     abortClaim(opts);
-    if (err instanceof ReplayStoreUnavailableError) {
-      const message = opts?.settledOnChain
-        ? "Payment settled on-chain but replay ledger write failed — retry with the same Idempotency-Key (do not re-sign)."
-        : "Payment replay ledger is unavailable — settlement refused (fail-closed).";
-      return {
-        kind: "error",
-        httpStatus: 502,
-        code: err.code,
-        message,
-      };
-    }
-    throw err;
+    const storeErr =
+      err instanceof ReplayStoreUnavailableError
+        ? err
+        : new ReplayStoreUnavailableError((err as Error).message);
+    const message = opts?.settledOnChain
+      ? "Payment settled on-chain but replay ledger write failed — retry with the same Idempotency-Key (do not re-sign)."
+      : "Payment replay ledger is unavailable — settlement refused (fail-closed).";
+    return {
+      kind: "error",
+      httpStatus: 502,
+      code: storeErr.code,
+      message,
+    };
   };
 
   // Explicit opt-in Demo/Test verifier (strictly OFF unless SCC_DEMO_MODE=true)
@@ -626,20 +677,6 @@ export async function verifyAndSettlePayment(opts: {
       .digest("hex")}`;
 
     const txKey = `${config.network}::${txHash}`;
-    try {
-      if (await getByTxKey(txKey)) {
-        abortClaim();
-        return {
-          kind: "error",
-          httpStatus: 409,
-          code: "TAP_CODE_ALREADY_PUNCHED",
-          message: "Settlement (network, txHash) already recorded.",
-        };
-      }
-    } catch (err) {
-      return handleReplayStoreError(err);
-    }
-
     const receipt: SettlementReceipt = {
       success: true,
       network: config.network,
@@ -652,15 +689,24 @@ export async function verifyAndSettlePayment(opts: {
     };
 
     try {
-      return await persistSettled(txKey, receipt);
-    } catch (err) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      return handleReplayStoreError(err, { settledOnChain: true });
+      if (await getByTxKey(txKey)) {
+        abortClaim();
+        return {
+          kind: "error",
+          httpStatus: 409,
+          code: "TAP_CODE_ALREADY_PUNCHED",
+          message: "Settlement (network, txHash) already recorded.",
+        };
+      }
+    } catch (storeErr) {
+      try {
+        return await persistSettled(txKey, receipt);
+      } catch {
+        return finalizeSettledOnChain(txKey, receipt);
+      }
     }
+
+    return finalizeSettledOnChain(txKey, receipt);
   }
 
   // Live x402 v2 Facilitator verify + settle
@@ -730,20 +776,6 @@ export async function verifyAndSettlePayment(opts: {
       settleJson.transaction || settleJson.txHash || `0x${fingerprint}`,
     );
     const txKey = `${config.network}::${txHash.toLowerCase()}`;
-    try {
-      if (await getByTxKey(txKey)) {
-        abortClaim();
-        return {
-          kind: "error",
-          httpStatus: 409,
-          code: "TAP_CODE_ALREADY_PUNCHED",
-          message: "Duplicate (network, txHash) settlement rejected.",
-        };
-      }
-    } catch (storeErr) {
-      return handleReplayStoreError(storeErr);
-    }
-
     const receipt: SettlementReceipt = {
       success: true,
       network: String(settleJson.network || config.network),
@@ -756,15 +788,24 @@ export async function verifyAndSettlePayment(opts: {
     };
 
     try {
-      return await persistSettled(txKey, receipt);
+      if (await getByTxKey(txKey)) {
+        abortClaim();
+        return {
+          kind: "error",
+          httpStatus: 409,
+          code: "TAP_CODE_ALREADY_PUNCHED",
+          message: "Duplicate (network, txHash) settlement rejected.",
+        };
+      }
     } catch (storeErr) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      return handleReplayStoreError(storeErr, { settledOnChain: true });
+      try {
+        return await persistSettled(txKey, receipt);
+      } catch {
+        return finalizeSettledOnChain(txKey, receipt);
+      }
     }
+
+    return finalizeSettledOnChain(txKey, receipt);
   } catch (err) {
     abortClaim();
     if (err instanceof ReplayStoreUnavailableError) {

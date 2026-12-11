@@ -288,11 +288,67 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/high-score-board/stream": {
+        get: {
+          operationId: "scc_high_score_board_stream",
+          summary: "SSE stream of privacy-safe score board updates (reconnect before serverless timeout)",
+          parameters: [
+            {
+              name: "Accept",
+              in: "header",
+              required: true,
+              schema: { type: "string", const: "text/event-stream" },
+            },
+          ],
+          responses: {
+            "200": { description: "text/event-stream board events (~20s interval, ~28s max)" },
+          },
+        },
+      },
+      "/scc/ledger-reconcile": {
+        post: {
+          operationId: "scc_ledger_reconcile",
+          summary: "Operator-only attach tool output to a settled fingerprint (when Redis was down)",
+          description:
+            "Enabled only when SCC_LEDGER_RECONCILE_TOKEN is set. Bearer auth required. Use when a payment settled but durable output never persisted fleet-wide.",
+          security: [{ ledgerReconcileBearer: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["fingerprint", "requestDigest", "output"],
+                  properties: {
+                    fingerprint: { type: "string" },
+                    requestDigest: { type: "string" },
+                    output: { type: "object" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Output attached" },
+            "401": { description: "Missing or invalid Bearer token" },
+            "404": { description: "Reconcile disabled or fingerprint unknown" },
+          },
+        },
+      },
       "/scc/directory": {
         get: {
           operationId: "scc_clubhouse_directory",
           summary: "Free clubhouse directory",
           responses: { "200": { description: "All cabinets with quotes" } },
+        },
+      },
+      "/scc/spark-meter": {
+        get: {
+          operationId: "scc_spark_meter",
+          summary: "Free spark / micro-USDC price board",
+          description:
+            "Compact paid-cabinet quotes for x402 authorization.value budgeting. MCP tool scc_spark_meter.",
+          responses: { "200": { description: "spark-meter v1 JSON" } },
         },
       },
       "/scc/playbook": {
@@ -312,6 +368,12 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
               name: "include_quickstart",
               in: "query",
               schema: { type: "boolean", default: true },
+            },
+            {
+              name: "include_live_lobby",
+              in: "query",
+              schema: { type: "boolean", default: false },
+              description: "Embed live_lobby URLs and optional board snapshot",
             },
           ],
           responses: { "200": { description: "playbook-fetch v1 JSON" } },
@@ -422,6 +484,13 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
               },
             },
           },
+        },
+      },
+      securitySchemes: {
+        ledgerReconcileBearer: {
+          type: "http",
+          scheme: "bearer",
+          description: "Bearer SCC_LEDGER_RECONCILE_TOKEN (only when reconcile is enabled on the deployment)",
         },
       },
     },

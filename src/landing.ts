@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a href="${t.samplePath}">Free Demo</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -41,12 +41,39 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     body {
       margin: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: radial-gradient(circle at top, #231552 0%, var(--bg) 60%);
+      background:
+        radial-gradient(circle at top, #231552 0%, var(--bg) 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 42, 133, 0.03) 0,
+          rgba(255, 42, 133, 0.03) 1px,
+          transparent 1px,
+          transparent 40px
+        );
       color: var(--text);
       line-height: 1.5;
       padding: 2rem 1.25rem 4rem;
       position: relative;
       animation: crt-power-on 1.1s ease-out 1;
+    }
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(0, 245, 212, 0.55), transparent),
+        radial-gradient(1px 1px at 30% 80%, rgba(255, 183, 3, 0.45), transparent),
+        radial-gradient(1px 1px at 70% 35%, rgba(255, 42, 133, 0.5), transparent),
+        radial-gradient(1px 1px at 88% 65%, rgba(0, 245, 212, 0.4), transparent);
+      background-size: 100% 100%;
+      opacity: 0.35;
+      z-index: 0;
+      animation: star-twinkle 6s ease-in-out infinite alternate;
+    }
+    @keyframes star-twinkle {
+      0% { opacity: 0.22; }
+      100% { opacity: 0.42; }
     }
     @keyframes crt-power-on {
       0% {
@@ -124,8 +151,11 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     }
     @media (prefers-reduced-motion: reduce) {
       body { animation: none; }
+      body::before { animation: none; opacity: 0.28; }
       .ticker span { animation: none; padding-left: 0; white-space: normal; }
       .coin { animation: none; }
+      .press-start { animation: none; opacity: 1; }
+      .high-score { animation: none; }
     }
     .coin {
       display: inline-block;
@@ -135,14 +165,61 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--cyan)); }
       50% { transform: scale(1.08); filter: drop-shadow(0 0 12px var(--magenta)); }
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; position: relative; z-index: 1; }
+    .arcade-bezel {
+      position: relative;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, #2a1f5c 0%, #150d33 45%, #1e1548 100%);
+      border: 4px solid #3d2d7a;
+      box-shadow:
+        0 0 0 2px var(--cyan),
+        0 12px 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 32px rgba(0, 245, 212, 0.08);
+    }
+    .arcade-bezel::before {
+      content: "PLAYER 1";
+      position: absolute;
+      top: .65rem;
+      left: 1.25rem;
+      font-size: .65rem;
+      letter-spacing: .25em;
+      color: var(--magenta);
+      text-shadow: 0 0 8px var(--magenta);
+    }
+    .press-start {
+      display: inline-block;
+      margin: .75rem 0 0;
+      padding: .35rem .85rem;
+      border: 2px solid var(--amber);
+      border-radius: 6px;
+      color: var(--amber);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      animation: blink-start 1.2s step-end infinite;
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.35);
+    }
+    @keyframes blink-start {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.25; }
+    }
+    .welcome-tagline {
+      margin: 0 0 .5rem;
+      font-size: .8rem;
+      color: var(--magenta);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
     .marquee {
       border: 2px solid var(--cyan);
       box-shadow: 0 0 24px rgba(0,245,212,0.22), inset 0 0 18px rgba(255,42,133,0.16);
       background: var(--panel);
       border-radius: 14px;
       padding: 1.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0;
     }
     h1 {
       margin: 0 0 .5rem;
@@ -171,6 +248,9 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       overflow: hidden;
       border: 1px solid rgba(0,245,212,0.28);
       font-size: .86rem;
+      box-shadow:
+        0 0 0 1px rgba(255, 42, 133, 0.25),
+        0 12px 32px rgba(0, 0, 0, 0.35);
     }
     th, td { padding: .75rem .7rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
     th { background: rgba(0,245,212,0.12); color: var(--cyan); }
@@ -245,6 +325,11 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       border: 1px solid rgba(255, 183, 3, 0.45);
       background: rgba(0, 0, 0, 0.28);
       font-size: .82rem;
+      animation: score-glow 4s ease-in-out infinite;
+    }
+    @keyframes score-glow {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 42, 133, 0); }
+      50% { box-shadow: 0 0 24px rgba(0, 245, 212, 0.12); }
     }
     .high-score h2 {
       margin: 0 0 .6rem;
@@ -302,6 +387,53 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       box-shadow: 0 0 8px rgba(255, 42, 133, 0.45);
       transition: width .4s ease;
     }
+    .coin-age {
+      color: var(--cyan);
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+    .coin-age.last {
+      color: var(--amber);
+      font-weight: 700;
+    }
+    #high-score-refresh {
+      font-size: .72rem;
+      color: var(--muted);
+      margin: 0 0 .5rem;
+    }
+    .credit-meter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin: .85rem 0 0;
+      font-size: .72rem;
+      letter-spacing: .06em;
+    }
+    .credit-meter span {
+      padding: .25rem .55rem;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--cyan);
+      text-shadow: 0 0 6px rgba(0, 245, 212, 0.35);
+    }
+    .credit-meter span.gold {
+      border-color: var(--amber);
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 183, 3, 0.4);
+    }
+    a.free-play {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #ffe066, var(--amber));
+      padding: .12rem .45rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .72rem;
+      letter-spacing: .04em;
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -312,9 +444,17 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     <div class="ticker" id="lobby-ticker">
       <span>★ INSERT COIN · FREE PLAYBOOK AT /scc/playbook · SCOUT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ★</span>
     </div>
+    <div class="arcade-bezel">
     <section class="marquee">
+      <p class="welcome-tagline">◈ Welcome to the neon floor — agents insert coin at the velvet rope ◈</p>
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
+      <p class="press-start" role="presentation">Insert coin · Free playbook → paid cabinets</p>
+      <div class="credit-meter" aria-hidden="true">
+        <span>CREDITS · SCOUT ∞</span>
+        <span class="gold">PLAYBOOK · FREE</span>
+        <span>LIVE SSE BOARD</span>
+      </div>
       <div id="health-chip" class="status-chip" role="status" aria-live="polite">
         <span class="dot" aria-hidden="true"></span>
         <span id="health-chip-text">Polling /health…</span>
@@ -328,15 +468,18 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
+        <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
       </div>
       <button type="button" class="sfx-btn" id="coin-sfx" title="Muted until you enable">🔇 Coin SFX (click to enable)</button>
     </section>
+    </div>
 
     <section class="high-score" id="high-score" aria-live="polite">
       <h2>🏆 High Score Board — Recent Settlements</h2>
+      <p id="high-score-refresh" hidden>Live board · refresh every 45s</p>
       <p id="high-score-loading" style="margin:0;color:var(--muted);">Loading privacy-safe scores…</p>
       <ul id="high-score-list" hidden></ul>
       <p class="agg" id="high-score-agg" hidden></p>
@@ -443,54 +586,137 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       var hsLoad = document.getElementById("high-score-loading");
       var hsList = document.getElementById("high-score-list");
       var hsAgg = document.getElementById("high-score-agg");
+      var hsRefresh = document.getElementById("high-score-refresh");
       var hotWrap = document.getElementById("hot-cabs");
       var hotBars = document.getElementById("hot-cabs-bars");
-      fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function (board) {
-          hsLoad.hidden = true;
-          var entries = board.entries || [];
-          if (!entries.length) {
-            hsLoad.hidden = false;
-            hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
-            return;
-          }
-          hsList.hidden = false;
-          entries.forEach(function (e) {
-            var li = document.createElement("li");
-            var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
-            li.innerHTML =
-              "<strong>" + e.displayName + "</strong> " +
-              "<code>" + e.callId + "</code> " +
-              "<span>" + usd + " USDC</span> " +
-              "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
-            hsList.appendChild(li);
-          });
-          var agg = board.aggregates || {};
-          hsAgg.hidden = false;
-          hsAgg.textContent =
-            "Sample: " + (agg.sampleCount || 0) + " plays · " +
-            ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
-          var hot = agg.hotCabinets || [];
-          if (hot.length && hotWrap && hotBars) {
-            var maxPlays = hot[0].playCount || 1;
-            hotWrap.hidden = false;
-            hot.slice(0, 5).forEach(function (c) {
-              var row = document.createElement("div");
-              row.className = "hot-bar";
-              var pct = Math.round((c.playCount / maxPlays) * 100);
-              row.innerHTML =
-                "<span><code>" + c.callId + "</code></span>" +
-                "<div class=\\"track\\" title=\\"" + c.displayName + "\\">" +
-                "<div class=\\"fill\\" style=\\"width:" + pct + "%\\"></div></div>" +
-                "<span>" + c.playCount + "</span>";
-              hotBars.appendChild(row);
-            });
-          }
-        })
-        .catch(function () {
-          hsLoad.textContent = "Score board offline.";
+      var pollMs = 45000;
+
+      function relativeAge(iso) {
+        var t = Date.parse(iso);
+        if (!t) return "";
+        var sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+        if (sec < 60) return sec + "s ago";
+        if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+        if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+        return Math.floor(sec / 86400) + "d ago";
+      }
+
+      function paintBoard(board) {
+        while (hsList.firstChild) hsList.removeChild(hsList.firstChild);
+        while (hotBars.firstChild) hotBars.removeChild(hotBars.firstChild);
+        var entries = board.entries || [];
+        if (!entries.length) {
+          hsList.hidden = true;
+          hsAgg.hidden = true;
+          hotWrap.hidden = true;
+          hsLoad.hidden = false;
+          hsLoad.textContent = "No scores yet — be the first to insert coin on a paid cabinet.";
+          return;
+        }
+        hsLoad.hidden = true;
+        hsList.hidden = false;
+        entries.forEach(function (e, idx) {
+          var li = document.createElement("li");
+          var usd = (Number(e.amountMicroUsd) / 1e6).toFixed(4);
+          var ageCls = idx === 0 ? "coin-age last" : "coin-age";
+          var ageLbl = idx === 0 ? "LAST COIN · " : "";
+          li.innerHTML =
+            "<strong>" + e.displayName + "</strong> " +
+            "<code>" + e.callId + "</code> " +
+            "<span>" + usd + " USDC</span> " +
+            "<span class=\\"" + ageCls + "\\">" + ageLbl + relativeAge(e.settledAt) + "</span> " +
+            "<span style=\\"color:var(--muted)\\">via " + e.transport + "</span>";
+          hsList.appendChild(li);
         });
+        var agg = board.aggregates || {};
+        hsAgg.hidden = false;
+        hsAgg.textContent =
+          "Sample: " + (agg.sampleCount || 0) + " plays · " +
+          ((Number(agg.totalMicroUsdInSample || 0) / 1e6).toFixed(4)) + " USDC (no wallet IDs)";
+        var hot = agg.hotCabinets || [];
+        if (hot.length) {
+          var maxPlays = hot[0].playCount || 1;
+          hotWrap.hidden = false;
+          hot.slice(0, 5).forEach(function (c) {
+            var row = document.createElement("div");
+            row.className = "hot-bar";
+            var pct = Math.round((c.playCount / maxPlays) * 100);
+            row.innerHTML =
+              "<span><code>" + c.callId + "</code></span>" +
+              "<div class=\\"track\\" title=\\"" + c.displayName + "\\">" +
+              "<div class=\\"fill\\" style=\\"width:" + pct + "%\\"></div></div>" +
+              "<span>" + c.playCount + "</span>";
+            hotBars.appendChild(row);
+          });
+        } else {
+          hotWrap.hidden = true;
+        }
+      }
+
+      function refreshBoard() {
+        return fetch("/scc/high-score-board", { headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function (board) {
+            if (typeof board.pollIntervalSeconds === "number") {
+              pollMs = Math.max(15000, board.pollIntervalSeconds * 1000);
+              if (hsRefresh) {
+                hsRefresh.hidden = false;
+                hsRefresh.textContent = "Live board · refresh every " + board.pollIntervalSeconds + "s";
+              }
+            }
+            paintBoard(board);
+          })
+          .catch(function () {
+            if (hsLoad && !hsList.children.length) {
+              hsLoad.textContent = "Score board offline.";
+            }
+          });
+      }
+
+      function scheduleBoardPoll() {
+        refreshBoard().finally(function () {
+          window.setTimeout(scheduleBoardPoll, pollMs);
+        });
+      }
+
+      function startBoardStream() {
+        if (reducedMotion || typeof EventSource === "undefined") {
+          scheduleBoardPoll();
+          return;
+        }
+        var es = new EventSource("/scc/high-score-board/stream");
+        var pollFallbackTimer = null;
+        var streamEvents = 0;
+        es.addEventListener("board", function (ev) {
+          streamEvents += 1;
+          if (pollFallbackTimer) {
+            window.clearTimeout(pollFallbackTimer);
+            pollFallbackTimer = null;
+          }
+          try {
+            var board = JSON.parse(ev.data);
+            if (typeof board.streamIntervalSeconds === "number" && hsRefresh) {
+              hsRefresh.hidden = false;
+              hsRefresh.textContent =
+                "Live SSE board · reconnects every ~" + (board.reconnectHintSeconds || 55) + "s";
+            }
+            paintBoard(board);
+          } catch (e) { /* ignore parse */ }
+        });
+        es.onerror = function () {
+          if (typeof EventSource === "undefined") return;
+          if (es.readyState === EventSource.CONNECTING) return;
+          if (pollFallbackTimer) return;
+          pollFallbackTimer = window.setTimeout(function () {
+            pollFallbackTimer = null;
+            if (es.readyState === EventSource.CLOSED && streamEvents === 0) {
+              es.close();
+              scheduleBoardPoll();
+            }
+          }, 12000);
+        };
+      }
+      startBoardStream();
     })();
   </script>
 </body>

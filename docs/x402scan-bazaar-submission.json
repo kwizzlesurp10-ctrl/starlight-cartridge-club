@@ -1,6 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
-  "preparedAt": "2026-12-09",
+  "preparedAt": "2026-12-10",
+  "enhancementPass": 10,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -19,7 +20,8 @@
     "openapiUrl": "https://starlight-cartridge-club.vercel.app/.well-known/openapi.json",
     "agentQuickstartUrl": "https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json",
     "playbookUrl": "https://starlight-cartridge-club.vercel.app/scc/playbook",
-    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts/playbook"
+    "sparkMeterUrl": "https://starlight-cartridge-club.vercel.app/scc/spark-meter",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts/playbook/spark-meter"
   },
   "transports": {
     "http402": {
@@ -47,6 +49,8 @@
   "notesForReviewer": [
     "Seller-only service: wallet_configured false on /health by design.",
     "Optional Upstash for cross-instance replay; see docs/PRODUCTION_OPERATIONS.md.",
-    "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet."
+    "Beat-1 free demos at GET /scc/<slug>/sample for every paid cabinet.",
+    "A2A retries: keep the same taskId across payment continuations (idempotency).",
+    "Pass 10: free spark-meter price board; replay/idempotency hardening; A2A playbook async; lobby SSE auto-reconnect; manual Vercel deploy required (repo not Git-linked)."
   ]
 }

@@ -170,4 +170,164 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 6 — 2026-12-10
+
+### Pass 4–5 review fixes (high severity)
+
+1. **Post-settle ledger recovery:** `getByFingerprint` always returns in-memory receipts (including receipt-only rows after `memoryRecordSettled`); idempotent retry with matching `Idempotency-Key` returns `ok` and runs the tool when output is still missing (no more permanent `SETTLEMENT_IN_PROGRESS` after `502`).
+2. **Atomic claim race:** After Redis `SET NX` lock success, recheck the durable fingerprint key before settling; discard stale lock if already recorded.
+3. **Replay store I/O:** Upstash `fetch` network failures normalize to `ReplayStoreUnavailableError`; post-settle errors always map to `502` with retry guidance (no lock release after on-chain settle).
+4. **Settlement feed:** Redis `LPUSH`/`LTRIM` failures are swallowed so paid plays never abort after settlement; same for `recordSettlementEntry` inside `persistSettled`.
+5. **Output cache:** `updateSettledOutput` applies output to memory first; MCP/A2A/HTTP wrap `cacheSettledOutput` so tool results still return if Redis write fails.
+6. **MCP payments:** Accept base64 or JSON object in `_meta["x402/payment"]`; agent-quickstart rules clarified for MCP vs HTTP headers.
+7. **Playbook URLs:** `executeTool` accepts request-scoped `RuntimeConfig` so `/scc/playbook` matches the caller’s host (not hard-coded production).
+
+### Changes made
+
+1. **Lobby UX:** Arcade cabinet bezel, `PLAYER 1` trim, blinking “Insert coin” welcome strip (`prefers-reduced-motion` safe).
+2. **Health:** `post_settle_recovery` hint for operators and autonomous agents.
+3. **README:** Playbook quickstart section, `SCC_RATE_LIMIT_FAIL_CLOSED`, post-settle Idempotency-Key recovery.
+4. **Production check:** Live `/health` confirms `replay_ledger: memory+upstash` and `room402_keys_production_ready: true`.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 7+)
+
+1. **x402scan / Glama submit** — Publish playbook + quickstart URLs after manual Vercel deploy of Pass 6.
+2. **A2A idempotency** — Thread `Idempotency-Key` (or task id) into `verifyAndSettlePayment` on paid `message/send` retries.
+3. **Optional ledger reconcile admin** — Authenticated `POST` to attach output when Redis was down after settle (only if telemetry shows stuck plays).
+4. **Landing** — Live sparkline refresh interval; “last coin” relative timestamps on high-score board.
+5. **Cross-instance replay drill** — Scripted test against production Upstash to validate `409` / idempotent replay fleet-wide.
+
+---
+
+## Pass 7 — 2026-12-10
+
+### Pass 4 review fixes (remaining high severity)
+
+1. **Claim token locks:** Redis settlement locks store a unique claim token; `releaseSettlementClaim` and post-save cleanup use Lua compare-and-delete so a slow instance cannot delete another holder's lock after TTL handoff.
+
+### Changes made
+
+1. **A2A idempotency:** Paid `message/send` passes `taskId` as `Idempotency-Key`; completed tasks short-circuit retries; cached ledger output returns a completed task with `x402.idempotent-replay`.
+2. **Agent revenue UX:** `agent-quickstart.json` documents A2A task-id retry semantics; `x402scan-bazaar-submission.json` notes idempotency + manual deploy.
+3. **Lobby UX:** High-score board polls every 45s (`pollIntervalSeconds` on API); relative “last coin” ages; neon score-board glow (`prefers-reduced-motion` safe).
+4. **OpenAPI consumers:** High-score route exposes poll hint via live JSON (documented in enhancement log).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 8+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6+7 (includes post-settle recovery + A2A idempotency).
+2. **x402scan / Glama submit** — Publish playbook + quickstart after deploy.
+3. **Optional ledger reconcile admin** — Authenticated POST when telemetry shows stuck plays after Redis outages.
+4. **Cross-instance replay drill** — Script against production Upstash for fleet-wide `409` / idempotent replay.
+5. **Landing** — Optional WebSocket or SSE for score board (only if polling is too heavy).
+
+---
+
+## Pass 8 — 2026-12-10
+
+### Pass 4–7 review fixes (remaining)
+
+1. **Post-settle tx dedup read:** After facilitator `/settle` succeeds, a `getByTxKey` Redis read failure now records the receipt in memory and returns `502` with Idempotency-Key guidance (`settledOnChain`) instead of releasing the claim and implying settlement was refused.
+
+### Changes made
+
+1. **Operator ledger reconcile:** `POST /scc/ledger-reconcile` when `SCC_LEDGER_RECONCILE_TOKEN` is set — Bearer auth attaches tool `output` to an existing settled fingerprint (`src/ledger-reconcile.ts`); `/health` exposes `ledger_reconcile_enabled`.
+2. **Lobby SSE:** `GET /scc/high-score-board/stream` (`Accept: text/event-stream`) pushes privacy-safe board JSON (~20s interval, ~28s serverless window); lobby prefers `EventSource` with poll fallback.
+3. **Arcade welcome:** Subtle starfield + grid lane background on the landing page (`prefers-reduced-motion` safe for ticker/CRT).
+4. **Ops tooling:** `scripts/cross-instance-replay-drill.mjs` for production idempotency/`409` checks; OpenAPI + agent-quickstart + Glama/x402scan metadata updated.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 9+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6–8 (A2A idempotency, reconcile, SSE lobby).
+2. **x402scan / Glama submit** — Publish playbook + quickstart + SSE stream URL after deploy.
+3. **Run replay drill on production** — `node scripts/cross-instance-replay-drill.mjs` with Upstash live.
+4. **Optional:** Longer SSE via Vercel streaming config if 28s reconnect feels choppy.
+5. **Optional:** MCP tool wrapper for high-score stream URL in playbook output.
+
+---
+
+## Pass 9 — 2026-12-10
+
+### Review follow-up
+
+- Confirmed Pass 4–8 high-severity replay/settlement fixes remain in tree; no new unresolved bot findings on open PRs (Passes 6–8 not yet merged as separate PRs).
+
+### Changes made
+
+1. **Agent revenue UX:** `scc_playbook_fetch` / `GET /scc/playbook` always include `live_lobby` (poll + SSE URLs, intervals, agent note); optional `include_live_lobby` embeds `live_lobby_snapshot` from the settlement feed.
+2. **Lobby SSE:** Shared timing constants (`src/lobby-board.ts`); stream window ~55s with 18s tick; `X-Accel-Buffering: no`; Vercel `maxDuration` 60s for smoother reconnect cadence.
+3. **Arcade welcome:** Credit-meter strip, neon FREE PLAY badges on cabinet rows, cabinet table bezel glow.
+4. **Ops:** `npm run drill:replay`; production deploy + directory submit checklist in `docs/PRODUCTION_OPERATIONS.md`; x402scan metadata pass 9.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (35 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 10+)
+
+1. **Manual Vercel production deploy** — Ship Pass 6–9 (playbook live lobby, longer SSE, reconcile).
+2. **x402scan / Glama submit** — Publish after deploy using `docs/x402scan-bazaar-submission.json`.
+3. **Run replay drill on production** — `npm run drill:replay` with Upstash live.
+4. **Optional:** Git-link Vercel project to `main` for automatic deploys.
+5. **Optional:** Dedicated edge/stream route if SSE still feels choppy under load.
+
+---
+
+## Pass 10 — 2026-12-10
+
+### PR #5 review fixes (Codex + Bugbot)
+
+1. **Idempotency gate:** Settled claims and replay-success paths require `Idempotency-Key` when `requestDigest` matches — blocks duplicate paid runs without a key (P1/Medium).
+2. **Post-settle double settle:** After on-chain settle, ledger write failures call `finalizeSettledOnChain` with `memoryRecordSettled` + `extendSettlementLock` (24h) so other instances cannot re-settle during Redis outages (High).
+3. **Claim lock hygiene:** `claimSettlementFingerprint` releases Redis `SET NX` locks when the post-lock fingerprint read fails (P2).
+4. **A2A playbook:** Free `scc-playbook-fetch` uses `executePlaybookFetch` (async) like HTTP/MCP (P2).
+5. **Lobby SSE:** EventSource no longer permanently falls back to poll on planned server reconnects; poll only after sustained `CLOSED` without events (Medium).
+6. **Replay drill:** Default demo `authorization.value` is `2000` micro-USD for `agent-card-lint` (Medium).
+7. **a11y:** Starfield twinkle disabled under `prefers-reduced-motion` (Low).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_spark_meter` / `GET /scc/spark-meter` — compact micro-USDC price board for all paid cabinets; linked from playbook, quickstart, lobby, OpenAPI, Glama, and x402scan metadata.
+2. **Discoverability:** `tools_count` now 14; sitemap includes `/scc/spark-meter`.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 11+)
+
+1. **Merge PR #5 then PR #10** — Pass 10 branches from Pass 9; ship via manual Vercel production deploy (repo not Git-linked).
+2. **x402scan / Glama submit** — After deploy, use `docs/x402scan-bazaar-submission.json` (pass 10).
+3. **Run replay drill on production** — `npm run drill:replay` with `SCC_DEMO_MODE` + Upstash live.
+4. **Optional:** Git-link Vercel to `main` for automatic deploys.
+5. **Optional:** Edge stream route if SSE choppy at scale.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

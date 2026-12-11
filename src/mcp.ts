@@ -5,10 +5,11 @@ import {
   type RuntimeConfig,
 } from "./config.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executeTool, validateToolInput } from "./tools/index.ts";
+import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
 import {
   buildPaymentRequired,
   cacheSettledOutput,
+  decodePaymentHeader,
   verifyAndSettlePayment,
 } from "./x402.ts";
 
@@ -164,7 +165,10 @@ export async function handleMcpRpc(
           ? (params._meta as Record<string, unknown>)
           : {};
 
-      const paymentPayload = meta["x402/payment"];
+      let paymentPayload: unknown = meta["x402/payment"];
+      if (typeof paymentPayload === "string") {
+        paymentPayload = decodePaymentHeader(paymentPayload);
+      }
 
       // Unpaid call on a paid tool -> @x402/mcp challenge (isError: true + structuredContent)
       if (spec.paid && !paymentPayload) {
@@ -259,8 +263,17 @@ export async function handleMcpRpc(
       }
 
       try {
-        const output = executeTool(spec, args);
-        if (fingerprint) await cacheSettledOutput(fingerprint, output);
+        const output =
+          spec.toolName === "scc_playbook_fetch"
+            ? await executePlaybookFetch(args, config)
+            : executeTool(spec, args, config);
+        if (fingerprint) {
+          try {
+            await cacheSettledOutput(fingerprint, output);
+          } catch {
+            /* output stays in response; ledger cache is retried via Idempotency-Key */
+          }
+        }
         return {
           status: 200,
           payload: jsonRpcResult(id, {

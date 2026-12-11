@@ -5,7 +5,16 @@ import {
   type StarlightToolSpec,
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
-import { getConfig, MICRO_USD_PER_SPARK, MICRO_USD_PER_TOKEN, SPARKS_PER_TOKEN } from "../config.ts";
+import { buildLiveLobbyHints } from "../lobby-board.ts";
+import { buildSparkMeter } from "../spark-meter.ts";
+import { getSettlementFeed } from "../settlement-feed.ts";
+import {
+  getConfig,
+  MICRO_USD_PER_SPARK,
+  MICRO_USD_PER_TOKEN,
+  SPARKS_PER_TOKEN,
+  type RuntimeConfig,
+} from "../config.ts";
 import { runAgentCardLint, type AgentCardLintInput } from "./scc01-agent-card-lint.ts";
 import { runPassAttest, type PassAttestInput } from "./scc02-pass-attest.ts";
 import {
@@ -97,9 +106,39 @@ export function validateToolInput(
   return { ok: errors.length === 0, errors };
 }
 
+export async function executePlaybookFetch(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const includeQuickstart = args.include_quickstart !== false;
+  const includeLiveLobby = args.include_live_lobby === true;
+  const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
+    zone_filter: args.zone_filter,
+    affinity_filter: args.affinity_filter,
+  });
+  const config = runtimeConfig ?? getConfig();
+  const out: Record<string, unknown> = {
+    schema: "starlight-cartridge-club/playbook-fetch/v1",
+    directory,
+    mcp_tool: "scc_playbook_fetch",
+    http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
+    http_spark_meter_url: `${config.publicBaseUrl}/scc/spark-meter`,
+    agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
+    live_lobby: buildLiveLobbyHints(config),
+  };
+  if (includeQuickstart) {
+    out.quickstart = buildAgentQuickstart(config);
+  }
+  if (includeLiveLobby) {
+    out.live_lobby_snapshot = await getSettlementFeed(12);
+  }
+  return out;
+}
+
 export function executeTool(
   spec: StarlightToolSpec,
   args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
 ): Record<string, unknown> {
   switch (spec.toolName) {
     case "scc_agent_card_lint":
@@ -180,25 +219,10 @@ export function executeTool(
         sample_output: sampleOutput,
       };
     }
-    case "scc_playbook_fetch": {
-      const includeQuickstart = args.include_quickstart !== false;
-      const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
-        zone_filter: args.zone_filter,
-        affinity_filter: args.affinity_filter,
-      });
-      const config = getConfig();
-      const out: Record<string, unknown> = {
-        schema: "starlight-cartridge-club/playbook-fetch/v1",
-        directory,
-        mcp_tool: "scc_playbook_fetch",
-        http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
-        agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
-      };
-      if (includeQuickstart) {
-        out.quickstart = buildAgentQuickstart(config);
-      }
-      return out;
-    }
+    case "scc_playbook_fetch":
+      throw new Error("Use executePlaybookFetch() for scc_playbook_fetch (async lobby snapshot).");
+    case "scc_spark_meter":
+      return buildSparkMeter(runtimeConfig ?? getConfig());
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

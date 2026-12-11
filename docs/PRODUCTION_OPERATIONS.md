@@ -12,7 +12,7 @@ Repo-side code for Pass 3 supports optional Upstash and documents what to config
    - `replay_ledger`: `"memory+upstash"`
    - `upstash_replay_configured`: `true`
    - `rate_limit_backend`: `"memory+upstash"`
-4. **Cross-instance replay test:** Pay once on instance A (any paid `POST /scc/*` or MCP/A2A with demo or live payment). Re-submit the **same** payment signature from another region/request → expect `409` + `TAP_CODE_ALREADY_PUNCHED` even if the second request hits a cold instance (after Redis propagation).
+4. **Cross-instance replay test:** Run `node scripts/cross-instance-replay-drill.mjs --base https://starlight-cartridge-club.vercel.app` (requires `SCC_DEMO_MODE=true` on the target for the bundled demo payment). Or pay once manually, then re-submit the **same** payment signature → expect `409` + `TAP_CODE_ALREADY_PUNCHED` on a cold instance after Redis propagation.
 
 Keys used (prefix `scc:`): `replay:fp:*`, `replay:tx:*`, `rl:*` (per-IP minute windows), `settlement-feed` (lobby board).
 
@@ -52,6 +52,52 @@ Structured JSON lines are written to **stderr** (Vercel function logs):
 
 Filter in Vercel Logs with `svc":"starlight-cartridge-club"`.
 
+| `ledger_reconcile_success` | Operator attached output via `POST /scc/ledger-reconcile` |
+
+## Ledger reconcile (optional, operator-only)
+
+When telemetry shows `receipt` rows without `output` fleet-wide after a Redis outage (rare after Pass 6+):
+
+1. Set `SCC_LEDGER_RECONCILE_TOKEN` on Vercel (long random secret).
+2. Confirm `/health` → `ledger_reconcile_enabled: true`.
+3. `POST /scc/ledger-reconcile` with `Authorization: Bearer <token>` and JSON `{ fingerprint, requestDigest, output }` matching the stuck play.
+
+Clients should still prefer Idempotency-Key retries; reconcile is for cases where output never reached durable storage.
+
 ## payTo wallet (do not change)
 
 Default seller wallet remains `0x0d25A44f74868eCE53B305C97139CF4B62963410` unless explicitly overridden via `X402_PAY_TO` (not recommended for production catalog parity).
+
+## Manual Vercel production deploy (repo not Git-linked)
+
+After merging enhancement PRs to `main` on GitHub:
+
+1. Pull `main` locally (or use the merged commit SHA).
+2. From the project root: `npx vercel --prod` (or Keith's existing deploy flow) targeting **starlight-cartridge-club**.
+3. Confirm `GET https://starlight-cartridge-club.vercel.app/health` shows expected fields (`replay_ledger`, `room402_keys_production_ready`, `ledger_reconcile_enabled` if configured).
+4. Smoke the lobby: `/` high-score board should prefer SSE (`/scc/high-score-board/stream`) with ~55s reconnect windows (Pass 9+).
+
+## Directory submission (x402scan / Glama) — after deploy
+
+Ship these public URLs (also catalogued in `docs/x402scan-bazaar-submission.json` and `glama.json`):
+
+| Artifact | URL |
+|----------|-----|
+| x402 discovery | `/.well-known/x402` |
+| OpenAPI | `/.well-known/openapi.json` |
+| Agent quickstart | `/.well-known/agent-quickstart.json` |
+| Free playbook | `/scc/playbook` |
+| MCP card | `/mcp` |
+| High-score SSE | `/scc/high-score-board/stream` (`Accept: text/event-stream`) |
+
+Submit or refresh listings on [Glama](https://glama.ai) (manifest at `/glama.json`) and x402scan/Bazaar using the prepared metadata file. Note **manual deploy** in reviewer notes until the Vercel project is Git-linked.
+
+## Cross-instance replay drill (production)
+
+When Upstash env vars are live on production:
+
+```bash
+npm run drill:replay -- --base https://starlight-cartridge-club.vercel.app
+```
+
+Requires `SCC_DEMO_MODE=true` on the target for bundled demo payments. Expect `409 TAP_CODE_ALREADY_PUNCHED` when reusing a spent signature with a fresh Idempotency-Key.

@@ -6,7 +6,7 @@ import {
   type RuntimeConfig,
 } from "./config.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executeTool, validateToolInput } from "./tools/index.ts";
+import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
 import {
   buildPaymentRequired,
   cacheSettledOutput,
@@ -270,6 +270,13 @@ export async function handleA2aRpc(
   const taskId = existingTask?.id ?? randomUUID();
   const contextId = existingTask?.contextId ?? (typeof message.contextId === "string" ? message.contextId : randomUUID());
 
+  if (existingTask?.status.state === "completed") {
+    return {
+      status: 200,
+      payload: { jsonrpc: "2.0", id, result: { kind: "task", ...existingTask } },
+    };
+  }
+
   // Check input validation before charging
   const validation = validateToolInput(spec, args);
   if (!validation.ok) {
@@ -347,6 +354,7 @@ export async function handleA2aRpc(
       tool: spec,
       payment: paymentPayload,
       requestDigest: reqDigest,
+      idempotencyKey: taskId,
       transport: "a2a",
     });
 
@@ -380,10 +388,63 @@ export async function handleA2aRpc(
 
     fingerprint = settled.fingerprint;
     receipts = [settled.receipt];
+
+    if (settled.idempotentReplay && settled.cachedOutput) {
+      const replayTask: A2aTaskRecord = {
+        id: taskId,
+        contextId,
+        skillId: spec.a2aSkillId,
+        args,
+        status: {
+          state: "completed",
+          timestamp: new Date().toISOString(),
+          message: {
+            kind: "message",
+            role: "agent",
+            messageId: randomUUID(),
+            parts: [
+              {
+                kind: "text",
+                text: `${spec.displayName} (${spec.callId}) — idempotent replay (task ${taskId}).`,
+              },
+            ],
+            metadata: {
+              "x402.payment.status": "payment-completed",
+              "x402.payment.receipts": receipts,
+              "x402.idempotent-replay": true,
+            },
+          },
+        },
+        artifacts: [
+          {
+            artifactId: randomUUID(),
+            name: `${spec.a2aSkillId}-result`,
+            parts: [
+              { kind: "data", data: settled.cachedOutput },
+              { kind: "text", text: JSON.stringify(settled.cachedOutput) },
+            ],
+          },
+        ],
+      };
+      saveTask(replayTask);
+      return {
+        status: 200,
+        payload: { jsonrpc: "2.0", id, result: { kind: "task", ...replayTask } },
+      };
+    }
   }
 
-  const output = executeTool(spec, args);
-  if (fingerprint) await cacheSettledOutput(fingerprint, output);
+  const output =
+    spec.toolName === "scc_playbook_fetch"
+      ? await executePlaybookFetch(args, config)
+      : executeTool(spec, args, config);
+  if (fingerprint) {
+    try {
+      await cacheSettledOutput(fingerprint, output);
+    } catch {
+      /* completed task retained in memory; ledger cache may be retried */
+    }
+  }
 
   const completedTask: A2aTaskRecord = {
     id: taskId,

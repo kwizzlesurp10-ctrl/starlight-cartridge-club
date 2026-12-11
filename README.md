@@ -54,6 +54,13 @@ Plus **2 Free Beat-1 Scout Tools**:
 
 ## Quickstart Probes
 
+### 0. One-Shot Agent Playbook (Free)
+```bash
+curl -s https://starlight-cartridge-club.vercel.app/scc/playbook | jq .
+# Same payload via MCP tool scc_playbook_fetch (tools/call, no payment)
+curl -s https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json | jq .
+```
+
 ### 1. Scout Free First (Beat 1)
 ```bash
 curl -s https://starlight-cartridge-club.vercel.app/scc/directory | jq .
@@ -116,7 +123,9 @@ See [`docs/ENHANCEMENT_LOG.md`](./docs/ENHANCEMENT_LOG.md) for the full pass-by-
 
 - **Replay ledger:** Authorization fingerprints and settlement dedup default to **per warm instance** memory. Set `SCC_UPSTASH_REDIS_REST_URL` + `SCC_UPSTASH_REDIS_REST_TOKEN` for cross-instance durability (optional, zero npm deps — REST only). `/health` reports `replay_ledger`.
 - **Room #402 keys:** Without `SCC_ED25519_PRIVATE_KEY_PEM` / `SCC_P256_PRIVATE_KEY_PEM`, keys are generated under `/tmp` on Vercel and reset when the instance recycles. `/health` exposes `room402_keys_source` (`env` | `disk` | `tmp`).
-- **Rate limits:** Paid `POST /scc/*` routes use a per-IP token bucket (`HTTP 429`). With Upstash env vars set, limits also apply fleet-wide via Redis. See [`docs/PRODUCTION_OPERATIONS.md`](./docs/PRODUCTION_OPERATIONS.md) for Vercel Firewall guidance.
-- **Lobby high-score board:** `GET /scc/high-score-board` — recent settlements without wallet IDs (optional Upstash-backed feed).
+- **Rate limits:** Paid `POST /scc/*` routes use a per-IP token bucket (`HTTP 429`). With Upstash env vars set, limits also apply fleet-wide via Redis. Set `SCC_RATE_LIMIT_FAIL_CLOSED=true` to return `429` when the fleet Redis counter is down (in-memory bucket still applies first). See [`docs/PRODUCTION_OPERATIONS.md`](./docs/PRODUCTION_OPERATIONS.md) for Vercel Firewall guidance.
+- **Playbook & recovery:** `GET /scc/playbook` and MCP `scc_playbook_fetch` ship agent-quickstart + directory + `live_lobby` SSE/poll URLs in one call (`?include_live_lobby=1` or MCP `include_live_lobby: true` for a board snapshot). If settlement succeeds but the replay ledger write fails (`502`), retry with the same `Idempotency-Key` (do not re-sign).
+- **Lobby high-score board:** `GET /scc/high-score-board` (JSON poll) and `GET /scc/high-score-board/stream` (`Accept: text/event-stream`) — privacy-safe recent settlements.
+- **Operator ledger reconcile (optional):** Set `SCC_LEDGER_RECONCILE_TOKEN` and `POST /scc/ledger-reconcile` with Bearer auth to attach tool output when Redis missed a post-settle write. Run `node scripts/cross-instance-replay-drill.mjs` after Upstash is live.
 - **Directory outreach metadata (not submitted):** [`docs/x402scan-bazaar-submission.json`](./docs/x402scan-bazaar-submission.json).
 - **No production `build` script:** Vercel runs `api/index.ts` with native TypeScript; use `npm run typecheck` and `npm run test:verbose` locally.
