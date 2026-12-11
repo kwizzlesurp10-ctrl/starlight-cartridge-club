@@ -360,4 +360,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 12 — 2026-12-11
+
+### PR review follow-up
+
+- GitHub PR review threads (#5, #6) were not reachable from this agent environment; Pass 11 fixes for idempotency binding, post-settle upsert, and lobby SSE remain in tree.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_cabinet_match` / `GET /scc/cabinet-match` — intent/tag scorer ranks paid cabinets with micro-USDC quotes, sample paths, and next-step URLs (MCP, A2A, HTTP).
+2. **Discoverability:** Playbook exposes `http_cabinet_match_url`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 15.
+3. **Lobby:** “NEON FLOOR GUIDE” interactive match form; marquee + nav link to cabinet-match.
+4. **Ops:** `npm run deploy:check` validates live `payTo`, embedded `spark_meter` on playbook, and cabinet-match responses (not just HTTP status).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (44 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 13+)
+
+1. **Merge PR #5, #6, Pass 11, then Pass 12** — Manual Vercel production deploy (project not Git-linked).
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 12).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

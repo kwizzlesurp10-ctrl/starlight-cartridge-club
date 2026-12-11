@@ -446,6 +446,57 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       letter-spacing: .04em;
     }
     .spark-chip a { color: var(--cyan); }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .neon-guide {
+      margin: 1.25rem 0;
+      padding: 1rem 1.1rem;
+      border: 2px solid var(--cyan);
+      border-radius: 10px;
+      background: rgba(0, 245, 212, 0.06);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.15);
+    }
+    .neon-guide h2 {
+      margin: 0 0 .6rem;
+      font-size: 1rem;
+      color: var(--cyan);
+      letter-spacing: .08em;
+    }
+    .neon-guide form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .neon-guide input {
+      flex: 1 1 12rem;
+      min-width: 10rem;
+      font: inherit;
+      padding: .45rem .6rem;
+      border-radius: 6px;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+    }
+    .neon-guide button {
+      font: inherit;
+      cursor: pointer;
+      padding: .45rem .85rem;
+      border-radius: 6px;
+      border: 1px solid var(--magenta);
+      background: var(--magenta);
+      color: #fff;
+      font-weight: 700;
+    }
     .cabinet-bezel h2 {
       display: inline-block;
       padding: .35rem .75rem;
@@ -462,7 +513,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ INSERT COIN · FREE PLAYBOOK AT /scc/playbook · SCOUT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ★</span>
+      <span>★ INSERT COIN · FREE PLAYBOOK /scc/playbook · CABINET MATCH /scc/cabinet-match · SCOUT /scc/directory · x402 v2 BASE USDC · 10 LIVE CABINETS · BEAT-1 FREE PLAY ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -492,6 +543,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
+        <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
@@ -510,6 +562,17 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <h3>🔥 Hot Cabinets (sample)</h3>
         <div id="hot-cabs-bars"></div>
       </div>
+    </section>
+
+    <section class="neon-guide" aria-labelledby="neon-guide-title">
+      <h2 id="neon-guide-title">🎮 NEON FLOOR GUIDE — MATCH A CABINET</h2>
+      <form action="/scc/cabinet-match" method="get" target="_blank" rel="noopener">
+        <label class="visually-hidden" for="match-intent">What do you need?</label>
+        <input id="match-intent" name="intent" type="search" maxlength="240"
+          placeholder="e.g. redact PII, lint agent card, DSSE sign payload" />
+        <input type="hidden" name="max_results" value="3" />
+        <button type="submit">MATCH ⚡</button>
+      </form>
     </section>
 
     <div class="cabinet-bezel"><h2>Starter Batch — Top 10 Live Cabinets</h2></div>

@@ -8,24 +8,70 @@ const base = (process.env.BASE_URL || "https://starlight-cartridge-club.vercel.a
   "",
 );
 
+const PAY_TO = "0x0d25a44f74868ece53b305c97139cf4b62963410";
+
 const paths = [
   "/health",
   "/.well-known/agent-quickstart.json",
   "/scc/spark-meter",
   "/scc/playbook",
+  "/scc/cabinet-match?intent=dsse&max_results=1",
 ];
 
 let failed = 0;
-for (const path of paths) {
+
+async function checkJson(path, validate) {
   const url = `${base}${path}`;
   try {
     const res = await fetch(url, { headers: { Accept: "application/json" } });
-    console.log(res.ok ? "OK" : "FAIL", res.status, path);
-    if (!res.ok) failed += 1;
+    if (!res.ok) {
+      console.log("FAIL", res.status, path);
+      failed += 1;
+      return;
+    }
+    const body = await res.json();
+    const err = validate(body);
+    if (err) {
+      console.log("FAIL", path, err);
+      failed += 1;
+      return;
+    }
+    console.log("OK", res.status, path);
   } catch (err) {
     console.log("FAIL", path, err instanceof Error ? err.message : String(err));
     failed += 1;
   }
 }
+
+await checkJson("/health", (h) => {
+  if (!h.ok) return "health.ok not true";
+  if (typeof h.tools_count !== "number") return "missing tools_count";
+  return null;
+});
+
+await checkJson("/.well-known/agent-quickstart.json", (q) => {
+  if (!String(q.payTo || "").toLowerCase().includes(PAY_TO.slice(0, 10))) return "payTo mismatch";
+  if (!q.freeTools?.includes("scc_cabinet_match")) return "missing scc_cabinet_match in freeTools";
+  if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
+  return null;
+});
+
+await checkJson("/scc/spark-meter", (m) => {
+  if (m.schema !== "starlight-cartridge-club/spark-meter/v1") return "bad spark-meter schema";
+  if (String(m.pay_to || "").toLowerCase() !== PAY_TO) return "spark-meter pay_to mismatch";
+  return null;
+});
+
+await checkJson("/scc/playbook", (p) => {
+  if (!p.spark_meter?.totals) return "playbook missing embedded spark_meter";
+  if (!p.http_cabinet_match_url) return "playbook missing http_cabinet_match_url";
+  return null;
+});
+
+await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
+  if (c.schema !== "starlight-cartridge-club/cabinet-match/v1") return "bad cabinet-match schema";
+  if (!Array.isArray(c.matches) || !c.matches.length) return "no matches returned";
+  return null;
+});
 
 if (failed) process.exit(1);

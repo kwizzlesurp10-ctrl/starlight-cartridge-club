@@ -1283,6 +1283,70 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       totals: { paid_cabinets: 10, min_sparks: 4, max_sparks: 320 },
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00E",
+    displayName: "Neon Cabinet Match",
+    toolName: "scc_cabinet_match",
+    routeSlug: "cabinet-match",
+    a2aSkillId: "scc-cabinet-match",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 2: Cabinet Alley",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Cabinet Match",
+    tags: ["discovery", "free", "routing", "x402", "agents"],
+    description:
+      "Free intent matcher that ranks the 10 paid cabinets by keywords and tags, returning quotes and next-step URLs so agents pick the right x402 play before authorizing USDC.",
+    inWorldFlavour:
+      "The floor attendant points at the cabinet that matches what you whispered under the neon sign.",
+    room402Translation:
+      "Keyword/tag scorer over PAID_STARTER_TOOLS with sample paths and micro-USDC quotes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        intent: {
+          type: "string",
+          description:
+            "Natural-language goal (e.g. redact PII from logs, lint my agent card).",
+        },
+        tags: {
+          type: "array",
+          description: "Optional tag hints (e.g. dlp, quorum, dsse).",
+        },
+        max_results: {
+          type: "integer",
+          description: "Max cabinets to return (1–10, default 3).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        matches: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "matches"],
+    },
+    annotations: {
+      title: "Neon Cabinet Match (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { intent: "scan tool descriptions for prompt injection", max_results: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/cabinet-match/v1",
+      matches: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

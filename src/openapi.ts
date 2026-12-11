@@ -351,6 +351,34 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           responses: { "200": { description: "spark-meter v1 JSON" } },
         },
       },
+      "/scc/cabinet-match": {
+        get: {
+          operationId: "scc_cabinet_match",
+          summary: "Free intent-based cabinet router",
+          description:
+            "Ranks paid cabinets by intent/tags with quotes and next-step URLs. MCP tool scc_cabinet_match.",
+          parameters: [
+            {
+              name: "intent",
+              in: "query",
+              schema: { type: "string" },
+              description: "Natural-language goal for matching",
+            },
+            {
+              name: "tags",
+              in: "query",
+              schema: { type: "string" },
+              description: "Comma-separated tag hints",
+            },
+            {
+              name: "max_results",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 10, default: 3 },
+            },
+          ],
+          responses: { "200": { description: "cabinet-match v1 JSON" } },
+        },
+      },
       "/scc/playbook": {
         get: {
           operationId: "scc_playbook_fetch",

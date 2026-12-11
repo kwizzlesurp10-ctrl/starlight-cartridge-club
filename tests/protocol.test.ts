@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 14);
+    assert.equal(health.tools_count, 15);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 14);
+    assert.equal((card.skills as unknown[]).length, 15);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -364,6 +364,19 @@ describe("Agent playbook (Pass 5)", () => {
     assert.match(parsed.live_lobby?.stream_url || "", /high-score-board\/stream/);
   });
 
+  it("serves GET /scc/cabinet-match with ranked matches", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/cabinet-match?intent=merkle%20receipt&max_results=1`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      matches: Array<{ tool_name: string }>;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/cabinet-match/v1");
+    assert.equal(doc.matches[0]?.tool_name, "scc_receipt_merkle_batch");
+  });
+
   it("serves GET /scc/spark-meter with micro-USD quotes", async () => {
     const res = await fetch(`${baseUrl}/scc/spark-meter`);
     assert.equal(res.status, 200);
@@ -542,12 +555,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 14 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 15 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 14);
+      assert.equal((card.tools as unknown[]).length, 15);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -559,7 +572,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 14);
+    assert.equal(listJson.result.tools.length, 15);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);

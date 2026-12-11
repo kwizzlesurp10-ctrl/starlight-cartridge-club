@@ -6,6 +6,7 @@ import {
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
 import { buildLiveLobbyHints } from "../lobby-board.ts";
+import { buildCabinetMatch } from "../cabinet-match.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
 import {
@@ -124,6 +125,7 @@ export async function executePlaybookFetch(
     mcp_tool: "scc_playbook_fetch",
     http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
     http_spark_meter_url: `${config.publicBaseUrl}/scc/spark-meter`,
+    http_cabinet_match_url: `${config.publicBaseUrl}/scc/cabinet-match`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -227,6 +229,14 @@ export function executeTool(
       throw new Error("Use executePlaybookFetch() for scc_playbook_fetch (async lobby snapshot).");
     case "scc_spark_meter":
       return buildSparkMeter(runtimeConfig ?? getConfig());
+    case "scc_cabinet_match":
+      return buildCabinetMatch(runtimeConfig ?? getConfig(), {
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        tags: Array.isArray(args.tags)
+          ? args.tags.filter((t): t is string => typeof t === "string")
+          : undefined,
+        max_results: typeof args.max_results === "number" ? args.max_results : undefined,
+      });
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

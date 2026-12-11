@@ -19,6 +19,7 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
     rules: [
       "Call scc_playbook_fetch or GET /scc/playbook for one-shot onboarding (free); include_live_lobby true embeds privacy-safe high-score snapshot + SSE poll URLs.",
       "Call GET /scc/spark-meter or scc_spark_meter for micro-USDC quotes before signing payment.",
+      "Call GET /scc/cabinet-match or scc_cabinet_match with intent/tags to pick the right paid cabinet before quoting 402.",
       "Call GET /scc/directory or scc_clubhouse_directory before any paid tool.",
       "Run Beat-1 demos at GET /scc/<slug>/sample (scc_free_demo) — zero USDC.",
       "Fetch GET on paid POST /scc/<slug> for HTTP 402 + PAYMENT-REQUIRED quote.",
@@ -33,12 +34,14 @@ export function buildAgentQuickstart(config: RuntimeConfig): Record<string, unkn
     freeTools: [
       "scc_playbook_fetch",
       "scc_spark_meter",
+      "scc_cabinet_match",
       "scc_clubhouse_directory",
       "scc_free_demo",
     ],
     discovery: {
       playbook: `${base}/scc/playbook`,
       sparkMeter: `${base}/scc/spark-meter`,
+      cabinetMatch: `${base}/scc/cabinet-match`,
       x402: `${base}/.well-known/x402`,
       openapi: `${base}/.well-known/openapi.json`,
       mcpCard: `${base}/mcp`,

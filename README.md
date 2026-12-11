@@ -58,6 +58,7 @@ Plus **2 Free Beat-1 Scout Tools**:
 ```bash
 curl -s https://starlight-cartridge-club.vercel.app/scc/playbook | jq .
 # Same payload via MCP tool scc_playbook_fetch (tools/call, no payment)
+curl -s 'https://starlight-cartridge-club.vercel.app/scc/cabinet-match?intent=redact+pii&max_results=2' | jq .
 curl -s https://starlight-cartridge-club.vercel.app/.well-known/agent-quickstart.json | jq .
 ```
 

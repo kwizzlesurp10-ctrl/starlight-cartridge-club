@@ -337,6 +337,7 @@ export async function handleRequest(
       "/scc/directory",
       "/scc/playbook",
       "/scc/spark-meter",
+      "/scc/cabinet-match",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -574,6 +575,30 @@ export async function handleRequest(
   if (pathname === "/scc/spark-meter" && (method === "GET" || method === "POST")) {
     const meterSpec = TOOL_BY_NAME.get("scc_spark_meter")!;
     const out = executeTool(meterSpec, {}, config);
+    sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/cabinet-match" && (method === "GET" || method === "POST")) {
+    const matchSpec = TOOL_BY_NAME.get("scc_cabinet_match")!;
+    const tagParam = url.searchParams.get("tags");
+    const tags = tagParam
+      ? tagParam
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : undefined;
+    const maxRaw = url.searchParams.get("max_results");
+    const maxParsed = maxRaw ? Number.parseInt(maxRaw, 10) : undefined;
+    const out = executeTool(
+      matchSpec,
+      {
+        intent: url.searchParams.get("intent") || undefined,
+        tags,
+        max_results: Number.isFinite(maxParsed) ? maxParsed : undefined,
+      },
+      config,
+    );
     sendJson(res, 200, out);
     return;
   }
