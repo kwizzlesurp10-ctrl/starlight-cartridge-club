@@ -428,4 +428,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 14 — 2026-12-25
+
+### PR #5 / #6 review verification
+
+- Re-checked open PR threads on #6 (Codex idempotency binding, Bugbot post-settle lock / idempotency / lobby SSE). Pass 11–13 fixes (`checkStoredIdempotencyKey`, `upsertSettledReceipt`, 12s SSE poll fallback) remain in the current tree; no new high-severity gaps found.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_play_runway` / `GET /scc/play-runway` — per-cabinet **Continue Screen** with ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps, URLs, and optional embedded `scc_coin_slot` recipes; resolves cabinets by `tool_name`, `call_id`, or top `cabinet-match` intent.
+2. **Discoverability:** Playbook `http_play_runway_url`; cabinet-match matches include `play_runway_url`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 17.
+3. **Lobby:** Pulsing magenta **RUNWAY** links on each cabinet row; nav + marquee “CONTINUE?”; `prefers-reduced-motion` disables runway blink.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_play_runway`, playbook `http_play_runway_url`, cabinet-match `play_runway_url`, and live play-runway JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (53 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 15+)
+
+1. **Merge Pass 11–14** — Manual Vercel production deploy (project not Git-linked); ship playbook, coin-slot, cabinet-match, and play-runway.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 14).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

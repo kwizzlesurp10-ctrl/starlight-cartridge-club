@@ -410,6 +410,48 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/play-runway": {
+        get: {
+          operationId: "scc_play_runway",
+          summary: "Free Continue Screen — full paid play funnel for one cabinet",
+          description:
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01)",
+            },
+            {
+              name: "intent",
+              in: "query",
+              schema: { type: "string" },
+              description: "Pick top cabinet-match when tool_name/call_id omitted",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+          ],
+          responses: {
+            "200": { description: "play-runway v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/playbook": {
         get: {
           operationId: "scc_playbook_fetch",

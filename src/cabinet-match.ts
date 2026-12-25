@@ -172,6 +172,7 @@ export function buildCabinetMatch(
       `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
     coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    play_runway_url: `${config.publicBaseUrl}/scc/play-runway?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

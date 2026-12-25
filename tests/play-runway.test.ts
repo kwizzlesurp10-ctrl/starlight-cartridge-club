@@ -1,0 +1,38 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { buildPlayRunway } from "../src/play-runway.ts";
+import { getConfig } from "../src/config.ts";
+
+const config = getConfig();
+
+describe("play-runway", () => {
+  it("returns ordered funnel for a named cabinet", () => {
+    const out = buildPlayRunway(config, { tool_name: "scc_agent_card_lint" });
+    assert.equal(out.schema, "starlight-cartridge-club/play-runway/v1");
+    const steps = out.runway_steps as Array<Record<string, unknown>>;
+    assert.equal(steps.length, 5);
+    assert.equal(steps[0]?.phase, "beat_1_attract");
+    assert.equal(steps[4]?.phase, "settle");
+    assert.ok(out.payment_recipes);
+  });
+
+  it("selects via intent when tool_name omitted", () => {
+    const out = buildPlayRunway(config, { intent: "dsse sign attestation" });
+    const cabinet = out.cabinet as Record<string, unknown>;
+    assert.equal(cabinet.tool_name, "scc_dsse_attestation_wrap");
+    const selection = out.selection as Record<string, unknown>;
+    assert.equal(selection.via, "intent_match");
+  });
+
+  it("omits recipes when include_recipes false", () => {
+    const out = buildPlayRunway(config, {
+      tool_name: "scc_agent_card_lint",
+      include_recipes: false,
+    });
+    assert.equal(out.payment_recipes, undefined);
+  });
+
+  it("throws when cabinet cannot be resolved", () => {
+    assert.throws(() => buildPlayRunway(config, {}), /Specify tool_name/);
+  });
+});

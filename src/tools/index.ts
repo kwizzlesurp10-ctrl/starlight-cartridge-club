@@ -8,6 +8,7 @@ import { buildAgentQuickstart } from "../agent-quickstart.ts";
 import { buildLiveLobbyHints } from "../lobby-board.ts";
 import { buildCabinetMatch } from "../cabinet-match.ts";
 import { buildCoinSlot, type CoinSlotTransport } from "../coin-slot.ts";
+import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
 import {
@@ -128,6 +129,7 @@ export async function executePlaybookFetch(
     http_spark_meter_url: `${config.publicBaseUrl}/scc/spark-meter`,
     http_cabinet_match_url: `${config.publicBaseUrl}/scc/cabinet-match`,
     http_coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot`,
+    http_play_runway_url: `${config.publicBaseUrl}/scc/play-runway`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -253,6 +255,24 @@ export function executeTool(
         call_id: typeof args.call_id === "string" ? args.call_id : undefined,
         transport,
       });
+    }
+    case "scc_play_runway": {
+      const transportRaw = args.transport;
+      const transport: CoinSlotTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      const runwayInput: PlayRunwayInput = {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        transport,
+        include_recipes: args.include_recipes === false ? false : undefined,
+      };
+      return buildPlayRunway(runtimeConfig ?? getConfig(), runwayInput);
     }
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);

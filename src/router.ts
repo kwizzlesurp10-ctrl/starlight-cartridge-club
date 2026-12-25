@@ -339,6 +339,7 @@ export async function handleRequest(
       "/scc/spark-meter",
       "/scc/cabinet-match",
       "/scc/coin-slot",
+      "/scc/play-runway",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -629,6 +630,40 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "COIN_SLOT_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid coin-slot request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/play-runway" && (method === "GET" || method === "POST")) {
+    const runwaySpec = TOOL_BY_NAME.get("scc_play_runway")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        runwaySpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          transport,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAY_RUNWAY_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid play-runway request.",
       });
     }
     return;

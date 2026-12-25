@@ -17,6 +17,7 @@ const paths = [
   "/scc/playbook",
   "/scc/cabinet-match?intent=dsse&max_results=1",
   "/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=http",
+  "/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0",
 ];
 
 let failed = 0;
@@ -54,8 +55,10 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!String(q.payTo || "").toLowerCase().includes(PAY_TO.slice(0, 10))) return "payTo mismatch";
   if (!q.freeTools?.includes("scc_cabinet_match")) return "missing scc_cabinet_match in freeTools";
   if (!q.freeTools?.includes("scc_coin_slot")) return "missing scc_coin_slot in freeTools";
+  if (!q.freeTools?.includes("scc_play_runway")) return "missing scc_play_runway in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
+  if (!q.discovery?.playRunway) return "missing discovery.playRunway";
   return null;
 });
 
@@ -69,6 +72,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.spark_meter?.totals) return "playbook missing embedded spark_meter";
   if (!p.http_cabinet_match_url) return "playbook missing http_cabinet_match_url";
   if (!p.http_coin_slot_url) return "playbook missing http_coin_slot_url";
+  if (!p.http_play_runway_url) return "playbook missing http_play_runway_url";
   return null;
 });
 
@@ -76,6 +80,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (c.schema !== "starlight-cartridge-club/cabinet-match/v1") return "bad cabinet-match schema";
   if (!Array.isArray(c.matches) || !c.matches.length) return "no matches returned";
   if (!c.matches[0]?.coin_slot_url) return "match missing coin_slot_url";
+  if (!c.matches[0]?.play_runway_url) return "match missing play_runway_url";
   return null;
 });
 
@@ -83,6 +88,13 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
   if (s.schema !== "starlight-cartridge-club/coin-slot/v1") return "bad coin-slot schema";
   if (String(s.pay_to || "").toLowerCase() !== PAY_TO) return "coin-slot pay_to mismatch";
   if (!s.recipes?.http) return "missing http recipe";
+  return null;
+});
+
+await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
+  if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
+  if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 5) return "missing runway_steps";
   return null;
 });
 

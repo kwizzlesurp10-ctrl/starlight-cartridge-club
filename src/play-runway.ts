@@ -1,0 +1,171 @@
+import {
+  PAID_STARTER_TOOLS,
+  TOOL_BY_NAME,
+  TOOL_BY_SLUG,
+  type StarlightToolSpec,
+} from "./catalog.ts";
+import type { RuntimeConfig } from "./config.ts";
+import { buildCabinetMatch } from "./cabinet-match.ts";
+import { buildCoinSlot, type CoinSlotTransport } from "./coin-slot.ts";
+
+export interface PlayRunwayInput {
+  tool_name?: string;
+  call_id?: string;
+  intent?: string;
+  transport?: CoinSlotTransport;
+  include_recipes?: boolean;
+}
+
+function resolvePaidCabinet(
+  toolName?: string,
+  callId?: string,
+): StarlightToolSpec | null {
+  const call = typeof callId === "string" ? callId.trim() : "";
+  if (call) {
+    const normalized = call.toUpperCase();
+    const byCall = PAID_STARTER_TOOLS.find((t) => t.callId.toUpperCase() === normalized);
+    if (byCall) return byCall;
+  }
+  const name = typeof toolName === "string" ? toolName.trim() : "";
+  if (!name) return null;
+  const byTool = TOOL_BY_NAME.get(name) ?? TOOL_BY_SLUG.get(name);
+  if (byTool?.paid) return byTool;
+  const byCallLoose = PAID_STARTER_TOOLS.find(
+    (t) => t.callId.toLowerCase() === name.toLowerCase(),
+  );
+  return byCallLoose ?? null;
+}
+
+/** One-shot Continue Screen: demo → quote → pay funnel for a single paid cabinet. */
+export function buildPlayRunway(
+  config: RuntimeConfig,
+  input: PlayRunwayInput,
+): Record<string, unknown> {
+  const transport: CoinSlotTransport = input.transport ?? "all";
+  const includeRecipes = input.include_recipes !== false;
+
+  let spec = resolvePaidCabinet(input.tool_name, input.call_id);
+  let selection: Record<string, unknown> = {};
+  const intent = typeof input.intent === "string" ? input.intent.trim() : "";
+
+  if (spec) {
+    selection = {
+      via: input.call_id?.trim() ? "call_id" : "tool_name",
+      intent: intent || null,
+    };
+  } else if (intent) {
+    const match = buildCabinetMatch(config, { intent, max_results: 1 });
+    const top = (match.matches as Array<Record<string, unknown>> | undefined)?.[0];
+    if (top?.tool_name) {
+      spec = TOOL_BY_NAME.get(String(top.tool_name)) ?? null;
+      selection = {
+        via: "intent_match",
+        intent,
+        match_score: top.score ?? null,
+        match_reasons: top.match_reasons ?? [],
+      };
+    }
+  }
+
+  if (!spec) {
+    throw new Error(
+      "Specify tool_name, call_id, or intent to select a paid cabinet. " +
+        `Paid tools: ${PAID_STARTER_TOOLS.map((t) => t.toolName).join(", ")}`,
+    );
+  }
+
+  const base = config.publicBaseUrl;
+  const runwaySteps = [
+    {
+      step: 1,
+      phase: "beat_1_attract",
+      title: "FREE PLAY — taste the cabinet",
+      mcp_tool: "scc_free_demo",
+      http: `GET ${spec.samplePath}`,
+      url: `${base}${spec.samplePath}`,
+      note: "Zero USDC. Same tool logic as live play with demo_mode envelope.",
+    },
+    {
+      step: 2,
+      phase: "price_board",
+      title: "Check the spark meter",
+      mcp_tool: "scc_spark_meter",
+      http: "GET /scc/spark-meter",
+      url: `${base}/scc/spark-meter`,
+      amount_micro_usd: String(spec.microUsd),
+      usd: spec.usdFormatted,
+      sparks: spec.sparks,
+    },
+    {
+      step: 3,
+      phase: "coin_slot",
+      title: "Read the quarter-slot diagram",
+      mcp_tool: "scc_coin_slot",
+      http: `GET /scc/coin-slot?tool_name=${spec.toolName}`,
+      url: `${base}/scc/coin-slot?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note: "HTTP/MCP/A2A header names, curl hints, and payTo before you sign.",
+    },
+    {
+      step: 4,
+      phase: "quote",
+      title: "Quote x402 v2",
+      http: `GET ${spec.httpPath}`,
+      url: `${base}${spec.httpPath}`,
+      note: "402 PAYMENT-REQUIRED returns exact amount_micro_usd and requirement.",
+    },
+    {
+      step: 5,
+      phase: "settle",
+      title: "Insert coin — settle once",
+      http: `POST ${spec.httpPath}`,
+      url: `${base}${spec.httpPath}`,
+      headers: ["PAYMENT-SIGNATURE", "Idempotency-Key", "Content-Type: application/json"],
+      note:
+        "Never replay a spent signature. Retry same Idempotency-Key after 502 post-settle ledger blips.",
+    },
+  ];
+
+  const out: Record<string, unknown> = {
+    schema: "starlight-cartridge-club/play-runway/v1",
+    continue_screen: "PRESS START — agents run steps 1→5 in order, then sign exactly one authorization.",
+    selection,
+    cabinet: {
+      call_id: spec.callId,
+      tool_name: spec.toolName,
+      display_name: spec.displayName,
+      sparks: spec.sparks,
+      amount_micro_usd: String(spec.microUsd),
+      usd: spec.usdFormatted,
+      http_path: spec.httpPath,
+      sample_path: spec.samplePath,
+      a2a_skill_id: spec.a2aSkillId,
+    },
+    runway_steps: runwaySteps,
+    urls: {
+      sample: `${base}${spec.samplePath}`,
+      live_http: `${base}${spec.httpPath}`,
+      coin_slot: `${base}/scc/coin-slot?tool_name=${encodeURIComponent(spec.toolName)}`,
+      play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
+      demo_json: `${base}/scc/demo?tool=${encodeURIComponent(spec.toolName)}`,
+      cabinet_match: `${base}/scc/cabinet-match`,
+      spark_meter: `${base}/scc/spark-meter`,
+      playbook: `${base}/scc/playbook`,
+    },
+    pay_to: config.payTo,
+    network: config.network,
+    input_example: spec.inputExample,
+    mcp_tool: "scc_play_runway",
+    http_play_runway_url: `${base}/scc/play-runway`,
+    guidance:
+      "Unsure which cabinet? Call scc_cabinet_match first. Already picked? This runway is your laminated insert-coin map.",
+  };
+
+  if (includeRecipes) {
+    out.payment_recipes = buildCoinSlot(config, {
+      tool_name: spec.toolName,
+      transport,
+    });
+  }
+
+  return out;
+}

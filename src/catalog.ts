@@ -1411,6 +1411,79 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00G",
+    displayName: "Continue Screen Runway",
+    toolName: "scc_play_runway",
+    routeSlug: "play-runway",
+    a2aSkillId: "scc-play-runway",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Play Runway",
+    tags: ["discovery", "free", "x402", "onboarding", "agents"],
+    description:
+      "Free per-cabinet Continue Screen: ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps with URLs and optional embedded payment recipes so agents convert to paid x402 with fewer round trips.",
+    inWorldFlavour:
+      "The CRT attract loop freezes on CONTINUE? — every quarter you need, in one neon checklist.",
+    room402Translation:
+      "Funnel map for one PAID_STARTER_TOOL; optional include_recipes embeds scc_coin_slot payloads.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        intent: {
+          type: "string",
+          description:
+            "If tool_name/call_id omitted, pick top cabinet-match result for this intent.",
+        },
+        transport: {
+          type: "string",
+          description: "When include_recipes true: http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Embed scc_coin_slot recipes in response (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        runway_steps: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "runway_steps", "pay_to"],
+    },
+    annotations: {
+      title: "Continue Screen Runway (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", include_recipes: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/play-runway/v1",
+      runway_steps: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [
