@@ -1347,6 +1347,70 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00F",
+    displayName: "Coin Slot Recipe",
+    toolName: "scc_coin_slot",
+    routeSlug: "coin-slot",
+    a2aSkillId: "scc-coin-slot",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Coin Slot Recipe",
+    tags: ["discovery", "free", "x402", "payments", "agents"],
+    description:
+      "Free per-cabinet payment recipe with HTTP, MCP, and A2A step lists, header names, curl hints, and quoted micro-USDC — use after cabinet-match to sign the right authorization the first time.",
+    inWorldFlavour:
+      "The quarter slot diagram lights up exactly which way to feed the x402 token for your chosen cabinet.",
+    room402Translation:
+      "Transport-specific x402 v2 playbooks for one PAID_STARTER_TOOL with payTo and amount_micro_usd.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint) or route slug.",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        transport: {
+          type: "string",
+          description: "http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        recipes: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "recipes", "pay_to"],
+    },
+    annotations: {
+      title: "Coin Slot Recipe (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/coin-slot/v1",
+      recipes: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

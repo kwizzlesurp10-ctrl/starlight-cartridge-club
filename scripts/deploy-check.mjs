@@ -16,6 +16,7 @@ const paths = [
   "/scc/spark-meter",
   "/scc/playbook",
   "/scc/cabinet-match?intent=dsse&max_results=1",
+  "/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=http",
 ];
 
 let failed = 0;
@@ -52,7 +53,9 @@ await checkJson("/health", (h) => {
 await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!String(q.payTo || "").toLowerCase().includes(PAY_TO.slice(0, 10))) return "payTo mismatch";
   if (!q.freeTools?.includes("scc_cabinet_match")) return "missing scc_cabinet_match in freeTools";
+  if (!q.freeTools?.includes("scc_coin_slot")) return "missing scc_coin_slot in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
+  if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   return null;
 });
 
@@ -65,12 +68,21 @@ await checkJson("/scc/spark-meter", (m) => {
 await checkJson("/scc/playbook", (p) => {
   if (!p.spark_meter?.totals) return "playbook missing embedded spark_meter";
   if (!p.http_cabinet_match_url) return "playbook missing http_cabinet_match_url";
+  if (!p.http_coin_slot_url) return "playbook missing http_coin_slot_url";
   return null;
 });
 
 await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (c.schema !== "starlight-cartridge-club/cabinet-match/v1") return "bad cabinet-match schema";
   if (!Array.isArray(c.matches) || !c.matches.length) return "no matches returned";
+  if (!c.matches[0]?.coin_slot_url) return "match missing coin_slot_url";
+  return null;
+});
+
+await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=http", (s) => {
+  if (s.schema !== "starlight-cartridge-club/coin-slot/v1") return "bad coin-slot schema";
+  if (String(s.pay_to || "").toLowerCase() !== PAY_TO) return "coin-slot pay_to mismatch";
+  if (!s.recipes?.http) return "missing http recipe";
   return null;
 });
 

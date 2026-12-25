@@ -379,6 +379,37 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           responses: { "200": { description: "cabinet-match v1 JSON" } },
         },
       },
+      "/scc/coin-slot": {
+        get: {
+          operationId: "scc_coin_slot",
+          summary: "Free per-cabinet x402 payment recipe",
+          description:
+            "HTTP/MCP/A2A step lists, headers, and curl hints for one paid cabinet. MCP tool scc_coin_slot.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name or route slug (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "coin-slot v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/playbook": {
         get: {
           operationId: "scc_playbook_fetch",

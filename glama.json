@@ -15,6 +15,7 @@
     "playbook": "https://starlight-cartridge-club.vercel.app/scc/playbook",
     "sparkMeter": "https://starlight-cartridge-club.vercel.app/scc/spark-meter",
     "cabinetMatch": "https://starlight-cartridge-club.vercel.app/scc/cabinet-match",
+    "coinSlot": "https://starlight-cartridge-club.vercel.app/scc/coin-slot",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -22,6 +23,7 @@
     "scc_playbook_fetch",
     "scc_spark_meter",
     "scc_cabinet_match",
+    "scc_coin_slot",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

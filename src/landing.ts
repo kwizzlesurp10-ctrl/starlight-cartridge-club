@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -434,6 +434,25 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       letter-spacing: .04em;
       box-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
     }
+    a.coin-slot {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--cyan) !important;
+      border: 1px solid rgba(0, 245, 212, 0.65);
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .68rem;
+      letter-spacing: .05em;
+      animation: coin-slot-pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes coin-slot-pulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(0, 245, 212, 0.35); }
+      50% { box-shadow: 0 0 14px rgba(255, 42, 133, 0.5); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      a.coin-slot { animation: none; }
+    }
     .spark-chip {
       margin-top: .65rem;
       font-size: .72rem;
@@ -513,7 +532,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ INSERT COIN · FREE PLAYBOOK /scc/playbook · CABINET MATCH /scc/cabinet-match · SCOUT /scc/directory · x402 v2 BASE USDC · 10 LIVE CABINETS · BEAT-1 FREE PLAY ★</span>
+      <span>★ INSERT COIN · COIN SLOT /scc/coin-slot · PLAYBOOK /scc/playbook · MATCH /scc/cabinet-match · SCOUT /scc/directory · x402 v2 BASE USDC · 10 PAID · BEAT-1 FREE ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -544,6 +563,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
+        <a href="/scc/coin-slot?tool_name=scc_agent_card_lint" class="gold">/scc/coin-slot (Recipe)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>

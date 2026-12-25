@@ -338,6 +338,7 @@ export async function handleRequest(
       "/scc/playbook",
       "/scc/spark-meter",
       "/scc/cabinet-match",
+      "/scc/coin-slot",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -600,6 +601,36 @@ export async function handleRequest(
       config,
     );
     sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/coin-slot" && (method === "GET" || method === "POST")) {
+    const slotSpec = TOOL_BY_NAME.get("scc_coin_slot")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        slotSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "COIN_SLOT_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid coin-slot request.",
+      });
+    }
     return;
   }
 

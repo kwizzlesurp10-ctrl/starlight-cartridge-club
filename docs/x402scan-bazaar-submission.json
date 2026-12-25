@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 12,
+  "enhancementPass": 13,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -22,7 +22,8 @@
     "playbookUrl": "https://starlight-cartridge-club.vercel.app/scc/playbook",
     "sparkMeterUrl": "https://starlight-cartridge-club.vercel.app/scc/spark-meter",
     "cabinetMatchUrl": "https://starlight-cartridge-club.vercel.app/scc/cabinet-match",
-    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid cabinets + free scouts/playbook/spark-meter/cabinet-match"
+    "coinSlotUrl": "https://starlight-cartridge-club.vercel.app/scc/coin-slot",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid + free scouts/playbook/spark-meter/cabinet-match/coin-slot"
   },
   "transports": {
     "http402": {
@@ -54,6 +55,7 @@
     "A2A retries: keep the same taskId across payment continuations (idempotency).",
     "Pass 10: free spark-meter price board; replay/idempotency hardening; A2A playbook async; lobby SSE auto-reconnect; manual Vercel deploy required (repo not Git-linked).",
     "Pass 11: idempotency key binding on outputless replay; post-settle Redis upsert for cross-instance reconcile; playbook embeds spark_meter by default; npm run deploy:check smoke script.",
-    "Pass 12: free scc_cabinet_match intent router; lobby NEON FLOOR GUIDE form; deploy:check validates playbook spark_meter + payTo + cabinet-match."
+    "Pass 12: free scc_cabinet_match intent router; lobby NEON FLOOR GUIDE form; deploy:check validates playbook spark_meter + payTo + cabinet-match.",
+    "Pass 13: free scc_coin_slot per-cabinet HTTP/MCP/A2A payment recipes; lobby COIN SLOT links; cabinet-match embeds coin_slot_url; deploy:check covers coin-slot."
   ]
 }

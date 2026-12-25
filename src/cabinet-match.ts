@@ -169,7 +169,9 @@ export function buildCabinetMatch(
       `Beat-1 demo: GET ${s.spec.samplePath}`,
       `Quote: GET ${s.spec.httpPath} → 402 PAYMENT-REQUIRED`,
       `Pay: POST ${s.spec.httpPath} with PAYMENT-SIGNATURE + Idempotency-Key`,
+      `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
+    coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {
