@@ -489,4 +489,35 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 16 — 2026-12-25
+
+### PR #5 / #6 review verification
+
+- Re-checked historical PR #6 threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 15 remain in tree; no new unresolved high-severity gaps.
+
+### Changes made
+
+1. **Security / agent UX:** Exported `preflightPaymentPayload()` in `src/x402.ts` — offline payTo + amount lint using the same rules as `verifyAndSettlePayment` without facilitator or replay ledger I/O.
+2. **Agent revenue UX:** Free `scc_pay_gate` / `GET|POST /scc/pay-gate` — checklist or preflight lint of x402 v2 `PaymentPayload` per cabinet (embeds quote reference, optional `payment_base64`).
+3. **Discoverability:** Playbook `http_pay_gate_url`; cabinet-match `pay_gate_url`; play-runway adds step 5 pay-gate (6-step Continue Screen); agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 19.
+4. **Lobby:** Amber pulsing **GATE** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables gate blink.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_pay_gate`, playbook `http_pay_gate_url`, cabinet-match `pay_gate_url`, and live pay-gate checklist JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 17+)
+
+1. **Merge Pass 11–16** — Manual Vercel production deploy (project not Git-linked); ship pay-gate through quote-lane stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 16).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

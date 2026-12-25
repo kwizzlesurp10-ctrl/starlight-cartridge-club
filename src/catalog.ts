@@ -1548,6 +1548,86 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00I",
+    displayName: "Pay Gate",
+    toolName: "scc_pay_gate",
+    routeSlug: "pay-gate",
+    a2aSkillId: "scc-pay-gate",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Pay Gate",
+    tags: ["discovery", "free", "x402", "lint", "agents"],
+    description:
+      "Free offline lint of x402 v2 PaymentPayload against a cabinet quote — catches payTo and amount mistakes before facilitator settle (no USDC spent).",
+    inWorldFlavour:
+      "The velvet-rope bouncer squints at your unsigned payload under a blacklight before the quarter drops.",
+    room402Translation:
+      "preflightPaymentPayload() — same PAYTO_MISMATCH and INSUFFICIENT_PAYMENT_AMOUNT rules as verifyAndSettlePayment without ledger or facilitator I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport to lint against (default http).",
+        },
+        payment_payload: {
+          type: "object",
+          description: "Candidate x402 v2 PaymentPayload JSON object.",
+        },
+        payment_base64: {
+          type: "string",
+          description: "Alternative: base64-encoded PaymentPayload (HTTP PAYMENT-SIGNATURE shape).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        ready: { type: ["boolean", "null"] },
+        checks: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Pay Gate (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: {
+      tool_name: "scc_agent_card_lint",
+      transport: "http",
+      payment_payload: {
+        _comment: "Replace with signed x402 v2 PaymentPayload before settle",
+      },
+    },
+    outputExample: {
+      schema: "starlight-cartridge-club/pay-gate/v1",
+      ready: true,
+      checks: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

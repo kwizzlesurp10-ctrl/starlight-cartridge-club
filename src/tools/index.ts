@@ -9,6 +9,7 @@ import { buildLiveLobbyHints } from "../lobby-board.ts";
 import { buildCabinetMatch } from "../cabinet-match.ts";
 import { buildCoinSlot, type CoinSlotTransport } from "../coin-slot.ts";
 import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
+import { buildPayGate, type PayGateTransport } from "../pay-gate.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
@@ -132,6 +133,7 @@ export async function executePlaybookFetch(
     http_coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot`,
     http_play_runway_url: `${config.publicBaseUrl}/scc/play-runway`,
     http_quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane`,
+    http_pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -289,6 +291,21 @@ export function executeTool(
         tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
         call_id: typeof args.call_id === "string" ? args.call_id : undefined,
         transport,
+      });
+    }
+    case "scc_pay_gate": {
+      const transportRaw = args.transport;
+      const transport: PayGateTransport | undefined =
+        transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+          ? transportRaw
+          : undefined;
+      return buildPayGate(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+        payment_payload: args.payment_payload,
+        payment_base64:
+          typeof args.payment_base64 === "string" ? args.payment_base64 : undefined,
       });
     }
     default:

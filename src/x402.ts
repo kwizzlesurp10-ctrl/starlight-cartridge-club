@@ -445,6 +445,118 @@ function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null 
   return null;
 }
 
+export interface PaymentPreflightCheck {
+  id: string;
+  pass: boolean;
+  code?: string;
+  message: string;
+}
+
+export interface PaymentPreflightResult {
+  ready: boolean;
+  checks: PaymentPreflightCheck[];
+  fingerprint_prefix?: string;
+  expected_amount_micro_usd: string;
+  expected_pay_to: string;
+  transport: "http" | "mcp" | "a2a";
+}
+
+/** Offline lint — same payTo/amount rules as verifyAndSettlePayment without facilitator or replay ledger I/O. */
+export function preflightPaymentPayload(opts: {
+  config: RuntimeConfig;
+  tool: StarlightToolSpec;
+  payment: unknown;
+  transport: "http" | "mcp" | "a2a";
+}): PaymentPreflightResult {
+  const { config, tool, payment, transport } = opts;
+  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
+  const expectedPayTo = requirement.payTo.trim().toLowerCase();
+  const checks: PaymentPreflightCheck[] = [];
+
+  const push = (id: string, pass: boolean, message: string, code?: string): void => {
+    checks.push({ id, pass, message, ...(code ? { code } : {}) });
+  };
+
+  if (isRetiredPayTo(config.payTo, config)) {
+    push("booth_payto", false, "Configured payTo is retired.", "BOOTH_RETIRED");
+    return {
+      ready: false,
+      checks,
+      expected_amount_micro_usd: requirement.amount,
+      expected_pay_to: requirement.payTo,
+      transport,
+    };
+  }
+
+  if (!payment || typeof payment !== "object" || Array.isArray(payment)) {
+    push(
+      "payload_shape",
+      false,
+      "Payment must be a JSON object (x402 v2 PaymentPayload).",
+      "INVALID_PAYMENT_PAYLOAD",
+    );
+    return {
+      ready: false,
+      checks,
+      expected_amount_micro_usd: requirement.amount,
+      expected_pay_to: requirement.payTo,
+      transport,
+    };
+  }
+
+  const paymentObj = payment as Record<string, unknown>;
+  push("payload_shape", true, "Payment payload is a JSON object.");
+
+  const targetPayTo = extractTargetPayTo(paymentObj);
+  if (!targetPayTo) {
+    push("auth_to", false, "Missing authorization.to (or top-level payTo).", "MISSING_PAYTO");
+  } else if (isRetiredPayTo(targetPayTo, config)) {
+    push("auth_to", false, "Target payTo address is retired.", "BOOTH_RETIRED");
+  } else if (targetPayTo.trim().toLowerCase() !== expectedPayTo) {
+    push(
+      "auth_to",
+      false,
+      `payTo must be ${requirement.payTo} for this cabinet.`,
+      "PAYTO_MISMATCH",
+    );
+  } else {
+    push("auth_to", true, `payTo matches cabinet requirement (${requirement.payTo}).`);
+  }
+
+  const valueStr = extractAuthorizationValue(paymentObj);
+  if (!valueStr) {
+    push("auth_value", false, "Missing authorization.value.", "MISSING_PAYMENT_AMOUNT");
+  } else {
+    const insufficient = assertSufficientPaymentAmount(paymentObj, requirement.amount);
+    if (insufficient?.kind === "error") {
+      push("auth_value", false, insufficient.message, insufficient.code);
+    } else {
+      push(
+        "auth_value",
+        true,
+        `authorization.value ${valueStr} meets required ${requirement.amount} µUSD.`,
+      );
+    }
+  }
+
+  const fingerprint = extractPaymentFingerprint(paymentObj);
+  push(
+    "fingerprint",
+    true,
+    `Replay fingerprint prefix ${fingerprintPrefix(fingerprint)} (no settlement attempted).`,
+  );
+
+  const ready = checks.every((c) => c.pass);
+  return {
+    ready,
+    checks,
+    fingerprint_prefix: fingerprintPrefix(fingerprint),
+    expected_amount_micro_usd: requirement.amount,
+    expected_pay_to: requirement.payTo,
+    transport,
+  };
+}
+
 export async function verifyAndSettlePayment(opts: {
   config: RuntimeConfig;
   tool: StarlightToolSpec;

@@ -168,12 +168,14 @@ export function buildCabinetMatch(
     next_steps: [
       `Beat-1 demo: GET ${s.spec.samplePath}`,
       `Quote: GET /scc/quote-lane?tool_name=${s.spec.toolName} (or GET ${s.spec.httpPath} → 402)`,
+      `Lint: POST /scc/pay-gate with signed PaymentPayload before settle`,
       `Pay: POST ${s.spec.httpPath} with PAYMENT-SIGNATURE + Idempotency-Key`,
       `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
     coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     play_runway_url: `${config.publicBaseUrl}/scc/play-runway?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

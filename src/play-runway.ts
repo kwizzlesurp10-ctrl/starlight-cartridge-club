@@ -93,6 +93,16 @@ export function buildPlayRunway(
     },
     {
       step: 5,
+      phase: "pay_gate",
+      title: "Bouncer lint — pay gate",
+      mcp_tool: "scc_pay_gate",
+      http: `POST /scc/pay-gate`,
+      url: `${base}/scc/pay-gate`,
+      note:
+        "POST your PaymentPayload JSON before settle; catches PAYTO_MISMATCH / amount errors with zero USDC spent.",
+    },
+    {
+      step: 6,
       phase: "settle",
       title: "Insert coin — settle once",
       http: `POST ${spec.httpPath}`,
@@ -105,7 +115,7 @@ export function buildPlayRunway(
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
-    continue_screen: "PRESS START — agents run steps 1→5 in order, then sign exactly one authorization.",
+    continue_screen: "PRESS START — agents run steps 1→6 in order, lint at pay-gate (step 5), then settle once.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -128,6 +138,7 @@ export function buildPlayRunway(
       cabinet_match: `${base}/scc/cabinet-match`,
       spark_meter: `${base}/scc/spark-meter`,
       quote_lane: `${base}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
+      pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

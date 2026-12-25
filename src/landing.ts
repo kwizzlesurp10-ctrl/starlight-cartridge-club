@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -446,6 +446,23 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       letter-spacing: .05em;
       box-shadow: 0 0 8px rgba(0, 245, 212, 0.4);
     }
+    a.pay-gate {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #fff5c2, var(--amber));
+      padding: .1rem .36rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .64rem;
+      letter-spacing: .06em;
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.55);
+      animation: pay-gate-blink 3.2s ease-in-out infinite;
+    }
+    @keyframes pay-gate-blink {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.15); }
+    }
     a.coin-slot {
       display: inline-block;
       font-weight: 700;
@@ -479,6 +496,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       50% { box-shadow: 0 0 16px rgba(255, 183, 3, 0.45); opacity: 0.88; }
     }
     @media (prefers-reduced-motion: reduce) {
+      a.pay-gate { animation: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
     }
@@ -561,7 +579,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ QUOTE LANE /scc/quote-lane · RUNWAY /scc/play-runway · COIN SLOT /scc/coin-slot · PLAYBOOK /scc/playbook · x402 v2 BASE USDC · 10 PAID ★</span>
+      <span>★ QUOTE /scc/quote-lane · PAY GATE /scc/pay-gate · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -593,6 +611,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
         <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
+        <a href="/scc/pay-gate?tool_name=scc_agent_card_lint" class="gold">/scc/pay-gate (Gate)</a>
         <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Continue)</a>
         <a href="/scc/coin-slot?tool_name=scc_agent_card_lint" class="gold">/scc/coin-slot (Recipe)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>

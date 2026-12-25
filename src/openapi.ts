@@ -441,6 +441,66 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/pay-gate": {
+        get: {
+          operationId: "scc_pay_gate_get",
+          summary: "Free pay-gate checklist for one cabinet",
+          description:
+            "GET returns checklist mode; POST (or GET with payment_base64) lints PaymentPayload offline. MCP tool scc_pay_gate.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            {
+              name: "payment_base64",
+              in: "query",
+              schema: { type: "string" },
+              description: "Optional base64 PaymentPayload for preflight lint",
+            },
+          ],
+          responses: {
+            "200": { description: "pay-gate v1 JSON" },
+            "400": { description: "Invalid cabinet or payment" },
+          },
+        },
+        post: {
+          operationId: "scc_pay_gate",
+          summary: "Lint PaymentPayload before settle",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    payment_payload: { type: "object" },
+                    payment_base64: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "pay-gate preflight JSON with ready boolean" },
+            "400": { description: "Invalid request" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",

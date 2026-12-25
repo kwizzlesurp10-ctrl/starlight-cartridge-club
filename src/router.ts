@@ -341,6 +341,7 @@ export async function handleRequest(
       "/scc/coin-slot",
       "/scc/play-runway",
       "/scc/quote-lane",
+      "/scc/pay-gate",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -695,6 +696,63 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "QUOTE_LANE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid quote-lane request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/pay-gate" && (method === "GET" || method === "POST")) {
+    const gateSpec = TOOL_BY_NAME.get("scc_pay_gate")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "PAY_GATE_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    try {
+      const out = executeTool(
+        gateSpec,
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a"
+              ? bodyData.transport
+              : transport,
+          payment_payload: bodyData.payment_payload,
+          payment_base64:
+            (typeof bodyData.payment_base64 === "string" ? bodyData.payment_base64 : undefined) ||
+            url.searchParams.get("payment_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PAY_GATE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pay-gate request.",
       });
     }
     return;

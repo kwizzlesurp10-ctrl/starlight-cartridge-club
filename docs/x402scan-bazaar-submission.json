@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 15,
+  "enhancementPass": 16,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -25,7 +25,8 @@
     "coinSlotUrl": "https://starlight-cartridge-club.vercel.app/scc/coin-slot",
     "playRunwayUrl": "https://starlight-cartridge-club.vercel.app/scc/play-runway",
     "quoteLaneUrl": "https://starlight-cartridge-club.vercel.app/scc/quote-lane",
-    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid + free scouts/playbook/spark-meter/cabinet-match/coin-slot/play-runway/quote-lane"
+    "payGateUrl": "https://starlight-cartridge-club.vercel.app/scc/pay-gate",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid + free scouts/playbook/spark-meter/cabinet-match/coin-slot/play-runway/quote-lane/pay-gate"
   },
   "transports": {
     "http402": {
@@ -60,6 +61,7 @@
     "Pass 12: free scc_cabinet_match intent router; lobby NEON FLOOR GUIDE form; deploy:check validates playbook spark_meter + payTo + cabinet-match.",
     "Pass 13: free scc_coin_slot per-cabinet HTTP/MCP/A2A payment recipes; lobby COIN SLOT links; cabinet-match embeds coin_slot_url; deploy:check covers coin-slot.",
     "Pass 14: free scc_play_runway Continue Screen funnel (demo→settle); lobby RUNWAY links; cabinet-match play_runway_url; deploy:check covers play-runway.",
-    "Pass 15: free scc_quote_lane offline PAYMENT-REQUIRED previews; shared cabinet resolver; lobby QUOTE links; deploy:check covers quote-lane."
+    "Pass 15: free scc_quote_lane offline PAYMENT-REQUIRED previews; shared cabinet resolver; lobby QUOTE links; deploy:check covers quote-lane.",
+    "Pass 16: free scc_pay_gate offline PaymentPayload lint (preflightPaymentPayload); play-runway step 5 pay-gate; lobby GATE links; deploy:check covers pay-gate."
   ]
 }

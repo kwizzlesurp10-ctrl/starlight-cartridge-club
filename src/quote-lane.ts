@@ -69,6 +69,7 @@ export function buildQuoteLane(
       coin_slot: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(spec.toolName)}`,
       play_runway: `${config.publicBaseUrl}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
       quote_lane: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
+      pay_gate: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
       sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,
