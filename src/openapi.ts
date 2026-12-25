@@ -410,6 +410,37 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/quote-lane": {
+        get: {
+          operationId: "scc_quote_lane",
+          summary: "Free x402 PAYMENT-REQUIRED preview for one cabinet",
+          description:
+            "Offline x402 v2 quote identical to live 402 challenges for HTTP, MCP, and A2A. MCP tool scc_quote_lane.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01)",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "quote-lane v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",

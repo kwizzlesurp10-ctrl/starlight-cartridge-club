@@ -9,6 +9,7 @@ import { buildLiveLobbyHints } from "../lobby-board.ts";
 import { buildCabinetMatch } from "../cabinet-match.ts";
 import { buildCoinSlot, type CoinSlotTransport } from "../coin-slot.ts";
 import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
+import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
 import {
@@ -130,6 +131,7 @@ export async function executePlaybookFetch(
     http_cabinet_match_url: `${config.publicBaseUrl}/scc/cabinet-match`,
     http_coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot`,
     http_play_runway_url: `${config.publicBaseUrl}/scc/play-runway`,
+    http_quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -273,6 +275,21 @@ export function executeTool(
         include_recipes: args.include_recipes === false ? false : undefined,
       };
       return buildPlayRunway(runtimeConfig ?? getConfig(), runwayInput);
+    }
+    case "scc_quote_lane": {
+      const transportRaw = args.transport;
+      const transport: QuoteLaneTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildQuoteLane(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+      });
     }
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);

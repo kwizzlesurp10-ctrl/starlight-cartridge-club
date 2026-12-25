@@ -1484,6 +1484,70 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00H",
+    displayName: "Quote Lane",
+    toolName: "scc_quote_lane",
+    routeSlug: "quote-lane",
+    a2aSkillId: "scc-quote-lane",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Quote Lane",
+    tags: ["discovery", "free", "x402", "quote", "agents"],
+    description:
+      "Free per-cabinet x402 v2 PAYMENT-REQUIRED preview for HTTP, MCP, and A2A — identical challenge bodies to live 402 without spending USDC or an extra GET round trip.",
+    inWorldFlavour:
+      "The neon price ticker scrolls your exact quarter cost before the coin ever leaves your pocket.",
+    room402Translation:
+      "buildPaymentRequired() snapshot per transport with base64 PAYMENT-REQUIRED header encoding.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint) or route slug.",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        transport: {
+          type: "string",
+          description: "http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        quotes: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "quotes", "pay_to"],
+    },
+    annotations: {
+      title: "Quote Lane (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/quote-lane/v1",
+      quotes: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

@@ -17,6 +17,7 @@
     "cabinetMatch": "https://starlight-cartridge-club.vercel.app/scc/cabinet-match",
     "coinSlot": "https://starlight-cartridge-club.vercel.app/scc/coin-slot",
     "playRunway": "https://starlight-cartridge-club.vercel.app/scc/play-runway",
+    "quoteLane": "https://starlight-cartridge-club.vercel.app/scc/quote-lane",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -26,6 +27,7 @@
     "scc_cabinet_match",
     "scc_coin_slot",
     "scc_play_runway",
+    "scc_quote_lane",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

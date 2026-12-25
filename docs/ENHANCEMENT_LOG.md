@@ -458,4 +458,35 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 15 — 2026-12-25
+
+### PR #5 / #6 / Pass 14 review verification
+
+- Re-checked enhancement PR threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 14 remain in tree; no new high-severity gaps found.
+
+### Changes made
+
+1. **Refactor:** Shared `resolvePaidCabinet` in `src/cabinet-resolve.ts` (used by coin-slot, play-runway, quote-lane).
+2. **Agent revenue UX:** Free `scc_quote_lane` / `GET /scc/quote-lane` — per-cabinet offline x402 v2 `PAYMENT-REQUIRED` preview for HTTP, MCP, and A2A (same `buildPaymentRequired` bodies as live 402, base64 header encoding included).
+3. **Discoverability:** Playbook `http_quote_lane_url`; cabinet-match matches include `quote_lane_url`; play-runway step 4 points at quote-lane; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 18.
+4. **Lobby:** Cyan **QUOTE** links on cabinet rows; nav + marquee; play-runway URLs include `quote_lane`.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_quote_lane`, playbook `http_quote_lane_url`, cabinet-match `quote_lane_url`, and live quote-lane JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 16+)
+
+1. **Merge Pass 11–15** — Manual Vercel production deploy (project not Git-linked); ship quote-lane through play-runway stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 15).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

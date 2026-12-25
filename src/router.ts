@@ -340,6 +340,7 @@ export async function handleRequest(
       "/scc/cabinet-match",
       "/scc/coin-slot",
       "/scc/play-runway",
+      "/scc/quote-lane",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -664,6 +665,36 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "PLAY_RUNWAY_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid play-runway request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/quote-lane" && (method === "GET" || method === "POST")) {
+    const laneSpec = TOOL_BY_NAME.get("scc_quote_lane")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        laneSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "QUOTE_LANE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid quote-lane request.",
       });
     }
     return;

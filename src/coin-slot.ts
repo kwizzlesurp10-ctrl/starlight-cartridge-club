@@ -1,9 +1,5 @@
-import {
-  PAID_STARTER_TOOLS,
-  TOOL_BY_NAME,
-  TOOL_BY_SLUG,
-  type StarlightToolSpec,
-} from "./catalog.ts";
+import type { StarlightToolSpec } from "./catalog.ts";
+import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts";
 import type { RuntimeConfig } from "./config.ts";
 
 export type CoinSlotTransport = "http" | "mcp" | "a2a" | "all";
@@ -12,26 +8,6 @@ export interface CoinSlotInput {
   tool_name?: string;
   call_id?: string;
   transport?: CoinSlotTransport;
-}
-
-function resolvePaidCabinet(
-  toolName?: string,
-  callId?: string,
-): StarlightToolSpec | null {
-  const call = typeof callId === "string" ? callId.trim() : "";
-  if (call) {
-    const normalized = call.toUpperCase();
-    const byCall = PAID_STARTER_TOOLS.find((t) => t.callId.toUpperCase() === normalized);
-    if (byCall) return byCall;
-  }
-  const name = typeof toolName === "string" ? toolName.trim() : "";
-  if (!name) return null;
-  const byTool = TOOL_BY_NAME.get(name) ?? TOOL_BY_SLUG.get(name);
-  if (byTool?.paid) return byTool;
-  const byCallLoose = PAID_STARTER_TOOLS.find(
-    (t) => t.callId.toLowerCase() === name.toLowerCase(),
-  );
-  return byCallLoose ?? null;
 }
 
 function buildHttpRecipe(
@@ -124,9 +100,7 @@ export function buildCoinSlot(
   const transport: CoinSlotTransport = input.transport ?? "all";
   const spec = resolvePaidCabinet(input.tool_name, input.call_id);
   if (!spec) {
-    throw new Error(
-      `Unknown paid cabinet — pass tool_name (e.g. scc_agent_card_lint) or call_id (e.g. SCC-01). Paid: ${PAID_STARTER_TOOLS.map((t) => t.toolName).join(", ")}`,
-    );
+    throw new Error(paidCabinetLookupError());
   }
 
   const recipes: Record<string, unknown> = {};
@@ -155,6 +129,7 @@ export function buildCoinSlot(
       openapi: `${config.publicBaseUrl}/.well-known/openapi.json`,
       spark_meter: `${config.publicBaseUrl}/scc/spark-meter`,
       cabinet_match: `${config.publicBaseUrl}/scc/cabinet-match`,
+      quote_lane: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo_sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

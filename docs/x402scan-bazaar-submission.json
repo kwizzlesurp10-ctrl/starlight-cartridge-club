@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 14,
+  "enhancementPass": 15,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -24,7 +24,8 @@
     "cabinetMatchUrl": "https://starlight-cartridge-club.vercel.app/scc/cabinet-match",
     "coinSlotUrl": "https://starlight-cartridge-club.vercel.app/scc/coin-slot",
     "playRunwayUrl": "https://starlight-cartridge-club.vercel.app/scc/play-runway",
-    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid + free scouts/playbook/spark-meter/cabinet-match/coin-slot/play-runway"
+    "quoteLaneUrl": "https://starlight-cartridge-club.vercel.app/scc/quote-lane",
+    "pricingModel": "per-tool micro-USDC; 1 Spark = $0.0005; 10 paid + free scouts/playbook/spark-meter/cabinet-match/coin-slot/play-runway/quote-lane"
   },
   "transports": {
     "http402": {
@@ -58,6 +59,7 @@
     "Pass 11: idempotency key binding on outputless replay; post-settle Redis upsert for cross-instance reconcile; playbook embeds spark_meter by default; npm run deploy:check smoke script.",
     "Pass 12: free scc_cabinet_match intent router; lobby NEON FLOOR GUIDE form; deploy:check validates playbook spark_meter + payTo + cabinet-match.",
     "Pass 13: free scc_coin_slot per-cabinet HTTP/MCP/A2A payment recipes; lobby COIN SLOT links; cabinet-match embeds coin_slot_url; deploy:check covers coin-slot.",
-    "Pass 14: free scc_play_runway Continue Screen funnel (demo→settle); lobby RUNWAY links; cabinet-match play_runway_url; deploy:check covers play-runway."
+    "Pass 14: free scc_play_runway Continue Screen funnel (demo→settle); lobby RUNWAY links; cabinet-match play_runway_url; deploy:check covers play-runway.",
+    "Pass 15: free scc_quote_lane offline PAYMENT-REQUIRED previews; shared cabinet resolver; lobby QUOTE links; deploy:check covers quote-lane."
   ]
 }
