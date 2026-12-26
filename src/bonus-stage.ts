@@ -74,6 +74,7 @@ export function buildBonusStage(
       sample_url: `${base}${s.samplePath}`,
       coin_slot_url: `${base}/scc/coin-slot?tool_name=${encodeURIComponent(s.toolName)}`,
       tap_play_url: `${base}/scc/tap-play?tool_name=${encodeURIComponent(s.toolName)}`,
+      insert_continue_url: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(source.toolName)}&next_tool_name=${encodeURIComponent(s.toolName)}`,
     };
   });
 
@@ -104,10 +105,11 @@ export function buildBonusStage(
     next_steps: [
       "Beat-1 each bonus: GET /scc/<slug>/sample (free)",
       "Full funnel: GET /scc/play-runway?tool_name=<tool>",
-      "After settle: GET /scc/prize-ticket then loop back here for the next combo",
+      "After settle: GET /scc/prize-ticket then GET /scc/insert-continue for one-shot next runway",
     ],
     funnel: {
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(source.toolName)}`,
+      insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(source.toolName)}`,
       cabinet_match: `${base}/scc/cabinet-match`,
       spark_meter: `${base}/scc/spark-meter`,
       high_score_board: `${base}/scc/high-score-board`,

@@ -345,6 +345,7 @@ export async function handleRequest(
       "/scc/tap-play",
       "/scc/prize-ticket",
       "/scc/bonus-stage",
+      "/scc/insert-continue",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -878,6 +879,49 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "BONUS_STAGE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid bonus-stage request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/insert-continue" && (method === "GET" || method === "POST")) {
+    const continueSpec = TOOL_BY_NAME.get("scc_insert_continue")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const rankParam = url.searchParams.get("bonus_rank");
+    const rankParsed = rankParam ? Number.parseInt(rankParam, 10) : undefined;
+    const includeRunwayParam = url.searchParams.get("include_runway");
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        continueSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          bonus_rank:
+            rankParsed !== undefined && Number.isFinite(rankParsed) ? rankParsed : undefined,
+          transport,
+          include_runway:
+            includeRunwayParam === "0" || includeRunwayParam === "false" ? false : undefined,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "INSERT_CONTINUE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid insert-continue request.",
       });
     }
     return;

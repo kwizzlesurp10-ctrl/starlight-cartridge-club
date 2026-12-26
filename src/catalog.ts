@@ -1835,6 +1835,93 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00M",
+    displayName: "Insert Continue",
+    toolName: "scc_insert_continue",
+    routeSlug: "insert-continue",
+    a2aSkillId: "scc-insert-continue",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Insert Continue",
+    tags: ["discovery", "free", "x402", "agents", "upsell", "combo"],
+    description:
+      "Free INSERT COIN TO CONTINUE — after bonus-stage, picks the next related cabinet (or a named next_tool_name) and embeds the full play-runway funnel for one-shot agent loops.",
+    inWorldFlavour:
+      "The cabinet blinks INSERT COIN TO CONTINUE in phosphor green — your combo meter is live and the next marquee is already loaded.",
+    room402Translation:
+      "Composes bonus-stage ranking + play-runway for the successor cabinet; zero facilitator I/O; drives chained x402 revenue.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id for the cleared play (e.g. SCC-01).",
+        },
+        intent: {
+          type: "string",
+          description: "Fallback when tool_name/call_id omitted — infer cleared cabinet.",
+        },
+        next_tool_name: {
+          type: "string",
+          description: "Override bonus rank — jump straight to this paid tool (must differ from cleared).",
+        },
+        next_call_id: {
+          type: "string",
+          description: "Alternate override via cabinet call id.",
+        },
+        bonus_rank: {
+          type: "integer",
+          description: "1-based index into bonus-stage list when next_tool_name omitted (default 1).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Embedded play-runway / coin-slot transport slice (default all).",
+        },
+        include_runway: {
+          type: "boolean",
+          description: "Embed full play-runway JSON for next cabinet (default true).",
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Include coin-slot recipes inside embedded play-runway (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        next_cabinet: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Insert Continue (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", bonus_rank: 1 },
+    outputExample: {
+      schema: "starlight-cartridge-club/insert-continue/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

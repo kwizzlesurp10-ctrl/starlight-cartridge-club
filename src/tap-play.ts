@@ -175,6 +175,7 @@ export function buildTapPlay(
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo: `${base}${spec.samplePath}`,
     },
     mcp_tool: "scc_tap_play",

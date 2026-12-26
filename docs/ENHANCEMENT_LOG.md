@@ -616,4 +616,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 20 — 2026-12-26
+
+### PR review verification
+
+- GitHub review comments on PR #7 (A2A taskId idempotency, replay output preserve, HTTP playbook `include_spark_meter`) and Pass 19 fixes remain in tree; no new unresolved high-severity gaps. Codex P2 atomic idempotency bind across instances remains optional hardening.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_insert_continue` / `GET /scc/insert-continue` — INSERT COIN TO CONTINUE composes bonus-stage ranking (or `next_tool_name`) with an embedded full play-runway for the successor cabinet in one agent call.
+2. **Discoverability:** Playbook `http_insert_continue_url`; cabinet-match `insert_continue_url`; bonus-stage `insert_continue_url` per pick; play-runway 10-step Continue Screen (step 10 insert-continue); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 23.
+3. **Lobby:** Phosphor-green **CONTINUE** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables continue glow.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_insert_continue`, playbook `http_insert_continue_url`, cabinet-match `insert_continue_url`, play-runway 10 steps, bonus-stage funnel, and live insert-continue JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (78 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 21+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–20 (insert-continue through bonus-stage stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 20).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Atomic Redis idempotency-key bind (Codex P2) when telemetry shows cross-instance bind races.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

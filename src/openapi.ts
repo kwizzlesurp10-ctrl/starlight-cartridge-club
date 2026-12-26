@@ -603,12 +603,51 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/insert-continue": {
+        get: {
+          operationId: "scc_insert_continue",
+          summary: "Free INSERT COIN TO CONTINUE — bonus pick + embedded play-runway",
+          description:
+            "After a win, ranks bonus successors (or accepts next_tool_name) and embeds the full play-runway for the next cabinet. MCP tool scc_insert_continue.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "bonus_rank",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 5, default: 1 },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_runway",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+          ],
+          responses: {
+            "200": { description: "insert-continue v1 JSON with optional next_play_runway" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket → bonus-stage steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket → bonus-stage → insert-continue steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

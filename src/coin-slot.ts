@@ -134,6 +134,7 @@ export function buildCoinSlot(
       tap_play: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${config.publicBaseUrl}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${config.publicBaseUrl}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      insert_continue: `${config.publicBaseUrl}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo_sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

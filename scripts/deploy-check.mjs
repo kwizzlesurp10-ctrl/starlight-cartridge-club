@@ -23,6 +23,7 @@ const paths = [
   "/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0",
   "/scc/prize-ticket?tool_name=scc_agent_card_lint&transport=http",
   "/scc/bonus-stage?tool_name=scc_agent_card_lint&max_results=2",
+  "/scc/insert-continue?tool_name=scc_agent_card_lint&include_recipes=0",
 ];
 
 let failed = 0;
@@ -66,6 +67,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_tap_play")) return "missing scc_tap_play in freeTools";
   if (!q.freeTools?.includes("scc_prize_ticket")) return "missing scc_prize_ticket in freeTools";
   if (!q.freeTools?.includes("scc_bonus_stage")) return "missing scc_bonus_stage in freeTools";
+  if (!q.freeTools?.includes("scc_insert_continue")) return "missing scc_insert_continue in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -74,6 +76,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.tapPlay) return "missing discovery.tapPlay";
   if (!q.discovery?.prizeTicket) return "missing discovery.prizeTicket";
   if (!q.discovery?.bonusStage) return "missing discovery.bonusStage";
+  if (!q.discovery?.insertContinue) return "missing discovery.insertContinue";
   return null;
 });
 
@@ -93,6 +96,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_tap_play_url) return "playbook missing http_tap_play_url";
   if (!p.http_prize_ticket_url) return "playbook missing http_prize_ticket_url";
   if (!p.http_bonus_stage_url) return "playbook missing http_bonus_stage_url";
+  if (!p.http_insert_continue_url) return "playbook missing http_insert_continue_url";
   return null;
 });
 
@@ -106,6 +110,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.tap_play_url) return "match missing tap_play_url";
   if (!c.matches[0]?.prize_ticket_url) return "match missing prize_ticket_url";
   if (!c.matches[0]?.bonus_stage_url) return "match missing bonus_stage_url";
+  if (!c.matches[0]?.insert_continue_url) return "match missing insert_continue_url";
   return null;
 });
 
@@ -119,8 +124,9 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 9) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 10) return "missing runway_steps";
   if (r.runway_steps[8]?.phase !== "bonus_stage") return "missing bonus_stage step";
+  if (r.runway_steps[9]?.phase !== "insert_continue") return "missing insert_continue step";
   return null;
 });
 
@@ -162,6 +168,16 @@ await checkJson("/scc/bonus-stage?tool_name=scc_agent_card_lint&max_results=2", 
     return "cleared cabinet must not appear in bonus list";
   }
   if (!b.bonus_cabinets[0]?.play_runway_url) return "missing play_runway_url on bonus";
+  if (!b.funnel?.insert_continue) return "missing funnel.insert_continue";
+  return null;
+});
+
+await checkJson("/scc/insert-continue?tool_name=scc_agent_card_lint&include_recipes=0", (i) => {
+  if (i.schema !== "starlight-cartridge-club/insert-continue/v1") return "bad insert-continue schema";
+  if (String(i.pay_to || "").toLowerCase() !== PAY_TO) return "insert-continue pay_to mismatch";
+  if (!i.next_cabinet?.tool_name) return "missing next_cabinet";
+  if (i.next_cabinet.tool_name === "scc_agent_card_lint") return "next must differ from cleared";
+  if (!i.next_play_runway?.runway_steps?.length) return "missing embedded play-runway";
   return null;
 });
 

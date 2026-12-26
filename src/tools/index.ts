@@ -13,6 +13,7 @@ import { buildPayGate, type PayGateTransport } from "../pay-gate.ts";
 import { buildTapPlay, type TapPlayTransport } from "../tap-play.ts";
 import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts";
 import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
+import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
@@ -140,6 +141,7 @@ export async function executePlaybookFetch(
     http_tap_play_url: `${config.publicBaseUrl}/scc/tap-play`,
     http_prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket`,
     http_bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage`,
+    http_insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -361,6 +363,32 @@ export function executeTool(
         max_results,
       };
       return buildBonusStage(runtimeConfig ?? getConfig(), input);
+    }
+    case "scc_insert_continue": {
+      const transportRaw = args.transport;
+      const transport: CoinSlotTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      const rankRaw = args.bonus_rank;
+      const bonus_rank =
+        typeof rankRaw === "number" && Number.isInteger(rankRaw) ? rankRaw : undefined;
+      const input: InsertContinueInput = {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        next_tool_name:
+          typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+        next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+        bonus_rank,
+        transport,
+        include_runway: args.include_runway === false ? false : undefined,
+        include_recipes: args.include_recipes === false ? false : undefined,
+      };
+      return buildInsertContinue(runtimeConfig ?? getConfig(), input);
     }
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);

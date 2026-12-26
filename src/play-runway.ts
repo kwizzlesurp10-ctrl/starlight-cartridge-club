@@ -141,12 +141,22 @@ export function buildPlayRunway(
       note:
         "Free cross-sell ranker — related cabinets with play-runway URLs for the next x402 insert-coin.",
     },
+    {
+      step: 10,
+      phase: "insert_continue",
+      title: "INSERT COIN TO CONTINUE — armed next runway",
+      mcp_tool: "scc_insert_continue",
+      http: `GET /scc/insert-continue?tool_name=${spec.toolName}`,
+      url: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "One-shot bonus pick + embedded play-runway for the successor cabinet — closes the agent combo loop.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→9 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), prize-ticket (step 8), bonus-stage (step 9).",
+      "PRESS START — agents run steps 1→10 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), prize-ticket (step 8), bonus-stage (step 9), insert-continue (step 10).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -173,6 +183,7 @@ export function buildPlayRunway(
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

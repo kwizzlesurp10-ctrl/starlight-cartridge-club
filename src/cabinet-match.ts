@@ -182,6 +182,7 @@ export function buildCabinetMatch(
     tap_play_url: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {
