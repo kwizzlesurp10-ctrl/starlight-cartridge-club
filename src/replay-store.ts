@@ -260,19 +260,29 @@ export function memoryRecordSettled(
   memoryClaims.delete(fingerprint);
 }
 
+function preserveCachedOutput(fingerprint: string, record: SettledRecord): SettledRecord {
+  if (record.output !== undefined) return record;
+  const mem = memoryByFingerprint.get(fingerprint);
+  if (mem?.output !== undefined) {
+    return { ...record, output: mem.output };
+  }
+  return record;
+}
+
 /** Persist settled receipt after on-chain settle when NX save failed (cross-instance recovery). */
 export async function upsertSettledReceipt(
   fingerprint: string,
   txKey: string,
   record: SettledRecord,
 ): Promise<boolean> {
-  memoryRecordSettled(fingerprint, txKey, record);
+  const merged = preserveCachedOutput(fingerprint, record);
+  memoryRecordSettled(fingerprint, txKey, merged);
 
   const redis = redisConfig();
   if (!redis) return true;
 
   try {
-    const payload = serializeRecord(record);
+    const payload = serializeRecord(merged);
     const fpKey = redisPathSegment(`${KEY_PREFIX}fp:${fingerprint}`);
     const txRedisKey = redisPathSegment(`${KEY_PREFIX}tx:${txKey}`);
     const encodedPayload = redisPathSegment(payload);
@@ -308,7 +318,10 @@ export async function bindIdempotencyKeyIfUnset(
     return rec.idempotencyKey === trimmed ? "already" : "mismatch";
   }
 
-  const next: SettledRecord = { ...rec, idempotencyKey: trimmed };
+  const next: SettledRecord = preserveCachedOutput(fingerprint, {
+    ...rec,
+    idempotencyKey: trimmed,
+  });
   memoryByFingerprint.set(fingerprint, next);
   for (const [txK, v] of memoryByTxKey.entries()) {
     if (v.fingerprint === fingerprint) {

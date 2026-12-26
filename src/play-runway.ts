@@ -131,12 +131,22 @@ export function buildPlayRunway(
       note:
         "Free victory screen: PAYMENT-RESPONSE decode, receipt lint, and 502 recovery — POST payment_response after settle.",
     },
+    {
+      step: 9,
+      phase: "bonus_stage",
+      title: "BONUS STAGE — chain the next cabinet",
+      mcp_tool: "scc_bonus_stage",
+      http: `GET /scc/bonus-stage?tool_name=${spec.toolName}`,
+      url: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free cross-sell ranker — related cabinets with play-runway URLs for the next x402 insert-coin.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→8 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), then prize-ticket (step 8).",
+      "PRESS START — agents run steps 1→9 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), prize-ticket (step 8), bonus-stage (step 9).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -162,6 +172,7 @@ export function buildPlayRunway(
       pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
+      bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

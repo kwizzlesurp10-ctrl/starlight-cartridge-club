@@ -172,6 +172,7 @@ export function buildCabinetMatch(
       `Blueprint: GET /scc/tap-play?tool_name=${s.spec.toolName}`,
       `Pay: POST ${s.spec.httpPath} with PAYMENT-SIGNATURE + Idempotency-Key`,
       `Receipt: GET /scc/prize-ticket?tool_name=${s.spec.toolName}`,
+      `Bonus: GET /scc/bonus-stage?tool_name=${s.spec.toolName}`,
       `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
     coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(s.spec.toolName)}`,
@@ -180,6 +181,7 @@ export function buildCabinetMatch(
     pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     tap_play_url: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {
@@ -194,4 +196,98 @@ export function buildCabinetMatch(
     mcp_tool: "scc_cabinet_match",
     http_cabinet_match_url: `${config.publicBaseUrl}/scc/cabinet-match`,
   };
+}
+
+export interface RankedBonusCabinet {
+  spec: StarlightToolSpec;
+  score: number;
+  match_reasons: string[];
+}
+
+function scoreBonusRelation(
+  source: StarlightToolSpec,
+  candidate: StarlightToolSpec,
+): RankedBonusCabinet {
+  const reasons: string[] = [];
+  let score = 0;
+
+  if (source.toolName === candidate.toolName) {
+    return { spec: candidate, score: 0, match_reasons: [] };
+  }
+
+  const sourceTags = new Set(source.tags.map((t) => t.toLowerCase()));
+  for (const tag of candidate.tags) {
+    const t = tag.toLowerCase();
+    if (
+      sourceTags.has(t) ||
+      [...sourceTags].some((st) => st.includes(t) || t.includes(st))
+    ) {
+      score += 8;
+      reasons.push(`shared-tag:${tag}`);
+    }
+  }
+
+  if (source.zone === candidate.zone) {
+    score += 6;
+    reasons.push("same-zone");
+  }
+  if (source.affinity === candidate.affinity) {
+    score += 4;
+    reasons.push("same-affinity");
+  }
+  if (source.a2aCategory === candidate.a2aCategory) {
+    score += 5;
+    reasons.push("same-category");
+  }
+
+  for (const row of INTENT_KEYWORDS) {
+    const sourceInRow = row.toolNames.includes(source.toolName);
+    const candidateInRow = row.toolNames.includes(candidate.toolName);
+    if (sourceInRow && candidateInRow) {
+      score += 14;
+      reasons.push(`keyword-family:${row.reason}`);
+    } else if (sourceInRow && !candidateInRow) {
+      const sourceTokens = row.tokens.filter((tok) =>
+        [...sourceTags, source.toolName, source.description]
+          .join(" ")
+          .toLowerCase()
+          .includes(tok),
+      );
+      const candHay = [candidate.toolName, candidate.displayName, candidate.description, ...candidate.tags]
+        .join(" ")
+        .toLowerCase();
+      if (sourceTokens.some((tok) => candHay.includes(tok))) {
+        score += 9;
+        reasons.push(`adjacent:${row.reason}`);
+      }
+    }
+  }
+
+  const sourceHay = [source.description, source.room402Translation].join(" ").toLowerCase();
+  const candHay = [candidate.description, candidate.displayName].join(" ").toLowerCase();
+  for (const tok of ["x402", "agent", "receipt", "attest", "sign", "batch", "quorum"]) {
+    if (sourceHay.includes(tok) && candHay.includes(tok)) {
+      score += 2;
+      reasons.push(`theme:${tok}`);
+    }
+  }
+
+  return {
+    spec: candidate,
+    score,
+    match_reasons: [...new Set(reasons)],
+  };
+}
+
+/** Rank paid cabinets related to a cleared cabinet (BONUS STAGE cross-sell). */
+export function rankBonusCabinets(
+  source: StarlightToolSpec,
+  maxResults: number,
+): RankedBonusCabinet[] {
+  return PAID_STARTER_TOOLS.map((spec) => scoreBonusRelation(source, spec))
+    .filter((row) => row.score > 0)
+    .sort(
+      (a, b) => b.score - a.score || a.spec.microUsd - b.spec.microUsd || a.spec.toolName.localeCompare(b.spec.toolName),
+    )
+    .slice(0, maxResults);
 }

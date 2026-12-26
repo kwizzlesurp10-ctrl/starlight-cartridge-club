@@ -581,12 +581,34 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/bonus-stage": {
+        get: {
+          operationId: "scc_bonus_stage",
+          summary: "Free BONUS STAGE — related cabinet cross-sell after a win",
+          description:
+            "Ranks related paid cabinets (tags, zone, keyword families) with play-runway URLs for the next x402 play. MCP tool scc_bonus_stage.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "max_results",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 5, default: 3 },
+            },
+          ],
+          responses: {
+            "200": { description: "bonus-stage v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket → bonus-stage steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

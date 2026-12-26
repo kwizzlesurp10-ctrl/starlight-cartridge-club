@@ -167,6 +167,32 @@ describe("replay-store fail-closed Redis reads", () => {
     }
   });
 
+  it("upsertSettledReceipt preserves cached output when upserting receipt-only row", async () => {
+    delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+    delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    clearReplayStore();
+    try {
+      memoryRecordSettled("fp-out-preserve", "tx-out", {
+        fingerprint: "fp-out-preserve",
+        requestDigest: "digest-o",
+        receipt: sampleReceipt(),
+        output: { ok: true, cached: true },
+      });
+      const receiptOnly = {
+        fingerprint: "fp-out-preserve",
+        requestDigest: "digest-o",
+        receipt: sampleReceipt(),
+      };
+      assert.equal(await upsertSettledReceipt("fp-out-preserve", "tx-out", receiptOnly), true);
+      const found = await getByFingerprint("fp-out-preserve");
+      assert.equal(found?.output?.cached, true);
+    } finally {
+      process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+      process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+      clearReplayStore();
+    }
+  });
+
   it("upsertSettledReceipt writes without NX semantics (memory)", async () => {
     delete process.env.SCC_UPSTASH_REDIS_REST_URL;
     delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;

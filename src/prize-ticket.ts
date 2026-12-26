@@ -196,6 +196,7 @@ export function buildPrizeTicket(
     funnel: {
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
+      bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       high_score_board: `${base}/scc/high-score-board`,
       high_score_stream: `${base}/scc/high-score-board/stream`,
       health: `${base}/health`,

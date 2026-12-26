@@ -21,6 +21,7 @@
     "payGate": "https://starlight-cartridge-club.vercel.app/scc/pay-gate",
     "tapPlay": "https://starlight-cartridge-club.vercel.app/scc/tap-play",
     "prizeTicket": "https://starlight-cartridge-club.vercel.app/scc/prize-ticket",
+    "bonusStage": "https://starlight-cartridge-club.vercel.app/scc/bonus-stage",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -34,6 +35,7 @@
     "scc_pay_gate",
     "scc_tap_play",
     "scc_prize_ticket",
+    "scc_bonus_stage",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

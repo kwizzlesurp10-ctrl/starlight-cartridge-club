@@ -580,4 +580,40 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 19 — 2026-12-26
+
+### PR review verification
+
+- Re-checked PR #7 / historical threads (A2A taskId idempotency, replay bind/upsert output loss, HTTP playbook `include_spark_meter`). Addressed regressions still relevant in tree.
+
+### Review fixes
+
+1. **A2A idempotency (High):** `message/send` now honors client `taskId` on retries even when the in-memory task store is cold (`existingTaskId` before minting a new UUID).
+2. **Replay ledger (Medium):** `preserveCachedOutput` keeps in-memory tool `output` when `bindIdempotencyKeyIfUnset` or `upsertSettledReceipt` writes receipt-only rows.
+3. **Playbook HTTP (Low):** `GET /scc/playbook?include_spark_meter=0` omits embedded spark meter (matches MCP `executePlaybookFetch`).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_bonus_stage` / `GET /scc/bonus-stage` — BONUS STAGE cross-sell ranks related paid cabinets (tags, zone, keyword families) with play-runway URLs; excludes the cabinet just cleared.
+2. **Discoverability:** Playbook `http_bonus_stage_url`; cabinet-match `bonus_stage_url`; play-runway 9-step Continue Screen (step 9 bonus-stage); funnel links on coin-slot, quote-lane, pay-gate, tap-play, prize-ticket; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 22.
+3. **Lobby:** Amber **BONUS** links on cabinet rows; marquee; `prefers-reduced-motion` disables bonus flash.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_bonus_stage`, playbook `http_bonus_stage_url`, cabinet-match `bonus_stage_url`, play-runway 9 steps, and live bonus-stage JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (75 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 20+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–19 (bonus-stage through prize-ticket stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 19).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

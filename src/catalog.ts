@@ -1768,6 +1768,73 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00L",
+    displayName: "Bonus Stage",
+    toolName: "scc_bonus_stage",
+    routeSlug: "bonus-stage",
+    a2aSkillId: "scc-bonus-stage",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Bonus Stage",
+    tags: ["discovery", "free", "x402", "agents", "upsell"],
+    description:
+      "Free BONUS STAGE cross-sell — ranks related paid cabinets after a victory so agents chain the next x402 play with play-runway URLs.",
+    inWorldFlavour:
+      "The marquee strobes BONUS STAGE — combo arrows point at the cabinets that rhyme with your last high score.",
+    room402Translation:
+      "Zero-cost related-cabinet ranker (tags, zone, keyword families); excludes the cleared tool; no facilitator I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        intent: {
+          type: "string",
+          description: "Fallback when tool_name/call_id omitted — infer cleared cabinet.",
+        },
+        max_results: {
+          type: "integer",
+          description: "Bonus suggestions (1–5, default 3).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        bonus_cabinets: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Bonus Stage (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", max_results: 3 },
+    outputExample: {
+      schema: "starlight-cartridge-club/bonus-stage/v1",
+      bonus_cabinets: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

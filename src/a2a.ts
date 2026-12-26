@@ -267,7 +267,7 @@ export async function handleA2aRpc(
     };
   }
 
-  const taskId = existingTask?.id ?? randomUUID();
+  const taskId = existingTask?.id ?? existingTaskId ?? randomUUID();
   const contextId = existingTask?.contextId ?? (typeof message.contextId === "string" ? message.contextId : randomUUID());
 
   if (existingTask?.status.state === "completed") {

@@ -344,6 +344,7 @@ export async function handleRequest(
       "/scc/pay-gate",
       "/scc/tap-play",
       "/scc/prize-ticket",
+      "/scc/bonus-stage",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -856,15 +857,44 @@ export async function handleRequest(
     return;
   }
 
+  if (pathname === "/scc/bonus-stage" && (method === "GET" || method === "POST")) {
+    const bonusSpec = TOOL_BY_NAME.get("scc_bonus_stage")!;
+    const maxParam = url.searchParams.get("max_results");
+    const maxParsed = maxParam ? Number.parseInt(maxParam, 10) : undefined;
+    try {
+      const out = executeTool(
+        bonusSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          max_results:
+            maxParsed !== undefined && Number.isFinite(maxParsed) ? maxParsed : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "BONUS_STAGE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid bonus-stage request.",
+      });
+    }
+    return;
+  }
+
   if (pathname === "/scc/playbook" && (method === "GET" || method === "POST")) {
     const includeParam = url.searchParams.get("include_quickstart");
     const liveParam = url.searchParams.get("include_live_lobby");
+    const sparkParam = url.searchParams.get("include_spark_meter");
     const out = await executePlaybookFetch(
       {
         zone_filter: url.searchParams.get("zone") || undefined,
         affinity_filter: url.searchParams.get("affinity") || undefined,
         include_quickstart:
           includeParam === "0" || includeParam === "false" ? false : undefined,
+        include_spark_meter:
+          sparkParam === "0" || sparkParam === "false" ? false : undefined,
         include_live_lobby: liveParam === "1" || liveParam === "true" ? true : undefined,
       },
       config,
