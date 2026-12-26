@@ -21,6 +21,8 @@ export interface SettledRecord {
   requestDigest: string;
   receipt: SettlementReceipt;
   output?: Record<string, unknown>;
+  /** Client idempotency token bound on first successful settle or outputless recovery retry. */
+  idempotencyKey?: string;
 }
 
 export class ReplayStoreUnavailableError extends Error {
@@ -256,6 +258,86 @@ export function memoryRecordSettled(
   memoryByFingerprint.set(fingerprint, record);
   memoryByTxKey.set(txKey, record);
   memoryClaims.delete(fingerprint);
+}
+
+/** Persist settled receipt after on-chain settle when NX save failed (cross-instance recovery). */
+export async function upsertSettledReceipt(
+  fingerprint: string,
+  txKey: string,
+  record: SettledRecord,
+): Promise<boolean> {
+  memoryRecordSettled(fingerprint, txKey, record);
+
+  const redis = redisConfig();
+  if (!redis) return true;
+
+  try {
+    const payload = serializeRecord(record);
+    const fpKey = redisPathSegment(`${KEY_PREFIX}fp:${fingerprint}`);
+    const txRedisKey = redisPathSegment(`${KEY_PREFIX}tx:${txKey}`);
+    const encodedPayload = redisPathSegment(payload);
+    await redisRequest(redis, `/set/${fpKey}/${encodedPayload}?EX=${TTL_SECONDS}`);
+    await redisRequest(redis, `/set/${txRedisKey}/${encodedPayload}?EX=${TTL_SECONDS}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type BindIdempotencyKeyResult = "bound" | "already" | "mismatch" | "not_found";
+
+/** Bind idempotency key on first outputless recovery retry; reject conflicting keys. */
+export async function bindIdempotencyKeyIfUnset(
+  fingerprint: string,
+  idempotencyKey: string,
+): Promise<BindIdempotencyKeyResult> {
+  const trimmed = idempotencyKey.trim();
+  if (!trimmed) return "mismatch";
+
+  let rec = memoryByFingerprint.get(fingerprint);
+  if (!rec) {
+    try {
+      rec = (await getByFingerprint(fingerprint, { bypassMemory: true })) ?? undefined;
+    } catch {
+      rec = memoryByFingerprint.get(fingerprint);
+    }
+  }
+  if (!rec) return "not_found";
+
+  if (rec.idempotencyKey) {
+    return rec.idempotencyKey === trimmed ? "already" : "mismatch";
+  }
+
+  const next: SettledRecord = { ...rec, idempotencyKey: trimmed };
+  memoryByFingerprint.set(fingerprint, next);
+  for (const [txK, v] of memoryByTxKey.entries()) {
+    if (v.fingerprint === fingerprint) {
+      memoryByTxKey.set(txK, next);
+    }
+  }
+
+  const redis = redisConfig();
+  if (!redis) return "bound";
+
+  try {
+    const fpKey = redisPathSegment(`${KEY_PREFIX}fp:${fingerprint}`);
+    await redisRequest(
+      redis,
+      `/set/${fpKey}/${redisPathSegment(serializeRecord(next))}?EX=${TTL_SECONDS}`,
+    );
+    for (const [txK, v] of memoryByTxKey.entries()) {
+      if (v.fingerprint === fingerprint) {
+        const txRedisKey = redisPathSegment(`${KEY_PREFIX}tx:${txK}`);
+        await redisRequest(
+          redis,
+          `/set/${txRedisKey}/${redisPathSegment(serializeRecord(next))}?EX=${TTL_SECONDS}`,
+        );
+      }
+    }
+  } catch {
+    /* memory bind on this instance is enough for same-instance retries */
+  }
+  return "bound";
 }
 
 async function readFingerprintFromRedis(

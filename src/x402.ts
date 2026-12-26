@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, randomBytes, sign as cryptoSign } from "n
 import { PAID_STARTER_TOOLS, FREE_DISCOVERY_TOOLS, type StarlightToolSpec } from "./catalog.ts";
 import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
 import {
+  bindIdempotencyKeyIfUnset,
   claimSettlementFingerprint,
   clearReplayStore as clearReplayStoreImpl,
   extendSettlementLock,
@@ -14,6 +15,8 @@ import {
   replayStoreBackend,
   saveSettled,
   updateSettledOutput,
+  upsertSettledReceipt,
+  type SettledRecord,
   type SettlementReceipt,
 } from "./replay-store.ts";
 import { fingerprintPrefix, logObservability } from "./observability.ts";
@@ -68,6 +71,69 @@ export type PaymentCheckResult =
 
 export function clearReplayStore(): void {
   clearReplayStoreImpl();
+}
+
+function idempotencyKeyRequiredResult(): Extract<PaymentCheckResult, { kind: "error" }> {
+  return {
+    kind: "error",
+    httpStatus: 409,
+    code: "IDEMPOTENCY_KEY_REQUIRED",
+    message:
+      "Idempotency-Key header is required to retry a settled authorization with the same request body.",
+  };
+}
+
+function idempotencyKeyMismatchResult(): Extract<PaymentCheckResult, { kind: "error" }> {
+  return {
+    kind: "error",
+    httpStatus: 409,
+    code: "IDEMPOTENCY_KEY_MISMATCH",
+    message:
+      "Idempotency-Key does not match the key bound to this settled play — use the original key or mint fresh payment.",
+  };
+}
+
+function checkStoredIdempotencyKey(
+  existing: SettledRecord,
+  requestDigest: string,
+  idempotencyKey: string | undefined,
+): Extract<PaymentCheckResult, { kind: "error" }> | null {
+  if (existing.requestDigest !== requestDigest) return null;
+  const trimmed = idempotencyKey?.trim();
+  if (!trimmed) return idempotencyKeyRequiredResult();
+  const stored = existing.idempotencyKey?.trim();
+  if (stored && stored !== trimmed) return idempotencyKeyMismatchResult();
+  return null;
+}
+
+async function allowOutputlessIdempotentReplay(
+  fingerprint: string,
+  idempotencyKey: string,
+): Promise<Extract<PaymentCheckResult, { kind: "error" }> | null> {
+  try {
+    const bind = await bindIdempotencyKeyIfUnset(fingerprint, idempotencyKey);
+    if (bind === "mismatch") return idempotencyKeyMismatchResult();
+    if (bind === "not_found") {
+      return {
+        kind: "error",
+        httpStatus: 409,
+        code: "SETTLEMENT_IN_PROGRESS",
+        message:
+          "This authorization is still being settled on another cabinet instance — retry with the same Idempotency-Key shortly.",
+      };
+    }
+    return null;
+  } catch (err) {
+    if (err instanceof ReplayStoreUnavailableError) {
+      return {
+        kind: "error",
+        httpStatus: 502,
+        code: err.code,
+        message: "Payment replay ledger is unavailable — cannot confirm idempotent replay.",
+      };
+    }
+    throw err;
+  }
 }
 
 export async function cacheSettledOutput(
@@ -379,6 +445,118 @@ function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null 
   return null;
 }
 
+export interface PaymentPreflightCheck {
+  id: string;
+  pass: boolean;
+  code?: string;
+  message: string;
+}
+
+export interface PaymentPreflightResult {
+  ready: boolean;
+  checks: PaymentPreflightCheck[];
+  fingerprint_prefix?: string;
+  expected_amount_micro_usd: string;
+  expected_pay_to: string;
+  transport: "http" | "mcp" | "a2a";
+}
+
+/** Offline lint — same payTo/amount rules as verifyAndSettlePayment without facilitator or replay ledger I/O. */
+export function preflightPaymentPayload(opts: {
+  config: RuntimeConfig;
+  tool: StarlightToolSpec;
+  payment: unknown;
+  transport: "http" | "mcp" | "a2a";
+}): PaymentPreflightResult {
+  const { config, tool, payment, transport } = opts;
+  const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
+  const expectedPayTo = requirement.payTo.trim().toLowerCase();
+  const checks: PaymentPreflightCheck[] = [];
+
+  const push = (id: string, pass: boolean, message: string, code?: string): void => {
+    checks.push({ id, pass, message, ...(code ? { code } : {}) });
+  };
+
+  if (isRetiredPayTo(config.payTo, config)) {
+    push("booth_payto", false, "Configured payTo is retired.", "BOOTH_RETIRED");
+    return {
+      ready: false,
+      checks,
+      expected_amount_micro_usd: requirement.amount,
+      expected_pay_to: requirement.payTo,
+      transport,
+    };
+  }
+
+  if (!payment || typeof payment !== "object" || Array.isArray(payment)) {
+    push(
+      "payload_shape",
+      false,
+      "Payment must be a JSON object (x402 v2 PaymentPayload).",
+      "INVALID_PAYMENT_PAYLOAD",
+    );
+    return {
+      ready: false,
+      checks,
+      expected_amount_micro_usd: requirement.amount,
+      expected_pay_to: requirement.payTo,
+      transport,
+    };
+  }
+
+  const paymentObj = payment as Record<string, unknown>;
+  push("payload_shape", true, "Payment payload is a JSON object.");
+
+  const targetPayTo = extractTargetPayTo(paymentObj);
+  if (!targetPayTo) {
+    push("auth_to", false, "Missing authorization.to (or top-level payTo).", "MISSING_PAYTO");
+  } else if (isRetiredPayTo(targetPayTo, config)) {
+    push("auth_to", false, "Target payTo address is retired.", "BOOTH_RETIRED");
+  } else if (targetPayTo.trim().toLowerCase() !== expectedPayTo) {
+    push(
+      "auth_to",
+      false,
+      `payTo must be ${requirement.payTo} for this cabinet.`,
+      "PAYTO_MISMATCH",
+    );
+  } else {
+    push("auth_to", true, `payTo matches cabinet requirement (${requirement.payTo}).`);
+  }
+
+  const valueStr = extractAuthorizationValue(paymentObj);
+  if (!valueStr) {
+    push("auth_value", false, "Missing authorization.value.", "MISSING_PAYMENT_AMOUNT");
+  } else {
+    const insufficient = assertSufficientPaymentAmount(paymentObj, requirement.amount);
+    if (insufficient?.kind === "error") {
+      push("auth_value", false, insufficient.message, insufficient.code);
+    } else {
+      push(
+        "auth_value",
+        true,
+        `authorization.value ${valueStr} meets required ${requirement.amount} µUSD.`,
+      );
+    }
+  }
+
+  const fingerprint = extractPaymentFingerprint(paymentObj);
+  push(
+    "fingerprint",
+    true,
+    `Replay fingerprint prefix ${fingerprintPrefix(fingerprint)} (no settlement attempted).`,
+  );
+
+  const ready = checks.every((c) => c.pass);
+  return {
+    ready,
+    checks,
+    fingerprint_prefix: fingerprintPrefix(fingerprint),
+    expected_amount_micro_usd: requirement.amount,
+    expected_pay_to: requirement.payTo,
+    transport,
+  };
+}
+
 export async function verifyAndSettlePayment(opts: {
   config: RuntimeConfig;
   tool: StarlightToolSpec;
@@ -457,7 +635,11 @@ export async function verifyAndSettlePayment(opts: {
   }
 
   if (existing) {
-    if (idempotencyKey && existing.requestDigest === requestDigest) {
+    if (existing.requestDigest === requestDigest) {
+      const idemBlock = checkStoredIdempotencyKey(existing, requestDigest, idempotencyKey);
+      if (idemBlock) return idemBlock;
+      const trimmedKey = idempotencyKey!.trim();
+
       if (existing.output) {
         return {
           kind: "ok",
@@ -470,6 +652,8 @@ export async function verifyAndSettlePayment(opts: {
       try {
         const refreshed = await getByFingerprint(fingerprint, { bypassMemory: true });
         if (refreshed?.output && refreshed.requestDigest === requestDigest) {
+          const refreshBlock = checkStoredIdempotencyKey(refreshed, requestDigest, idempotencyKey);
+          if (refreshBlock) return refreshBlock;
           return {
             kind: "ok",
             receipt: refreshed.receipt,
@@ -490,6 +674,8 @@ export async function verifyAndSettlePayment(opts: {
         throw err;
       }
       if (existing.receipt) {
+        const outputlessBlock = await allowOutputlessIdempotentReplay(fingerprint, trimmedKey);
+        if (outputlessBlock) return outputlessBlock;
         return {
           kind: "ok",
           receipt: existing.receipt,
@@ -538,7 +724,10 @@ export async function verifyAndSettlePayment(opts: {
 
   if (claim.status === "settled") {
     const rec = claim.record;
-    if (rec.requestDigest === requestDigest && idempotencyKey) {
+    if (rec.requestDigest === requestDigest) {
+      const idemBlock = checkStoredIdempotencyKey(rec, requestDigest, idempotencyKey);
+      if (idemBlock) return idemBlock;
+      const trimmedKey = idempotencyKey!.trim();
       if (rec.output) {
         return {
           kind: "ok",
@@ -548,6 +737,8 @@ export async function verifyAndSettlePayment(opts: {
           fingerprint,
         };
       }
+      const outputlessBlock = await allowOutputlessIdempotentReplay(fingerprint, trimmedKey);
+      if (outputlessBlock) return outputlessBlock;
       return {
         kind: "ok",
         receipt: rec.receipt,
@@ -578,18 +769,22 @@ export async function verifyAndSettlePayment(opts: {
     void releaseSettlementClaim(fingerprint, claimToken);
   };
 
+  const buildSettledRecord = (receipt: SettlementReceipt): SettledRecord => {
+    const record: SettledRecord = { fingerprint, requestDigest, receipt };
+    const trimmed = idempotencyKey?.trim();
+    if (trimmed) record.idempotencyKey = trimmed;
+    return record;
+  };
+
   const persistSettled = async (
     txKey: string,
     receipt: SettlementReceipt,
   ): Promise<PaymentCheckResult> => {
+    const record = buildSettledRecord(receipt);
     const saveResult = await saveSettled(
       fingerprint,
       txKey,
-      {
-        fingerprint,
-        requestDigest,
-        receipt,
-      },
+      record,
       claimToken,
     );
     if (saveResult === "duplicate") {
@@ -631,16 +826,18 @@ export async function verifyAndSettlePayment(opts: {
     try {
       return await persistSettled(txKey, receipt);
     } catch (storeErr) {
-      memoryRecordSettled(fingerprint, txKey, {
-        fingerprint,
-        requestDigest,
-        receipt,
-      });
-      void extendSettlementLock(
-        fingerprint,
-        claimToken,
-        POST_SETTLE_LOCK_HOLD_SECONDS,
-      );
+      const record = buildSettledRecord(receipt);
+      const upserted = await upsertSettledReceipt(fingerprint, txKey, record);
+      if (upserted) {
+        await releaseSettlementClaim(fingerprint, claimToken);
+      } else {
+        memoryRecordSettled(fingerprint, txKey, record);
+        void extendSettlementLock(
+          fingerprint,
+          claimToken,
+          POST_SETTLE_LOCK_HOLD_SECONDS,
+        );
+      }
       return handleReplayStoreError(storeErr, { settledOnChain: true });
     }
   };

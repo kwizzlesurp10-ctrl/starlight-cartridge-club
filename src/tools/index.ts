@@ -6,6 +6,13 @@ import {
 } from "../catalog.ts";
 import { buildAgentQuickstart } from "../agent-quickstart.ts";
 import { buildLiveLobbyHints } from "../lobby-board.ts";
+import { buildCabinetMatch } from "../cabinet-match.ts";
+import { buildCoinSlot, type CoinSlotTransport } from "../coin-slot.ts";
+import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
+import { buildPayGate, type PayGateTransport } from "../pay-gate.ts";
+import { buildTapPlay, type TapPlayTransport } from "../tap-play.ts";
+import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts";
+import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
 import {
@@ -111,6 +118,7 @@ export async function executePlaybookFetch(
   runtimeConfig?: RuntimeConfig,
 ): Promise<Record<string, unknown>> {
   const includeQuickstart = args.include_quickstart !== false;
+  const includeSparkMeter = args.include_spark_meter !== false;
   const includeLiveLobby = args.include_live_lobby === true;
   const directory = executeTool(TOOL_BY_NAME.get("scc_clubhouse_directory")!, {
     zone_filter: args.zone_filter,
@@ -123,11 +131,21 @@ export async function executePlaybookFetch(
     mcp_tool: "scc_playbook_fetch",
     http_playbook_url: `${config.publicBaseUrl}/scc/playbook`,
     http_spark_meter_url: `${config.publicBaseUrl}/scc/spark-meter`,
+    http_cabinet_match_url: `${config.publicBaseUrl}/scc/cabinet-match`,
+    http_coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot`,
+    http_play_runway_url: `${config.publicBaseUrl}/scc/play-runway`,
+    http_quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane`,
+    http_pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate`,
+    http_tap_play_url: `${config.publicBaseUrl}/scc/tap-play`,
+    http_prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
   if (includeQuickstart) {
     out.quickstart = buildAgentQuickstart(config);
+  }
+  if (includeSparkMeter) {
+    out.spark_meter = buildSparkMeter(config);
   }
   if (includeLiveLobby) {
     out.live_lobby_snapshot = await getSettlementFeed(12);
@@ -223,6 +241,113 @@ export function executeTool(
       throw new Error("Use executePlaybookFetch() for scc_playbook_fetch (async lobby snapshot).");
     case "scc_spark_meter":
       return buildSparkMeter(runtimeConfig ?? getConfig());
+    case "scc_cabinet_match":
+      return buildCabinetMatch(runtimeConfig ?? getConfig(), {
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        tags: Array.isArray(args.tags)
+          ? args.tags.filter((t): t is string => typeof t === "string")
+          : undefined,
+        max_results: typeof args.max_results === "number" ? args.max_results : undefined,
+      });
+    case "scc_coin_slot": {
+      const transportRaw = args.transport;
+      const transport: CoinSlotTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildCoinSlot(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+      });
+    }
+    case "scc_play_runway": {
+      const transportRaw = args.transport;
+      const transport: CoinSlotTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      const runwayInput: PlayRunwayInput = {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        transport,
+        include_recipes: args.include_recipes === false ? false : undefined,
+      };
+      return buildPlayRunway(runtimeConfig ?? getConfig(), runwayInput);
+    }
+    case "scc_quote_lane": {
+      const transportRaw = args.transport;
+      const transport: QuoteLaneTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildQuoteLane(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+      });
+    }
+    case "scc_pay_gate": {
+      const transportRaw = args.transport;
+      const transport: PayGateTransport | undefined =
+        transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+          ? transportRaw
+          : undefined;
+      return buildPayGate(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+        payment_payload: args.payment_payload,
+        payment_base64:
+          typeof args.payment_base64 === "string" ? args.payment_base64 : undefined,
+      });
+    }
+    case "scc_tap_play": {
+      const transportRaw = args.transport;
+      const transport: TapPlayTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildTapPlay(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+        include_recipes: args.include_recipes === false ? false : undefined,
+      });
+    }
+    case "scc_prize_ticket": {
+      const transportRaw = args.transport;
+      const transport: PrizeTicketTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildPrizeTicket(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+        payment_response: args.payment_response,
+        payment_response_base64:
+          typeof args.payment_response_base64 === "string"
+            ? args.payment_response_base64
+            : undefined,
+      });
+    }
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

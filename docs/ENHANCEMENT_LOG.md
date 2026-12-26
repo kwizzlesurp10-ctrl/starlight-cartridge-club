@@ -330,4 +330,254 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 11 — 2026-12-10
+
+### PR #5 / #6 review fixes
+
+1. **Idempotency key binding (P2 + Medium):** `SettledRecord.idempotencyKey` is stored on settle; outputless replays call `bindIdempotencyKeyIfUnset`; mismatched keys return `409 IDEMPOTENCY_KEY_MISMATCH`; missing key on digest match returns `409 IDEMPOTENCY_KEY_REQUIRED`.
+2. **Post-settle lock vs reconcile (High):** After on-chain settle, failed NX ledger writes call `upsertSettledReceipt` (SET, not NX) and release the claim lock when durable; 24h lock extension remains only when upsert also fails.
+3. **Lobby SSE (Medium):** Score board starts JSON poll fallback after 12s when no SSE `board` events were received, including during prolonged `CONNECTING` reconnects.
+
+### Changes made
+
+1. **Agent revenue UX:** `scc_playbook_fetch` / `GET /scc/playbook` embed `spark_meter` by default (`include_spark_meter: false` to omit); lobby live price-board chip from `/scc/spark-meter`; cabinet table neon bezel.
+2. **Ops:** `npm run deploy:check` — non-destructive production smoke GETs (`scripts/deploy-check.mjs`).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 12+)
+
+1. **Merge PR #5, #6, then Pass 11** — Manual Vercel production deploy (project not Git-linked).
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 11).
+3. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+4. **`npm run deploy:check`** — Confirm live health, playbook spark_meter, quickstart after deploy.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 12 — 2026-12-11
+
+### PR review follow-up
+
+- GitHub PR review threads (#5, #6) were not reachable from this agent environment; Pass 11 fixes for idempotency binding, post-settle upsert, and lobby SSE remain in tree.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_cabinet_match` / `GET /scc/cabinet-match` — intent/tag scorer ranks paid cabinets with micro-USDC quotes, sample paths, and next-step URLs (MCP, A2A, HTTP).
+2. **Discoverability:** Playbook exposes `http_cabinet_match_url`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 15.
+3. **Lobby:** “NEON FLOOR GUIDE” interactive match form; marquee + nav link to cabinet-match.
+4. **Ops:** `npm run deploy:check` validates live `payTo`, embedded `spark_meter` on playbook, and cabinet-match responses (not just HTTP status).
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (44 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 13+)
+
+1. **Merge PR #5, #6, Pass 11, then Pass 12** — Manual Vercel production deploy (project not Git-linked).
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 12).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 13 — 2026-12-25
+
+### Branch integration
+
+- Merged `origin/main` (PR #6 merge) into `cursor/enhancement-pass-12-a8f2` before Pass 13 work so Pass 11–12 commits stay intact.
+
+### PR #5 / #6 review verification (unchanged in tree)
+
+- **Post-settle lock (High):** `finalizeSettledOnChain` uses `upsertSettledReceipt` + releases claim on success; 24h `extendSettlementLock` only when upsert fails.
+- **Idempotency binding (P2/Medium):** `checkStoredIdempotencyKey`, `bindIdempotencyKeyIfUnset`, `IDEMPOTENCY_KEY_MISMATCH` / `REQUIRED`.
+- **Lobby SSE (Medium):** 12s poll fallback when no `board` events (`streamEvents === 0`), without blocking on `CONNECTING`.
+- **A2A playbook async (P2):** `executePlaybookFetch` for free playbook skill.
+- **Replay drill amount (Medium):** default `2000` micro-USD for agent-card-lint.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_coin_slot` / `GET /scc/coin-slot` — per-cabinet HTTP, MCP, and A2A payment recipes (steps, headers, curl hints, quoted micro-USDC).
+2. **Discoverability:** Playbook `http_coin_slot_url`; cabinet-match matches include `coin_slot_url`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 16.
+3. **Lobby:** Pulsing “COIN SLOT” links on each cabinet row; nav + marquee; `prefers-reduced-motion` disables pulse animation.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_coin_slot`, playbook `http_coin_slot_url`, and live coin-slot JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 14+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–13 (coin-slot, cabinet-match, idempotency fixes); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 13).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 14 — 2026-12-25
+
+### PR #5 / #6 review verification
+
+- Re-checked open PR threads on #6 (Codex idempotency binding, Bugbot post-settle lock / idempotency / lobby SSE). Pass 11–13 fixes (`checkStoredIdempotencyKey`, `upsertSettledReceipt`, 12s SSE poll fallback) remain in the current tree; no new high-severity gaps found.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_play_runway` / `GET /scc/play-runway` — per-cabinet **Continue Screen** with ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps, URLs, and optional embedded `scc_coin_slot` recipes; resolves cabinets by `tool_name`, `call_id`, or top `cabinet-match` intent.
+2. **Discoverability:** Playbook `http_play_runway_url`; cabinet-match matches include `play_runway_url`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 17.
+3. **Lobby:** Pulsing magenta **RUNWAY** links on each cabinet row; nav + marquee “CONTINUE?”; `prefers-reduced-motion` disables runway blink.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_play_runway`, playbook `http_play_runway_url`, cabinet-match `play_runway_url`, and live play-runway JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (53 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 15+)
+
+1. **Merge Pass 11–14** — Manual Vercel production deploy (project not Git-linked); ship playbook, coin-slot, cabinet-match, and play-runway.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 14).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 15 — 2026-12-25
+
+### PR #5 / #6 / Pass 14 review verification
+
+- Re-checked enhancement PR threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 14 remain in tree; no new high-severity gaps found.
+
+### Changes made
+
+1. **Refactor:** Shared `resolvePaidCabinet` in `src/cabinet-resolve.ts` (used by coin-slot, play-runway, quote-lane).
+2. **Agent revenue UX:** Free `scc_quote_lane` / `GET /scc/quote-lane` — per-cabinet offline x402 v2 `PAYMENT-REQUIRED` preview for HTTP, MCP, and A2A (same `buildPaymentRequired` bodies as live 402, base64 header encoding included).
+3. **Discoverability:** Playbook `http_quote_lane_url`; cabinet-match matches include `quote_lane_url`; play-runway step 4 points at quote-lane; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 18.
+4. **Lobby:** Cyan **QUOTE** links on cabinet rows; nav + marquee; play-runway URLs include `quote_lane`.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_quote_lane`, playbook `http_quote_lane_url`, cabinet-match `quote_lane_url`, and live quote-lane JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 16+)
+
+1. **Merge Pass 11–15** — Manual Vercel production deploy (project not Git-linked); ship quote-lane through play-runway stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 15).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 16 — 2026-12-25
+
+### PR #5 / #6 review verification
+
+- Re-checked historical PR #6 threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 15 remain in tree; no new unresolved high-severity gaps.
+
+### Changes made
+
+1. **Security / agent UX:** Exported `preflightPaymentPayload()` in `src/x402.ts` — offline payTo + amount lint using the same rules as `verifyAndSettlePayment` without facilitator or replay ledger I/O.
+2. **Agent revenue UX:** Free `scc_pay_gate` / `GET|POST /scc/pay-gate` — checklist or preflight lint of x402 v2 `PaymentPayload` per cabinet (embeds quote reference, optional `payment_base64`).
+3. **Discoverability:** Playbook `http_pay_gate_url`; cabinet-match `pay_gate_url`; play-runway adds step 5 pay-gate (6-step Continue Screen); agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 19.
+4. **Lobby:** Amber pulsing **GATE** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables gate blink.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_pay_gate`, playbook `http_pay_gate_url`, cabinet-match `pay_gate_url`, and live pay-gate checklist JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 17+)
+
+1. **Merge Pass 11–16** — Manual Vercel production deploy (project not Git-linked); ship pay-gate through quote-lane stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 16).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 17 — 2026-12-26
+
+### PR review verification
+
+- No open enhancement PRs on GitHub; re-checked historical Pass 16 / PR #6 threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 16 remain in tree; no new unresolved high-severity gaps found.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_tap_play` / `GET /scc/tap-play` — per-cabinet fire-button settle blueprints (HTTP curl template, MCP JSON-RPC, A2A message/send) plus x402 retry matrix; optional embedded coin-slot recipes.
+2. **Discoverability:** Playbook `http_tap_play_url`; cabinet-match `tap_play_url`; play-runway 7-step Continue Screen (step 6 tap-play → step 7 settle); agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 20.
+3. **Lobby:** Lime neon **TAP** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables tap glow animation.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_tap_play`, playbook `http_tap_play_url`, cabinet-match `tap_play_url`, and live tap-play JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (66 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 18+)
+
+1. **Merge Pass 11–17** — Manual Vercel production deploy (project not Git-linked); ship tap-play through pay-gate stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 17).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 18 — 2026-12-26
+
+### PR review verification
+
+- GitHub review comments were not reachable from this agent environment (403 on PR APIs). Re-checked historical Pass 16 / PR #6 fixes (idempotency binding, post-settle lock/upsert, lobby SSE) in tree; no new high-severity gaps found.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_prize_ticket` / `GET|POST /scc/prize-ticket` — post-settle victory screen with PAYMENT-RESPONSE decode guide, per-transport victory artifacts, 502/idempotent replay reminders, and optional offline `SettlementReceipt` lint (`payment_response` / `payment_response_base64`).
+2. **Discoverability:** Playbook `http_prize_ticket_url`; cabinet-match `prize_ticket_url`; play-runway 8-step Continue Screen (step 8 prize-ticket after settle); funnel links on coin-slot, quote-lane, pay-gate, tap-play; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 21.
+3. **Lobby:** Magenta striped **PRIZE** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables prize shimmer.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_prize_ticket`, playbook `http_prize_ticket_url`, cabinet-match `prize_ticket_url`, play-runway 8 steps, and live prize-ticket JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 19+)
+
+1. **Merge Pass 11–18** — Manual Vercel production deploy (project not Git-linked); ship prize-ticket through tap-play stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 18).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

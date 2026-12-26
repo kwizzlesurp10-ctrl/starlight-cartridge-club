@@ -1201,6 +1201,10 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
           description:
             "When true, embed live_lobby_snapshot (privacy-safe board) plus stream/poll URLs (default false).",
         },
+        include_spark_meter: {
+          type: "boolean",
+          description: "Include spark-meter v1 price board in the playbook payload (default true).",
+        },
       },
       additionalProperties: false,
     },
@@ -1277,6 +1281,491 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
       cabinets: [],
       totals: { paid_cabinets: 10, min_sparks: 4, max_sparks: 320 },
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00E",
+    displayName: "Neon Cabinet Match",
+    toolName: "scc_cabinet_match",
+    routeSlug: "cabinet-match",
+    a2aSkillId: "scc-cabinet-match",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 2: Cabinet Alley",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Cabinet Match",
+    tags: ["discovery", "free", "routing", "x402", "agents"],
+    description:
+      "Free intent matcher that ranks the 10 paid cabinets by keywords and tags, returning quotes and next-step URLs so agents pick the right x402 play before authorizing USDC.",
+    inWorldFlavour:
+      "The floor attendant points at the cabinet that matches what you whispered under the neon sign.",
+    room402Translation:
+      "Keyword/tag scorer over PAID_STARTER_TOOLS with sample paths and micro-USDC quotes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        intent: {
+          type: "string",
+          description:
+            "Natural-language goal (e.g. redact PII from logs, lint my agent card).",
+        },
+        tags: {
+          type: "array",
+          description: "Optional tag hints (e.g. dlp, quorum, dsse).",
+        },
+        max_results: {
+          type: "integer",
+          description: "Max cabinets to return (1–10, default 3).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        matches: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "matches"],
+    },
+    annotations: {
+      title: "Neon Cabinet Match (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { intent: "scan tool descriptions for prompt injection", max_results: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/cabinet-match/v1",
+      matches: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00F",
+    displayName: "Coin Slot Recipe",
+    toolName: "scc_coin_slot",
+    routeSlug: "coin-slot",
+    a2aSkillId: "scc-coin-slot",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Coin Slot Recipe",
+    tags: ["discovery", "free", "x402", "payments", "agents"],
+    description:
+      "Free per-cabinet payment recipe with HTTP, MCP, and A2A step lists, header names, curl hints, and quoted micro-USDC — use after cabinet-match to sign the right authorization the first time.",
+    inWorldFlavour:
+      "The quarter slot diagram lights up exactly which way to feed the x402 token for your chosen cabinet.",
+    room402Translation:
+      "Transport-specific x402 v2 playbooks for one PAID_STARTER_TOOL with payTo and amount_micro_usd.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint) or route slug.",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        transport: {
+          type: "string",
+          description: "http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        recipes: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "recipes", "pay_to"],
+    },
+    annotations: {
+      title: "Coin Slot Recipe (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/coin-slot/v1",
+      recipes: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00G",
+    displayName: "Continue Screen Runway",
+    toolName: "scc_play_runway",
+    routeSlug: "play-runway",
+    a2aSkillId: "scc-play-runway",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Play Runway",
+    tags: ["discovery", "free", "x402", "onboarding", "agents"],
+    description:
+      "Free per-cabinet Continue Screen: ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps with URLs and optional embedded payment recipes so agents convert to paid x402 with fewer round trips.",
+    inWorldFlavour:
+      "The CRT attract loop freezes on CONTINUE? — every quarter you need, in one neon checklist.",
+    room402Translation:
+      "Funnel map for one PAID_STARTER_TOOL; optional include_recipes embeds scc_coin_slot payloads.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        intent: {
+          type: "string",
+          description:
+            "If tool_name/call_id omitted, pick top cabinet-match result for this intent.",
+        },
+        transport: {
+          type: "string",
+          description: "When include_recipes true: http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Embed scc_coin_slot recipes in response (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        runway_steps: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "runway_steps", "pay_to"],
+    },
+    annotations: {
+      title: "Continue Screen Runway (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", include_recipes: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/play-runway/v1",
+      runway_steps: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00H",
+    displayName: "Quote Lane",
+    toolName: "scc_quote_lane",
+    routeSlug: "quote-lane",
+    a2aSkillId: "scc-quote-lane",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Quote Lane",
+    tags: ["discovery", "free", "x402", "quote", "agents"],
+    description:
+      "Free per-cabinet x402 v2 PAYMENT-REQUIRED preview for HTTP, MCP, and A2A — identical challenge bodies to live 402 without spending USDC or an extra GET round trip.",
+    inWorldFlavour:
+      "The neon price ticker scrolls your exact quarter cost before the coin ever leaves your pocket.",
+    room402Translation:
+      "buildPaymentRequired() snapshot per transport with base64 PAYMENT-REQUIRED header encoding.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint) or route slug.",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name.",
+        },
+        transport: {
+          type: "string",
+          description: "http | mcp | a2a | all (default all).",
+          enum: ["http", "mcp", "a2a", "all"],
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        quotes: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "quotes", "pay_to"],
+    },
+    annotations: {
+      title: "Quote Lane (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/quote-lane/v1",
+      quotes: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00I",
+    displayName: "Pay Gate",
+    toolName: "scc_pay_gate",
+    routeSlug: "pay-gate",
+    a2aSkillId: "scc-pay-gate",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Pay Gate",
+    tags: ["discovery", "free", "x402", "lint", "agents"],
+    description:
+      "Free offline lint of x402 v2 PaymentPayload against a cabinet quote — catches payTo and amount mistakes before facilitator settle (no USDC spent).",
+    inWorldFlavour:
+      "The velvet-rope bouncer squints at your unsigned payload under a blacklight before the quarter drops.",
+    room402Translation:
+      "preflightPaymentPayload() — same PAYTO_MISMATCH and INSUFFICIENT_PAYMENT_AMOUNT rules as verifyAndSettlePayment without ledger or facilitator I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport to lint against (default http).",
+        },
+        payment_payload: {
+          type: "object",
+          description: "Candidate x402 v2 PaymentPayload JSON object.",
+        },
+        payment_base64: {
+          type: "string",
+          description: "Alternative: base64-encoded PaymentPayload (HTTP PAYMENT-SIGNATURE shape).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        ready: { type: ["boolean", "null"] },
+        checks: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Pay Gate (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: {
+      tool_name: "scc_agent_card_lint",
+      transport: "http",
+      payment_payload: {
+        _comment: "Replace with signed x402 v2 PaymentPayload before settle",
+      },
+    },
+    outputExample: {
+      schema: "starlight-cartridge-club/pay-gate/v1",
+      ready: true,
+      checks: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00J",
+    displayName: "Tap Play",
+    toolName: "scc_tap_play",
+    routeSlug: "tap-play",
+    a2aSkillId: "scc-tap-play",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Tap Play",
+    tags: ["discovery", "free", "x402", "agents", "settle"],
+    description:
+      "Free fire-button blueprint — HTTP/MCP/A2A settle request templates, retry matrix, and optional coin-slot recipes after pay-gate lint.",
+    inWorldFlavour:
+      "The arcade FIRE button glows cyan under the marquee — slam it only after the bouncer waves you through.",
+    room402Translation:
+      "Structured tap_requests for each transport; no facilitator I/O until agents POST the paid path.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Transport blueprint (default all).",
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Embed coin-slot recipes (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        tap_requests: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Tap Play (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/tap-play/v1",
+      tap_requests: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00K",
+    displayName: "Prize Ticket",
+    toolName: "scc_prize_ticket",
+    routeSlug: "prize-ticket",
+    a2aSkillId: "scc-prize-ticket",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Prize Ticket",
+    tags: ["discovery", "free", "x402", "agents", "receipt"],
+    description:
+      "Free victory screen — SettlementReceipt schema, PAYMENT-RESPONSE decode guide, post-settle 502 recovery, and optional offline receipt lint.",
+    inWorldFlavour:
+      "The ticket booth spits a thermal strip with your tx hash in Comic Sans neon — frame it before the high-score board updates.",
+    room402Translation:
+      "Documents SettlementReceipt fields and idempotent replay headers without facilitator I/O; optional payment_response lint mirrors pay-gate.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Victory artifact slice (default all).",
+        },
+        payment_response: {
+          type: "object",
+          description: "Decoded SettlementReceipt JSON to offline-lint.",
+        },
+        payment_response_base64: {
+          type: "string",
+          description: "Alternative: base64 PAYMENT-RESPONSE header value.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        valid: { type: ["boolean", "null"] },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Prize Ticket (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/prize-ticket/v1",
+      valid: null,
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
 ];

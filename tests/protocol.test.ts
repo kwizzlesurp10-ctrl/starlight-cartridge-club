@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 14);
+    assert.equal(health.tools_count, 21);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 14);
+    assert.equal((card.skills as unknown[]).length, 21);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -200,6 +200,19 @@ describe("HTTP x402 v2 Wire, GET 402 Crawler, Validation, Replay 409 & Retired P
     });
     assert.equal(idemRes.status, 200);
     assert.equal(idemRes.headers.get("x-payment-idempotent-replay"), "1");
+
+    const wrongIdemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "PAYMENT-SIGNATURE": makeDemoPayment("nonce-valid-after-422", "9000"),
+        "Idempotency-Key": "idem-2",
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(wrongIdemRes.status, 409);
+    const wrongIdemJson = (await wrongIdemRes.json()) as { error: string };
+    assert.equal(wrongIdemJson.error, "IDEMPOTENCY_KEY_MISMATCH");
 
     // 3b. Same spent nonce, identical body, but NO Idempotency-Key -> 409 (no free re-run)
     const noIdemRes = await fetch(`${baseUrl}/scc/prompt-injection-scan`, {
@@ -287,8 +300,12 @@ describe("Agent playbook (Pass 5)", () => {
       schema: string;
       quickstart: { payTo: string; freeTools: string[] };
       directory: { total_paid_cabinets: number; cabinets: unknown[] };
+      spark_meter?: { schema: string; cabinets: unknown[] };
     };
     assert.match(doc.schema, /playbook-fetch/);
+    assert.ok(doc.spark_meter);
+    assert.match(String(doc.spark_meter?.schema), /spark-meter/);
+    assert.equal(doc.spark_meter?.cabinets.length, 10);
     assert.equal(doc.quickstart.payTo.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
     assert.ok(doc.quickstart.freeTools?.includes("scc_playbook_fetch"));
     assert.equal(doc.directory.total_paid_cabinets, 10);
@@ -345,6 +362,114 @@ describe("Agent playbook (Pass 5)", () => {
     };
     assert.match(parsed.schema, /playbook-fetch/);
     assert.match(parsed.live_lobby?.stream_url || "", /high-score-board\/stream/);
+  });
+
+  it("serves GET /scc/cabinet-match with ranked matches", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/cabinet-match?intent=merkle%20receipt&max_results=1`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      matches: Array<{ tool_name: string }>;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/cabinet-match/v1");
+    assert.equal(doc.matches[0]?.tool_name, "scc_receipt_merkle_batch");
+  });
+
+  it("serves GET /scc/coin-slot with payment recipes", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/coin-slot?tool_name=scc_agent_card_lint&transport=http`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      recipes: { http?: { amount_micro_usd: string } };
+      pay_to: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/coin-slot/v1");
+    assert.equal(doc.recipes.http?.amount_micro_usd, "2000");
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/quote-lane with PAYMENT-REQUIRED preview", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/quote-lane?tool_name=scc_agent_card_lint&transport=http`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      quotes: { http?: { amount_micro_usd: string; payment_required_header_base64: string } };
+      pay_to: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/quote-lane/v1");
+    assert.equal(doc.quotes.http?.amount_micro_usd, "2000");
+    assert.ok(doc.quotes.http?.payment_required_header_base64);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/play-runway with Continue Screen steps", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      runway_steps: Array<{ phase: string }>;
+      cabinet: { tool_name: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/play-runway/v1");
+    assert.equal(doc.cabinet.tool_name, "scc_agent_card_lint");
+    assert.equal(doc.runway_steps.length, 8);
+    assert.equal(doc.runway_steps[0]?.phase, "beat_1_attract");
+    assert.equal(doc.runway_steps[4]?.phase, "pay_gate");
+    assert.equal(doc.runway_steps[5]?.phase, "fire_button");
+    assert.equal(doc.runway_steps[7]?.phase, "prize_ticket");
+  });
+
+  it("serves GET /scc/prize-ticket victory screen", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/prize-ticket?tool_name=scc_agent_card_lint&transport=http`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      mode: string;
+      pay_to: string;
+      victory_artifacts: { http?: unknown };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/prize-ticket/v1");
+    assert.equal(doc.mode, "playbook");
+    assert.ok(doc.victory_artifacts.http);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/tap-play fire-button blueprint", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      tap_requests: { http?: { method: string } };
+      pay_to: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/tap-play/v1");
+    assert.equal(doc.tap_requests.http?.method, "POST");
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/pay-gate checklist", async () => {
+    const res = await fetch(`${baseUrl}/scc/pay-gate?tool_name=scc_agent_card_lint`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      mode: string;
+      pay_to: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/pay-gate/v1");
+    assert.equal(doc.mode, "checklist");
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
   it("serves GET /scc/spark-meter with micro-USD quotes", async () => {
@@ -525,12 +650,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 14 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 21 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 14);
+      assert.equal((card.tools as unknown[]).length, 21);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -542,7 +667,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 14);
+    assert.equal(listJson.result.tools.length, 21);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);

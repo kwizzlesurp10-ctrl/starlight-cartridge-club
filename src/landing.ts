@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -434,6 +434,185 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       letter-spacing: .04em;
       box-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
     }
+    a.quote-lane {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #7ef0ff, var(--cyan));
+      padding: .1rem .38rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .66rem;
+      letter-spacing: .05em;
+      box-shadow: 0 0 8px rgba(0, 245, 212, 0.4);
+    }
+    a.pay-gate {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #fff5c2, var(--amber));
+      padding: .1rem .36rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .64rem;
+      letter-spacing: .06em;
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.55);
+      animation: pay-gate-blink 3.2s ease-in-out infinite;
+    }
+    @keyframes pay-gate-blink {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.15); }
+    }
+    a.tap-play {
+      display: inline-block;
+      font-weight: 900;
+      color: var(--bg) !important;
+      background: linear-gradient(180deg, #e8ff9a, #7cfc00);
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .64rem;
+      letter-spacing: .08em;
+      box-shadow: 0 0 12px rgba(124, 252, 0, 0.55);
+      animation: tap-play-glow 2s ease-in-out infinite;
+    }
+    @keyframes tap-play-glow {
+      0%, 100% { box-shadow: 0 0 10px rgba(124, 252, 0, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 18px rgba(0, 245, 212, 0.65); transform: scale(1.03); }
+    }
+    a.prize-ticket {
+      display: inline-block;
+      font-weight: 800;
+      color: #fff !important;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--magenta),
+        var(--magenta) 4px,
+        #ff6eb4 4px,
+        #ff6eb4 8px
+      );
+      padding: .1rem .38rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .62rem;
+      letter-spacing: .07em;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      animation: prize-ticket-shimmer 2.8s ease-in-out infinite;
+    }
+    @keyframes prize-ticket-shimmer {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+    }
+    a.coin-slot {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--cyan) !important;
+      border: 1px solid rgba(0, 245, 212, 0.65);
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .68rem;
+      letter-spacing: .05em;
+      animation: coin-slot-pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes coin-slot-pulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(0, 245, 212, 0.35); }
+      50% { box-shadow: 0 0 14px rgba(255, 42, 133, 0.5); }
+    }
+    a.play-runway {
+      display: inline-block;
+      font-weight: 800;
+      color: #fff !important;
+      background: linear-gradient(180deg, var(--magenta), #9b1455);
+      padding: .1rem .42rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .68rem;
+      letter-spacing: .06em;
+      animation: runway-blink 1.6s ease-in-out infinite;
+    }
+    @keyframes runway-blink {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 42, 133, 0.55); opacity: 1; }
+      50% { box-shadow: 0 0 16px rgba(255, 183, 3, 0.45); opacity: 0.88; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      a.pay-gate { animation: none; }
+      a.tap-play { animation: none; transform: none; }
+      a.prize-ticket { animation: none; filter: none; }
+      a.coin-slot { animation: none; }
+      a.play-runway { animation: none; }
+    }
+    .spark-chip {
+      margin-top: .65rem;
+      font-size: .72rem;
+      padding: .45rem .7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 183, 3, 0.55);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 183, 3, 0.35);
+      letter-spacing: .04em;
+    }
+    .spark-chip a { color: var(--cyan); }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .neon-guide {
+      margin: 1.25rem 0;
+      padding: 1rem 1.1rem;
+      border: 2px solid var(--cyan);
+      border-radius: 10px;
+      background: rgba(0, 245, 212, 0.06);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.15);
+    }
+    .neon-guide h2 {
+      margin: 0 0 .6rem;
+      font-size: 1rem;
+      color: var(--cyan);
+      letter-spacing: .08em;
+    }
+    .neon-guide form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+    .neon-guide input {
+      flex: 1 1 12rem;
+      min-width: 10rem;
+      font: inherit;
+      padding: .45rem .6rem;
+      border-radius: 6px;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+    }
+    .neon-guide button {
+      font: inherit;
+      cursor: pointer;
+      padding: .45rem .85rem;
+      border-radius: 6px;
+      border: 1px solid var(--magenta);
+      background: var(--magenta);
+      color: #fff;
+      font-weight: 700;
+    }
+    .cabinet-bezel h2 {
+      display: inline-block;
+      padding: .35rem .75rem;
+      border: 2px solid var(--magenta);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.35), inset 0 0 12px rgba(0, 245, 212, 0.08);
+      border-radius: 6px;
+      text-shadow: 0 0 10px rgba(255, 42, 133, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -442,7 +621,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ INSERT COIN · FREE PLAYBOOK AT /scc/playbook · SCOUT /scc/directory · x402 v2 BASE USDC · MCP 2025-11-25 · A2A ROOM #402 · 10 LIVE CABINETS · BEAT-1 ATTRACT MODE ★</span>
+      <span>★ QUOTE · PAY GATE · TAP · PRIZE TICKET · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -459,6 +638,9 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <span class="dot" aria-hidden="true"></span>
         <span id="health-chip-text">Polling /health…</span>
       </div>
+      <p id="spark-chip" class="spark-chip" role="status" aria-live="polite" hidden>
+        Loading spark price board…
+      </p>
       <p>10 production-grade dual-purpose agent infrastructure cabinets: free Beat-1 Attract Demos, atomic Spark/Token pricing (<code>1 ⚡ = $0.0005</code> · <code>1 🪙 = 20 ⚡ = $0.01</code>), persisted Ed25519 Room #402 DSSE notary, and full HTTP 402 + Streamable HTTP MCP + A2A v0.3/v1.0 wire parity.</p>
       <div class="links">
         <a href="/.well-known/x402">/.well-known/x402</a>
@@ -469,6 +651,13 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
+        <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
+        <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
+        <a href="/scc/pay-gate?tool_name=scc_agent_card_lint" class="gold">/scc/pay-gate (Gate)</a>
+        <a href="/scc/tap-play?tool_name=scc_agent_card_lint" class="gold">/scc/tap-play (Tap)</a>
+        <a href="/scc/prize-ticket?tool_name=scc_agent_card_lint" class="alt">/scc/prize-ticket (Prize)</a>
+        <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Continue)</a>
+        <a href="/scc/coin-slot?tool_name=scc_agent_card_lint" class="gold">/scc/coin-slot (Recipe)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>
         <a href="/.well-known/agent-quickstart.json">agent-quickstart.json</a>
         <a href="/.well-known/x402-trust.txt">x402-trust.txt</a>
@@ -489,7 +678,18 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       </div>
     </section>
 
-    <h2>Starter Batch — Top 10 Live Cabinets</h2>
+    <section class="neon-guide" aria-labelledby="neon-guide-title">
+      <h2 id="neon-guide-title">🎮 NEON FLOOR GUIDE — MATCH A CABINET</h2>
+      <form action="/scc/cabinet-match" method="get" target="_blank" rel="noopener">
+        <label class="visually-hidden" for="match-intent">What do you need?</label>
+        <input id="match-intent" name="intent" type="search" maxlength="240"
+          placeholder="e.g. redact PII, lint agent card, DSSE sign payload" />
+        <input type="hidden" name="max_results" value="3" />
+        <button type="submit">MATCH ⚡</button>
+      </form>
+    </section>
+
+    <div class="cabinet-bezel"><h2>Starter Batch — Top 10 Live Cabinets</h2></div>
     <table>
       <thead>
         <tr>
@@ -552,6 +752,23 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         .catch(function () {
           chip.classList.add("err");
           text.textContent = "OFFLINE — /health unreachable";
+        });
+
+      var sparkChip = document.getElementById("spark-chip");
+      fetch("/scc/spark-meter", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (m) {
+          var totals = m.totals || {};
+          sparkChip.hidden = false;
+          sparkChip.innerHTML =
+            "⚡ PRICE BOARD · " + (totals.paid_cabinets || 10) + " cabinets · " +
+            (totals.min_sparks || "?") + "–" + (totals.max_sparks || "?") + " sparks · " +
+            "auth <code>" + (totals.min_micro_usd || "?") + "–" + (totals.max_micro_usd || "?") + "</code> micro-USDC · " +
+            '<a href="/scc/spark-meter">full board</a>';
+        })
+        .catch(function () {
+          sparkChip.hidden = false;
+          sparkChip.textContent = "⚡ PRICE BOARD offline — try /scc/spark-meter";
         });
 
       var sfxOn = false;
@@ -705,12 +922,12 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         });
         es.onerror = function () {
           if (typeof EventSource === "undefined") return;
-          if (es.readyState === EventSource.CONNECTING) return;
+          if (streamEvents > 0) return;
           if (pollFallbackTimer) return;
           pollFallbackTimer = window.setTimeout(function () {
             pollFallbackTimer = null;
-            if (es.readyState === EventSource.CLOSED && streamEvents === 0) {
-              es.close();
+            if (streamEvents === 0) {
+              try { es.close(); } catch (e) { /* ignore */ }
               scheduleBoardPoll();
             }
           }, 12000);

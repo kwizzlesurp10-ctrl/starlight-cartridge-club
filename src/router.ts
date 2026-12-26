@@ -337,6 +337,13 @@ export async function handleRequest(
       "/scc/directory",
       "/scc/playbook",
       "/scc/spark-meter",
+      "/scc/cabinet-match",
+      "/scc/coin-slot",
+      "/scc/play-runway",
+      "/scc/quote-lane",
+      "/scc/pay-gate",
+      "/scc/tap-play",
+      "/scc/prize-ticket",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -575,6 +582,277 @@ export async function handleRequest(
     const meterSpec = TOOL_BY_NAME.get("scc_spark_meter")!;
     const out = executeTool(meterSpec, {}, config);
     sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/cabinet-match" && (method === "GET" || method === "POST")) {
+    const matchSpec = TOOL_BY_NAME.get("scc_cabinet_match")!;
+    const tagParam = url.searchParams.get("tags");
+    const tags = tagParam
+      ? tagParam
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : undefined;
+    const maxRaw = url.searchParams.get("max_results");
+    const maxParsed = maxRaw ? Number.parseInt(maxRaw, 10) : undefined;
+    const out = executeTool(
+      matchSpec,
+      {
+        intent: url.searchParams.get("intent") || undefined,
+        tags,
+        max_results: Number.isFinite(maxParsed) ? maxParsed : undefined,
+      },
+      config,
+    );
+    sendJson(res, 200, out);
+    return;
+  }
+
+  if (pathname === "/scc/coin-slot" && (method === "GET" || method === "POST")) {
+    const slotSpec = TOOL_BY_NAME.get("scc_coin_slot")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        slotSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "COIN_SLOT_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid coin-slot request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/play-runway" && (method === "GET" || method === "POST")) {
+    const runwaySpec = TOOL_BY_NAME.get("scc_play_runway")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        runwaySpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          transport,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAY_RUNWAY_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid play-runway request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/quote-lane" && (method === "GET" || method === "POST")) {
+    const laneSpec = TOOL_BY_NAME.get("scc_quote_lane")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        laneSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "QUOTE_LANE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid quote-lane request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/pay-gate" && (method === "GET" || method === "POST")) {
+    const gateSpec = TOOL_BY_NAME.get("scc_pay_gate")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "PAY_GATE_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    try {
+      const out = executeTool(
+        gateSpec,
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a"
+              ? bodyData.transport
+              : transport,
+          payment_payload: bodyData.payment_payload,
+          payment_base64:
+            (typeof bodyData.payment_base64 === "string" ? bodyData.payment_base64 : undefined) ||
+            url.searchParams.get("payment_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PAY_GATE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pay-gate request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/tap-play" && (method === "GET" || method === "POST")) {
+    const tapSpec = TOOL_BY_NAME.get("scc_tap_play")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        tapSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TAP_PLAY_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid tap-play request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/prize-ticket" && (method === "GET" || method === "POST")) {
+    const prizeSpec = TOOL_BY_NAME.get("scc_prize_ticket")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "PRIZE_TICKET_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    try {
+      const out = executeTool(
+        prizeSpec,
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a" ||
+            bodyData.transport === "all"
+              ? bodyData.transport
+              : transport,
+          payment_response: bodyData.payment_response,
+          payment_response_base64:
+            (typeof bodyData.payment_response_base64 === "string"
+              ? bodyData.payment_response_base64
+              : undefined) ||
+            url.searchParams.get("payment_response_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PRIZE_TICKET_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid prize-ticket request.",
+      });
+    }
     return;
   }
 

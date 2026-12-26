@@ -15,7 +15,8 @@
     "test": "node --test tests/*.test.ts",
     "test:verbose": "node --test --test-reporter=spec tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "drill:replay": "node scripts/cross-instance-replay-drill.mjs"
+    "drill:replay": "node scripts/cross-instance-replay-drill.mjs",
+    "deploy:check": "node scripts/deploy-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

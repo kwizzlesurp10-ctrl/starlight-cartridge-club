@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import {
+  bindIdempotencyKeyIfUnset,
   claimSettlementFingerprint,
   clearReplayStore,
   getByFingerprint,
@@ -8,6 +9,7 @@ import {
   releaseSettlementClaim,
   ReplayStoreUnavailableError,
   saveSettled,
+  upsertSettledReceipt,
 } from "../src/replay-store.ts";
 import type { SettlementReceipt } from "../src/replay-store.ts";
 
@@ -143,6 +145,46 @@ describe("replay-store fail-closed Redis reads", () => {
     );
     const retry = await claimSettlementFingerprint("fp-race-read-fail", "digest-x");
     assert.equal(retry.status, "claimed");
+  });
+
+  it("bindIdempotencyKeyIfUnset rejects conflicting keys", async () => {
+    delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+    delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    clearReplayStore();
+    try {
+      memoryRecordSettled("fp-bind", "tx-bind", {
+        fingerprint: "fp-bind",
+        requestDigest: "digest-bind",
+        receipt: sampleReceipt(),
+      });
+      assert.equal(await bindIdempotencyKeyIfUnset("fp-bind", "key-a"), "bound");
+      assert.equal(await bindIdempotencyKeyIfUnset("fp-bind", "key-a"), "already");
+      assert.equal(await bindIdempotencyKeyIfUnset("fp-bind", "key-b"), "mismatch");
+    } finally {
+      process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+      process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+      clearReplayStore();
+    }
+  });
+
+  it("upsertSettledReceipt writes without NX semantics (memory)", async () => {
+    delete process.env.SCC_UPSTASH_REDIS_REST_URL;
+    delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;
+    clearReplayStore();
+    try {
+      const rec = {
+        fingerprint: "fp-upsert",
+        requestDigest: "digest-u",
+        receipt: sampleReceipt(),
+      };
+      assert.equal(await upsertSettledReceipt("fp-upsert", "tx-u", rec), true);
+      const found = await getByFingerprint("fp-upsert");
+      assert.ok(found);
+    } finally {
+      process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+      process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+      clearReplayStore();
+    }
   });
 
   it("memoryRecordSettled makes getByFingerprint see receipt without Redis", async () => {

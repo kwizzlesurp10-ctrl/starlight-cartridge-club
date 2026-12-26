@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Quick production smoke checks (non-destructive GETs).
+ * Usage: BASE_URL=https://starlight-cartridge-club.vercel.app node scripts/deploy-check.mjs
+ */
+const base = (process.env.BASE_URL || "https://starlight-cartridge-club.vercel.app").replace(
+  /\/$/,
+  "",
+);
+
+const PAY_TO = "0x0d25a44f74868ece53b305c97139cf4b62963410";
+
+const paths = [
+  "/health",
+  "/.well-known/agent-quickstart.json",
+  "/scc/spark-meter",
+  "/scc/playbook",
+  "/scc/cabinet-match?intent=dsse&max_results=1",
+  "/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=http",
+  "/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0",
+  "/scc/quote-lane?tool_name=scc_agent_card_lint&transport=http",
+  "/scc/pay-gate?tool_name=scc_agent_card_lint",
+  "/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0",
+  "/scc/prize-ticket?tool_name=scc_agent_card_lint&transport=http",
+];
+
+let failed = 0;
+
+async function checkJson(path, validate) {
+  const url = `${base}${path}`;
+  try {
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) {
+      console.log("FAIL", res.status, path);
+      failed += 1;
+      return;
+    }
+    const body = await res.json();
+    const err = validate(body);
+    if (err) {
+      console.log("FAIL", path, err);
+      failed += 1;
+      return;
+    }
+    console.log("OK", res.status, path);
+  } catch (err) {
+    console.log("FAIL", path, err instanceof Error ? err.message : String(err));
+    failed += 1;
+  }
+}
+
+await checkJson("/health", (h) => {
+  if (!h.ok) return "health.ok not true";
+  if (typeof h.tools_count !== "number") return "missing tools_count";
+  return null;
+});
+
+await checkJson("/.well-known/agent-quickstart.json", (q) => {
+  if (!String(q.payTo || "").toLowerCase().includes(PAY_TO.slice(0, 10))) return "payTo mismatch";
+  if (!q.freeTools?.includes("scc_cabinet_match")) return "missing scc_cabinet_match in freeTools";
+  if (!q.freeTools?.includes("scc_coin_slot")) return "missing scc_coin_slot in freeTools";
+  if (!q.freeTools?.includes("scc_play_runway")) return "missing scc_play_runway in freeTools";
+  if (!q.freeTools?.includes("scc_quote_lane")) return "missing scc_quote_lane in freeTools";
+  if (!q.freeTools?.includes("scc_pay_gate")) return "missing scc_pay_gate in freeTools";
+  if (!q.freeTools?.includes("scc_tap_play")) return "missing scc_tap_play in freeTools";
+  if (!q.freeTools?.includes("scc_prize_ticket")) return "missing scc_prize_ticket in freeTools";
+  if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
+  if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
+  if (!q.discovery?.playRunway) return "missing discovery.playRunway";
+  if (!q.discovery?.quoteLane) return "missing discovery.quoteLane";
+  if (!q.discovery?.payGate) return "missing discovery.payGate";
+  if (!q.discovery?.tapPlay) return "missing discovery.tapPlay";
+  if (!q.discovery?.prizeTicket) return "missing discovery.prizeTicket";
+  return null;
+});
+
+await checkJson("/scc/spark-meter", (m) => {
+  if (m.schema !== "starlight-cartridge-club/spark-meter/v1") return "bad spark-meter schema";
+  if (String(m.pay_to || "").toLowerCase() !== PAY_TO) return "spark-meter pay_to mismatch";
+  return null;
+});
+
+await checkJson("/scc/playbook", (p) => {
+  if (!p.spark_meter?.totals) return "playbook missing embedded spark_meter";
+  if (!p.http_cabinet_match_url) return "playbook missing http_cabinet_match_url";
+  if (!p.http_coin_slot_url) return "playbook missing http_coin_slot_url";
+  if (!p.http_play_runway_url) return "playbook missing http_play_runway_url";
+  if (!p.http_quote_lane_url) return "playbook missing http_quote_lane_url";
+  if (!p.http_pay_gate_url) return "playbook missing http_pay_gate_url";
+  if (!p.http_tap_play_url) return "playbook missing http_tap_play_url";
+  if (!p.http_prize_ticket_url) return "playbook missing http_prize_ticket_url";
+  return null;
+});
+
+await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
+  if (c.schema !== "starlight-cartridge-club/cabinet-match/v1") return "bad cabinet-match schema";
+  if (!Array.isArray(c.matches) || !c.matches.length) return "no matches returned";
+  if (!c.matches[0]?.coin_slot_url) return "match missing coin_slot_url";
+  if (!c.matches[0]?.play_runway_url) return "match missing play_runway_url";
+  if (!c.matches[0]?.quote_lane_url) return "match missing quote_lane_url";
+  if (!c.matches[0]?.pay_gate_url) return "match missing pay_gate_url";
+  if (!c.matches[0]?.tap_play_url) return "match missing tap_play_url";
+  if (!c.matches[0]?.prize_ticket_url) return "match missing prize_ticket_url";
+  return null;
+});
+
+await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=http", (s) => {
+  if (s.schema !== "starlight-cartridge-club/coin-slot/v1") return "bad coin-slot schema";
+  if (String(s.pay_to || "").toLowerCase() !== PAY_TO) return "coin-slot pay_to mismatch";
+  if (!s.recipes?.http) return "missing http recipe";
+  return null;
+});
+
+await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
+  if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
+  if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 8) return "missing runway_steps";
+  return null;
+});
+
+await checkJson("/scc/quote-lane?tool_name=scc_agent_card_lint&transport=http", (q) => {
+  if (q.schema !== "starlight-cartridge-club/quote-lane/v1") return "bad quote-lane schema";
+  if (String(q.pay_to || "").toLowerCase() !== PAY_TO) return "quote-lane pay_to mismatch";
+  if (!q.quotes?.http?.payment_required) return "missing http payment_required quote";
+  return null;
+});
+
+await checkJson("/scc/pay-gate?tool_name=scc_agent_card_lint", (g) => {
+  if (g.schema !== "starlight-cartridge-club/pay-gate/v1") return "bad pay-gate schema";
+  if (String(g.pay_to || "").toLowerCase() !== PAY_TO) return "pay-gate pay_to mismatch";
+  if (g.mode !== "checklist") return "expected checklist mode without payment";
+  return null;
+});
+
+await checkJson("/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0", (t) => {
+  if (t.schema !== "starlight-cartridge-club/tap-play/v1") return "bad tap-play schema";
+  if (String(t.pay_to || "").toLowerCase() !== PAY_TO) return "tap-play pay_to mismatch";
+  if (!t.tap_requests?.http?.curl_template) return "missing http tap template";
+  return null;
+});
+
+await checkJson("/scc/prize-ticket?tool_name=scc_agent_card_lint&transport=http", (p) => {
+  if (p.schema !== "starlight-cartridge-club/prize-ticket/v1") return "bad prize-ticket schema";
+  if (String(p.pay_to || "").toLowerCase() !== PAY_TO) return "prize-ticket pay_to mismatch";
+  if (p.mode !== "playbook") return "expected playbook mode";
+  if (!p.victory_artifacts?.http) return "missing http victory artifacts";
+  return null;
+});
+
+if (failed) process.exit(1);

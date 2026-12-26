@@ -351,6 +351,278 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           responses: { "200": { description: "spark-meter v1 JSON" } },
         },
       },
+      "/scc/cabinet-match": {
+        get: {
+          operationId: "scc_cabinet_match",
+          summary: "Free intent-based cabinet router",
+          description:
+            "Ranks paid cabinets by intent/tags with quotes and next-step URLs. MCP tool scc_cabinet_match.",
+          parameters: [
+            {
+              name: "intent",
+              in: "query",
+              schema: { type: "string" },
+              description: "Natural-language goal for matching",
+            },
+            {
+              name: "tags",
+              in: "query",
+              schema: { type: "string" },
+              description: "Comma-separated tag hints",
+            },
+            {
+              name: "max_results",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 10, default: 3 },
+            },
+          ],
+          responses: { "200": { description: "cabinet-match v1 JSON" } },
+        },
+      },
+      "/scc/coin-slot": {
+        get: {
+          operationId: "scc_coin_slot",
+          summary: "Free per-cabinet x402 payment recipe",
+          description:
+            "HTTP/MCP/A2A step lists, headers, and curl hints for one paid cabinet. MCP tool scc_coin_slot.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name or route slug (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01) — alternative to tool_name",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "coin-slot v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/quote-lane": {
+        get: {
+          operationId: "scc_quote_lane",
+          summary: "Free x402 PAYMENT-REQUIRED preview for one cabinet",
+          description:
+            "Offline x402 v2 quote identical to live 402 challenges for HTTP, MCP, and A2A. MCP tool scc_quote_lane.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01)",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "quote-lane v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/pay-gate": {
+        get: {
+          operationId: "scc_pay_gate_get",
+          summary: "Free pay-gate checklist for one cabinet",
+          description:
+            "GET returns checklist mode; POST (or GET with payment_base64) lints PaymentPayload offline. MCP tool scc_pay_gate.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            {
+              name: "payment_base64",
+              in: "query",
+              schema: { type: "string" },
+              description: "Optional base64 PaymentPayload for preflight lint",
+            },
+          ],
+          responses: {
+            "200": { description: "pay-gate v1 JSON" },
+            "400": { description: "Invalid cabinet or payment" },
+          },
+        },
+        post: {
+          operationId: "scc_pay_gate",
+          summary: "Lint PaymentPayload before settle",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    payment_payload: { type: "object" },
+                    payment_base64: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "pay-gate preflight JSON with ready boolean" },
+            "400": { description: "Invalid request" },
+          },
+        },
+      },
+      "/scc/tap-play": {
+        get: {
+          operationId: "scc_tap_play",
+          summary: "Free fire-button settle blueprint for one cabinet",
+          description:
+            "HTTP/MCP/A2A tap request templates, retry matrix, optional coin-slot recipes. Use after pay-gate reports ready. MCP tool scc_tap_play.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "tap-play v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/prize-ticket": {
+        get: {
+          operationId: "scc_prize_ticket_get",
+          summary: "Free victory screen — post-settle receipt playbook",
+          description:
+            "SettlementReceipt schema, PAYMENT-RESPONSE decode guide, 502 recovery. MCP tool scc_prize_ticket.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "prize-ticket v1 playbook JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+        post: {
+          operationId: "scc_prize_ticket_post",
+          summary: "Offline lint SettlementReceipt after settle",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+                    payment_response: { $ref: "#/components/schemas/SettlementReceipt" },
+                    payment_response_base64: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "prize-ticket lint JSON with valid + checks" },
+            "400": { description: "Invalid request" },
+          },
+        },
+      },
+      "/scc/play-runway": {
+        get: {
+          operationId: "scc_play_runway",
+          summary: "Free Continue Screen — full paid play funnel for one cabinet",
+          description:
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+              description: "Paid tool name (e.g. scc_agent_card_lint)",
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+              description: "Cabinet call id (e.g. SCC-01)",
+            },
+            {
+              name: "intent",
+              in: "query",
+              schema: { type: "string" },
+              description: "Pick top cabinet-match when tool_name/call_id omitted",
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+          ],
+          responses: {
+            "200": { description: "play-runway v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/playbook": {
         get: {
           operationId: "scc_playbook_fetch",
