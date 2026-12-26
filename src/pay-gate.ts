@@ -65,6 +65,7 @@ export function buildPayGate(config: RuntimeConfig, input: PayGateInput): Record
       coin_slot: `${base}/scc/coin-slot?tool_name=${encodeURIComponent(spec.toolName)}`,
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
+      prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       live_http: `${base}${spec.httpPath}`,
     },
     mcp_tool: "scc_pay_gate",

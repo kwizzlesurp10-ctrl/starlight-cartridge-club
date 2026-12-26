@@ -1696,6 +1696,78 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00K",
+    displayName: "Prize Ticket",
+    toolName: "scc_prize_ticket",
+    routeSlug: "prize-ticket",
+    a2aSkillId: "scc-prize-ticket",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Prize Ticket",
+    tags: ["discovery", "free", "x402", "agents", "receipt"],
+    description:
+      "Free victory screen — SettlementReceipt schema, PAYMENT-RESPONSE decode guide, post-settle 502 recovery, and optional offline receipt lint.",
+    inWorldFlavour:
+      "The ticket booth spits a thermal strip with your tx hash in Comic Sans neon — frame it before the high-score board updates.",
+    room402Translation:
+      "Documents SettlementReceipt fields and idempotent replay headers without facilitator I/O; optional payment_response lint mirrors pay-gate.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Victory artifact slice (default all).",
+        },
+        payment_response: {
+          type: "object",
+          description: "Decoded SettlementReceipt JSON to offline-lint.",
+        },
+        payment_response_base64: {
+          type: "string",
+          description: "Alternative: base64 PAYMENT-RESPONSE header value.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        valid: { type: ["boolean", "null"] },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Prize Ticket (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/prize-ticket/v1",
+      valid: null,
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

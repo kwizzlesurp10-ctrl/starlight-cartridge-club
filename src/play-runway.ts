@@ -121,12 +121,22 @@ export function buildPlayRunway(
       note:
         "Never replay a spent signature. Retry same Idempotency-Key after 502 post-settle ledger blips.",
     },
+    {
+      step: 8,
+      phase: "prize_ticket",
+      title: "Collect prize ticket — decode receipt",
+      mcp_tool: "scc_prize_ticket",
+      http: `GET /scc/prize-ticket?tool_name=${spec.toolName}`,
+      url: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free victory screen: PAYMENT-RESPONSE decode, receipt lint, and 502 recovery — POST payment_response after settle.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→7 in order, lint at pay-gate (step 5), copy tap-play (step 6), then settle once.",
+      "PRESS START — agents run steps 1→8 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), then prize-ticket (step 8).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -151,6 +161,7 @@ export function buildPlayRunway(
       quote_lane: `${base}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
+      prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

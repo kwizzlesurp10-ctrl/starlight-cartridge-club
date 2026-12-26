@@ -11,6 +11,7 @@ import { buildCoinSlot, type CoinSlotTransport } from "../coin-slot.ts";
 import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
 import { buildPayGate, type PayGateTransport } from "../pay-gate.ts";
 import { buildTapPlay, type TapPlayTransport } from "../tap-play.ts";
+import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
@@ -136,6 +137,7 @@ export async function executePlaybookFetch(
     http_quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane`,
     http_pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate`,
     http_tap_play_url: `${config.publicBaseUrl}/scc/tap-play`,
+    http_prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -324,6 +326,26 @@ export function executeTool(
         call_id: typeof args.call_id === "string" ? args.call_id : undefined,
         transport,
         include_recipes: args.include_recipes === false ? false : undefined,
+      });
+    }
+    case "scc_prize_ticket": {
+      const transportRaw = args.transport;
+      const transport: PrizeTicketTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildPrizeTicket(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+        payment_response: args.payment_response,
+        payment_response_base64:
+          typeof args.payment_response_base64 === "string"
+            ? args.payment_response_base64
+            : undefined,
       });
     }
     default:

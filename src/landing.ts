@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -480,6 +480,29 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { box-shadow: 0 0 10px rgba(124, 252, 0, 0.45); transform: scale(1); }
       50% { box-shadow: 0 0 18px rgba(0, 245, 212, 0.65); transform: scale(1.03); }
     }
+    a.prize-ticket {
+      display: inline-block;
+      font-weight: 800;
+      color: #fff !important;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--magenta),
+        var(--magenta) 4px,
+        #ff6eb4 4px,
+        #ff6eb4 8px
+      );
+      padding: .1rem .38rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .62rem;
+      letter-spacing: .07em;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      animation: prize-ticket-shimmer 2.8s ease-in-out infinite;
+    }
+    @keyframes prize-ticket-shimmer {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+    }
     a.coin-slot {
       display: inline-block;
       font-weight: 700;
@@ -515,6 +538,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
     @media (prefers-reduced-motion: reduce) {
       a.pay-gate { animation: none; }
       a.tap-play { animation: none; transform: none; }
+      a.prize-ticket { animation: none; filter: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
     }
@@ -597,7 +621,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ QUOTE · PAY GATE · TAP PLAY · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
+      <span>★ QUOTE · PAY GATE · TAP · PRIZE TICKET · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -631,6 +655,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
         <a href="/scc/pay-gate?tool_name=scc_agent_card_lint" class="gold">/scc/pay-gate (Gate)</a>
         <a href="/scc/tap-play?tool_name=scc_agent_card_lint" class="gold">/scc/tap-play (Tap)</a>
+        <a href="/scc/prize-ticket?tool_name=scc_agent_card_lint" class="alt">/scc/prize-ticket (Prize)</a>
         <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Continue)</a>
         <a href="/scc/coin-slot?tool_name=scc_agent_card_lint" class="gold">/scc/coin-slot (Recipe)</a>
         <a href="/.well-known/openapi.json">openapi.json</a>

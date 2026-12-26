@@ -535,12 +535,58 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/prize-ticket": {
+        get: {
+          operationId: "scc_prize_ticket_get",
+          summary: "Free victory screen — post-settle receipt playbook",
+          description:
+            "SettlementReceipt schema, PAYMENT-RESPONSE decode guide, 502 recovery. MCP tool scc_prize_ticket.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "prize-ticket v1 playbook JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+        post: {
+          operationId: "scc_prize_ticket_post",
+          summary: "Offline lint SettlementReceipt after settle",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+                    payment_response: { $ref: "#/components/schemas/SettlementReceipt" },
+                    payment_response_base64: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "prize-ticket lint JSON with valid + checks" },
+            "400": { description: "Invalid request" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

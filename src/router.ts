@@ -343,6 +343,7 @@ export async function handleRequest(
       "/scc/quote-lane",
       "/scc/pay-gate",
       "/scc/tap-play",
+      "/scc/prize-ticket",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -787,6 +788,69 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "TAP_PLAY_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid tap-play request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/prize-ticket" && (method === "GET" || method === "POST")) {
+    const prizeSpec = TOOL_BY_NAME.get("scc_prize_ticket")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "PRIZE_TICKET_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    try {
+      const out = executeTool(
+        prizeSpec,
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a" ||
+            bodyData.transport === "all"
+              ? bodyData.transport
+              : transport,
+          payment_response: bodyData.payment_response,
+          payment_response_base64:
+            (typeof bodyData.payment_response_base64 === "string"
+              ? bodyData.payment_response_base64
+              : undefined) ||
+            url.searchParams.get("payment_response_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PRIZE_TICKET_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid prize-ticket request.",
       });
     }
     return;
