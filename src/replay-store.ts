@@ -64,6 +64,24 @@ end
 return 0
 `.trim();
 
+/** Atomic idempotency-key bind on fingerprint record (cross-instance safe when Upstash is configured). */
+const BIND_IDEM_LUA = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return {-1, ''} end
+local rec = cjson.decode(raw)
+if rec.idempotencyKey then
+  if rec.idempotencyKey == ARGV[1] then return {1, raw} end
+  return {2, ''}
+end
+rec.idempotencyKey = ARGV[1]
+local encoded = cjson.encode(rec)
+redis.call('SET', KEYS[1], encoded, 'EX', tonumber(ARGV[2]))
+if #KEYS >= 2 and KEYS[2] ~= nil and KEYS[2] ~= '' then
+  redis.call('SET', KEYS[2], encoded, 'EX', tonumber(ARGV[2]))
+end
+return {0, encoded}
+`.trim();
+
 function redisConfig(): { url: string; token: string } | null {
   const url = process.env.SCC_UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.SCC_UPSTASH_REDIS_REST_TOKEN?.trim();
@@ -296,6 +314,26 @@ export async function upsertSettledReceipt(
 
 export type BindIdempotencyKeyResult = "bound" | "already" | "mismatch" | "not_found";
 
+export function getIdempotencyBindBackend(): string {
+  return redisConfig() ? "memory+atomic_redis" : "memory";
+}
+
+function txKeyForFingerprint(fingerprint: string): string | undefined {
+  for (const [txK, v] of memoryByTxKey.entries()) {
+    if (v.fingerprint === fingerprint) return txK;
+  }
+  return undefined;
+}
+
+function applyRecordToMemory(fingerprint: string, record: SettledRecord): void {
+  memoryByFingerprint.set(fingerprint, record);
+  for (const [txK, v] of memoryByTxKey.entries()) {
+    if (v.fingerprint === fingerprint) {
+      memoryByTxKey.set(txK, record);
+    }
+  }
+}
+
 /** Bind idempotency key on first outputless recovery retry; reject conflicting keys. */
 export async function bindIdempotencyKeyIfUnset(
   fingerprint: string,
@@ -333,18 +371,26 @@ export async function bindIdempotencyKeyIfUnset(
   if (!redis) return "bound";
 
   try {
-    const fpKey = redisPathSegment(`${KEY_PREFIX}fp:${fingerprint}`);
-    await redisRequest(
-      redis,
-      `/set/${fpKey}/${redisPathSegment(serializeRecord(next))}?EX=${TTL_SECONDS}`,
-    );
-    for (const [txK, v] of memoryByTxKey.entries()) {
-      if (v.fingerprint === fingerprint) {
-        const txRedisKey = redisPathSegment(`${KEY_PREFIX}tx:${txK}`);
-        await redisRequest(
-          redis,
-          `/set/${txRedisKey}/${redisPathSegment(serializeRecord(next))}?EX=${TTL_SECONDS}`,
-        );
+    const fpKey = `${KEY_PREFIX}fp:${fingerprint}`;
+    const txK = txKeyForFingerprint(fingerprint);
+    const txRedisKey = txK ? `${KEY_PREFIX}tx:${txK}` : "";
+    const evalCmd = txRedisKey
+      ? ["EVAL", BIND_IDEM_LUA, "2", fpKey, txRedisKey, trimmed, String(TTL_SECONDS)]
+      : ["EVAL", BIND_IDEM_LUA, "1", fpKey, trimmed, String(TTL_SECONDS)];
+    const result = (await redisCommand(redis, evalCmd)) as [number, string] | number[];
+
+    const code = Array.isArray(result) ? Number(result[0]) : -3;
+    const encoded = Array.isArray(result) && typeof result[1] === "string" ? result[1] : "";
+
+    if (code === 2) return "mismatch";
+    if (code === -1) return "not_found";
+    if (code === 1) return "already";
+
+    if (code === 0 && encoded) {
+      const parsed = parseRecord(encoded);
+      if (parsed) {
+        applyRecordToMemory(fingerprint, parsed);
+        return "bound";
       }
     }
   } catch {

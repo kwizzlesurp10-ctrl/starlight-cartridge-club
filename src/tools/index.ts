@@ -14,6 +14,7 @@ import { buildTapPlay, type TapPlayTransport } from "../tap-play.ts";
 import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts";
 import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
 import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
+import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
@@ -142,6 +143,7 @@ export async function executePlaybookFetch(
     http_prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket`,
     http_bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage`,
     http_insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue`,
+    http_replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -389,6 +391,21 @@ export function executeTool(
         include_recipes: args.include_recipes === false ? false : undefined,
       };
       return buildInsertContinue(runtimeConfig ?? getConfig(), input);
+    }
+    case "scc_replay_shield": {
+      const transportRaw = args.transport;
+      const transport: ReplayShieldInput["transport"] =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildReplayShield(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+      });
     }
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);

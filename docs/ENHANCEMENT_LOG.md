@@ -646,4 +646,38 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 21 — 2026-12-26
+
+### PR review verification
+
+- No open enhancement PRs; re-checked closed PR #7 review threads (A2A taskId idempotency, replay output preserve, idempotency binding). Fixes through Pass 20 remain in tree; no new unresolved high-severity gaps.
+
+### Review / security fixes
+
+1. **Atomic Redis idempotency bind (Codex P2):** `bindIdempotencyKeyIfUnset` uses Lua `cjson` merge on the fingerprint record (and tx mirror key) so cross-instance outputless recovery binds `Idempotency-Key` atomically when `SCC_UPSTASH_*` is set; `/health` exposes `idempotency_bind`.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_replay_shield` / `GET /scc/replay-shield` — per-cabinet REPLAY SHIELD idempotency coach (409/502 retry matrix, transport header rules, pre-tap checklist) before fire-button settle.
+2. **Discoverability:** Playbook `http_replay_shield_url`; cabinet-match `replay_shield_url`; play-runway 11-step Continue Screen (step 6 replay-shield); funnel links on tap-play, prize-ticket, bonus-stage; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 24.
+3. **Lobby:** Indigo neon **SHIELD** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables shield flicker.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_replay_shield`, playbook `http_replay_shield_url`, cabinet-match `replay_shield_url`, play-runway 11 steps, and live replay-shield JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 22+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–21 (replay-shield through insert-continue stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 21).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

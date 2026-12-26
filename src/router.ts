@@ -34,6 +34,7 @@ import {
   cacheSettledOutput,
   decodePaymentHeader,
   encodeBase64Json,
+  getIdempotencyBindBackend,
   getReplayLedgerBackend,
   verifyAndSettlePayment,
 } from "./x402.ts";
@@ -253,6 +254,7 @@ export async function handleRequest(
       facilitator_url: config.facilitatorUrl,
       demo_mode: config.demoMode,
       replay_ledger: getReplayLedgerBackend(),
+      idempotency_bind: getIdempotencyBindBackend(),
       tools_count: ALL_TOOLS.length,
       paid_tools_count: PAID_STARTER_TOOLS.length,
       room402_ed25519_key_id: edKey.keyId,
@@ -346,6 +348,7 @@ export async function handleRequest(
       "/scc/prize-ticket",
       "/scc/bonus-stage",
       "/scc/insert-continue",
+      "/scc/replay-shield",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -879,6 +882,36 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "BONUS_STAGE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid bonus-stage request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/replay-shield" && (method === "GET" || method === "POST")) {
+    const shieldSpec = TOOL_BY_NAME.get("scc_replay_shield")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        shieldSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "REPLAY_SHIELD_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid replay-shield request.",
       });
     }
     return;

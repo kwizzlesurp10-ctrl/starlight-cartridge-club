@@ -103,16 +103,26 @@ export function buildPlayRunway(
     },
     {
       step: 6,
+      phase: "replay_shield",
+      title: "Replay shield — idempotency armor",
+      mcp_tool: "scc_replay_shield",
+      http: `GET /scc/replay-shield?tool_name=${spec.toolName}`,
+      url: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free fleet-wide idempotency coach — read before tap; atomic Redis bind when Upstash is live.",
+    },
+    {
+      step: 7,
       phase: "fire_button",
       title: "Tap play — fire-button blueprint",
       mcp_tool: "scc_tap_play",
       http: `GET /scc/tap-play?tool_name=${spec.toolName}`,
       url: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       note:
-        "Free copy-paste HTTP/MCP/A2A settle templates + retry matrix — no USDC until step 7.",
+        "Free copy-paste HTTP/MCP/A2A settle templates + retry matrix — no USDC until step 8.",
     },
     {
-      step: 7,
+      step: 8,
       phase: "settle",
       title: "Insert coin — settle once",
       http: `POST ${spec.httpPath}`,
@@ -122,7 +132,7 @@ export function buildPlayRunway(
         "Never replay a spent signature. Retry same Idempotency-Key after 502 post-settle ledger blips.",
     },
     {
-      step: 8,
+      step: 9,
       phase: "prize_ticket",
       title: "Collect prize ticket — decode receipt",
       mcp_tool: "scc_prize_ticket",
@@ -132,7 +142,7 @@ export function buildPlayRunway(
         "Free victory screen: PAYMENT-RESPONSE decode, receipt lint, and 502 recovery — POST payment_response after settle.",
     },
     {
-      step: 9,
+      step: 10,
       phase: "bonus_stage",
       title: "BONUS STAGE — chain the next cabinet",
       mcp_tool: "scc_bonus_stage",
@@ -142,7 +152,7 @@ export function buildPlayRunway(
         "Free cross-sell ranker — related cabinets with play-runway URLs for the next x402 insert-coin.",
     },
     {
-      step: 10,
+      step: 11,
       phase: "insert_continue",
       title: "INSERT COIN TO CONTINUE — armed next runway",
       mcp_tool: "scc_insert_continue",
@@ -156,7 +166,7 @@ export function buildPlayRunway(
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→10 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), prize-ticket (step 8), bonus-stage (step 9), insert-continue (step 10).",
+      "PRESS START — agents run steps 1→11 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -180,6 +190,7 @@ export function buildPlayRunway(
       spark_meter: `${base}/scc/spark-meter`,
       quote_lane: `${base}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
+      replay_shield: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,

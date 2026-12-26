@@ -6,6 +6,7 @@ import {
   claimSettlementFingerprint,
   clearReplayStore as clearReplayStoreImpl,
   extendSettlementLock,
+  getIdempotencyBindBackend as replayIdempotencyBindBackend,
   getByFingerprint,
   getByTxKey,
   memoryRecordSettled,
@@ -145,6 +146,10 @@ export async function cacheSettledOutput(
 
 export function getReplayLedgerBackend(): string {
   return replayStoreBackend();
+}
+
+export function getIdempotencyBindBackend(): string {
+  return replayIdempotencyBindBackend();
 }
 
 export function buildPaymentRequired(opts: {

@@ -108,6 +108,7 @@ export function buildBonusStage(
       "After settle: GET /scc/prize-ticket then GET /scc/insert-continue for one-shot next runway",
     ],
     funnel: {
+      replay_shield: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(source.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(source.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(source.toolName)}`,
       cabinet_match: `${base}/scc/cabinet-match`,

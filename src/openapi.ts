@@ -603,6 +603,27 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/replay-shield": {
+        get: {
+          operationId: "scc_replay_shield",
+          summary: "Free REPLAY SHIELD — idempotency coach before tap-play",
+          description:
+            "Per-cabinet 409/502 retry matrix and Idempotency-Key rules; documents fleet atomic bind when Upstash is configured. MCP tool scc_replay_shield.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "replay-shield v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/insert-continue": {
         get: {
           operationId: "scc_insert_continue",
@@ -647,7 +668,7 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket → bonus-stage → insert-continue steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → replay-shield → tap → settle → prize-ticket → bonus-stage → insert-continue steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

@@ -1922,6 +1922,69 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00N",
+    displayName: "Replay Shield",
+    toolName: "scc_replay_shield",
+    routeSlug: "replay-shield",
+    a2aSkillId: "scc-replay-shield",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Replay Shield",
+    tags: ["discovery", "free", "x402", "agents", "idempotency", "security"],
+    description:
+      "Free REPLAY SHIELD — per-cabinet idempotency coach with 409/502 retry matrix and fleet-wide atomic bind notes before fire-button settle.",
+    inWorldFlavour:
+      "A force-field bezel flashes around the coin slot — INSERT COIN only once, kid.",
+    room402Translation:
+      "Zero facilitator I/O; documents Idempotency-Key / taskId rules and replay ledger behavior for autonomous agents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you plan to settle (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Header/meta slice for idempotency rules (default all).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        payment_retry_matrix: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Replay Shield (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/replay-shield/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

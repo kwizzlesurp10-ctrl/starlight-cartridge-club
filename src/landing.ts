@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -520,6 +520,23 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { box-shadow: 0 0 10px rgba(255, 183, 3, 0.55); transform: scale(1); }
       50% { box-shadow: 0 0 20px rgba(255, 42, 133, 0.65); transform: scale(1.04); }
     }
+    a.replay-shield {
+      display: inline-block;
+      font-weight: 800;
+      color: #e8f4ff !important;
+      background: linear-gradient(135deg, #1a237e, #3949ab);
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .58rem;
+      letter-spacing: .08em;
+      border: 1px solid rgba(121, 134, 203, 0.75);
+      animation: replay-shield-flicker 2.2s ease-in-out infinite;
+    }
+    @keyframes replay-shield-flicker {
+      0%, 100% { box-shadow: 0 0 10px rgba(121, 134, 203, 0.55); }
+      50% { box-shadow: 0 0 18px rgba(0, 245, 212, 0.65); }
+    }
     a.insert-continue {
       display: inline-block;
       font-weight: 800;
@@ -575,6 +592,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       a.prize-ticket { animation: none; filter: none; }
       a.bonus-stage { animation: none; transform: none; }
       a.insert-continue { animation: none; }
+      a.replay-shield { animation: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
     }
@@ -657,7 +675,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ QUOTE · TAP · PRIZE · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
+      <span>★ QUOTE · SHIELD · TAP · PRIZE · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -690,6 +708,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
         <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
         <a href="/scc/pay-gate?tool_name=scc_agent_card_lint" class="gold">/scc/pay-gate (Gate)</a>
+        <a href="/scc/replay-shield?tool_name=scc_agent_card_lint" class="gold">/scc/replay-shield (Shield)</a>
         <a href="/scc/tap-play?tool_name=scc_agent_card_lint" class="gold">/scc/tap-play (Tap)</a>
         <a href="/scc/prize-ticket?tool_name=scc_agent_card_lint" class="alt">/scc/prize-ticket (Prize)</a>
         <a href="/scc/bonus-stage?tool_name=scc_agent_card_lint" class="gold">/scc/bonus-stage (Bonus)</a>

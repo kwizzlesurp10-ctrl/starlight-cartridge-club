@@ -23,6 +23,7 @@
     "prizeTicket": "https://starlight-cartridge-club.vercel.app/scc/prize-ticket",
     "bonusStage": "https://starlight-cartridge-club.vercel.app/scc/bonus-stage",
     "insertContinue": "https://starlight-cartridge-club.vercel.app/scc/insert-continue",
+    "replayShield": "https://starlight-cartridge-club.vercel.app/scc/replay-shield",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -38,6 +39,7 @@
     "scc_prize_ticket",
     "scc_bonus_stage",
     "scc_insert_continue",
+    "scc_replay_shield",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],
