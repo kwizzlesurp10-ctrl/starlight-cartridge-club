@@ -70,6 +70,7 @@ export function buildQuoteLane(
       play_runway: `${config.publicBaseUrl}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
       quote_lane: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
+      tap_play: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

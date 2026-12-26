@@ -131,6 +131,7 @@ export function buildCoinSlot(
       cabinet_match: `${config.publicBaseUrl}/scc/cabinet-match`,
       quote_lane: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
+      tap_play: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo_sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

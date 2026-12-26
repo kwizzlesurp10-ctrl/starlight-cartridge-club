@@ -1628,6 +1628,74 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00J",
+    displayName: "Tap Play",
+    toolName: "scc_tap_play",
+    routeSlug: "tap-play",
+    a2aSkillId: "scc-tap-play",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Tap Play",
+    tags: ["discovery", "free", "x402", "agents", "settle"],
+    description:
+      "Free fire-button blueprint — HTTP/MCP/A2A settle request templates, retry matrix, and optional coin-slot recipes after pay-gate lint.",
+    inWorldFlavour:
+      "The arcade FIRE button glows cyan under the marquee — slam it only after the bouncer waves you through.",
+    room402Translation:
+      "Structured tap_requests for each transport; no facilitator I/O until agents POST the paid path.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool name (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Transport blueprint (default all).",
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Embed coin-slot recipes (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        tap_requests: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Tap Play (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/tap-play/v1",
+      tap_requests: {},
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

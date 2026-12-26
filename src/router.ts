@@ -342,6 +342,7 @@ export async function handleRequest(
       "/scc/play-runway",
       "/scc/quote-lane",
       "/scc/pay-gate",
+      "/scc/tap-play",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -753,6 +754,39 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "PAY_GATE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid pay-gate request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/tap-play" && (method === "GET" || method === "POST")) {
+    const tapSpec = TOOL_BY_NAME.get("scc_tap_play")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        tapSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TAP_PLAY_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid tap-play request.",
       });
     }
     return;

@@ -501,12 +501,46 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/tap-play": {
+        get: {
+          operationId: "scc_tap_play",
+          summary: "Free fire-button settle blueprint for one cabinet",
+          description:
+            "HTTP/MCP/A2A tap request templates, retry matrix, optional coin-slot recipes. Use after pay-gate reports ready. MCP tool scc_tap_play.",
+          parameters: [
+            {
+              name: "tool_name",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "call_id",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "tap-play v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → settle steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

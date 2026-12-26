@@ -20,6 +20,7 @@ const paths = [
   "/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0",
   "/scc/quote-lane?tool_name=scc_agent_card_lint&transport=http",
   "/scc/pay-gate?tool_name=scc_agent_card_lint",
+  "/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0",
 ];
 
 let failed = 0;
@@ -60,11 +61,13 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_play_runway")) return "missing scc_play_runway in freeTools";
   if (!q.freeTools?.includes("scc_quote_lane")) return "missing scc_quote_lane in freeTools";
   if (!q.freeTools?.includes("scc_pay_gate")) return "missing scc_pay_gate in freeTools";
+  if (!q.freeTools?.includes("scc_tap_play")) return "missing scc_tap_play in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
   if (!q.discovery?.quoteLane) return "missing discovery.quoteLane";
   if (!q.discovery?.payGate) return "missing discovery.payGate";
+  if (!q.discovery?.tapPlay) return "missing discovery.tapPlay";
   return null;
 });
 
@@ -81,6 +84,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_play_runway_url) return "playbook missing http_play_runway_url";
   if (!p.http_quote_lane_url) return "playbook missing http_quote_lane_url";
   if (!p.http_pay_gate_url) return "playbook missing http_pay_gate_url";
+  if (!p.http_tap_play_url) return "playbook missing http_tap_play_url";
   return null;
 });
 
@@ -91,6 +95,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.play_runway_url) return "match missing play_runway_url";
   if (!c.matches[0]?.quote_lane_url) return "match missing quote_lane_url";
   if (!c.matches[0]?.pay_gate_url) return "match missing pay_gate_url";
+  if (!c.matches[0]?.tap_play_url) return "match missing tap_play_url";
   return null;
 });
 
@@ -104,7 +109,7 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 6) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 7) return "missing runway_steps";
   return null;
 });
 
@@ -119,6 +124,13 @@ await checkJson("/scc/pay-gate?tool_name=scc_agent_card_lint", (g) => {
   if (g.schema !== "starlight-cartridge-club/pay-gate/v1") return "bad pay-gate schema";
   if (String(g.pay_to || "").toLowerCase() !== PAY_TO) return "pay-gate pay_to mismatch";
   if (g.mode !== "checklist") return "expected checklist mode without payment";
+  return null;
+});
+
+await checkJson("/scc/tap-play?tool_name=scc_agent_card_lint&include_recipes=0", (t) => {
+  if (t.schema !== "starlight-cartridge-club/tap-play/v1") return "bad tap-play schema";
+  if (String(t.pay_to || "").toLowerCase() !== PAY_TO) return "tap-play pay_to mismatch";
+  if (!t.tap_requests?.http?.curl_template) return "missing http tap template";
   return null;
 });
 

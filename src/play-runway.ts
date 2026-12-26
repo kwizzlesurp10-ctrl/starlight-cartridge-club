@@ -103,6 +103,16 @@ export function buildPlayRunway(
     },
     {
       step: 6,
+      phase: "fire_button",
+      title: "Tap play — fire-button blueprint",
+      mcp_tool: "scc_tap_play",
+      http: `GET /scc/tap-play?tool_name=${spec.toolName}`,
+      url: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free copy-paste HTTP/MCP/A2A settle templates + retry matrix — no USDC until step 7.",
+    },
+    {
+      step: 7,
       phase: "settle",
       title: "Insert coin — settle once",
       http: `POST ${spec.httpPath}`,
@@ -115,7 +125,8 @@ export function buildPlayRunway(
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
-    continue_screen: "PRESS START — agents run steps 1→6 in order, lint at pay-gate (step 5), then settle once.",
+    continue_screen:
+      "PRESS START — agents run steps 1→7 in order, lint at pay-gate (step 5), copy tap-play (step 6), then settle once.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -139,6 +150,7 @@ export function buildPlayRunway(
       spark_meter: `${base}/scc/spark-meter`,
       quote_lane: `${base}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
+      tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

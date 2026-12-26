@@ -169,6 +169,7 @@ export function buildCabinetMatch(
       `Beat-1 demo: GET ${s.spec.samplePath}`,
       `Quote: GET /scc/quote-lane?tool_name=${s.spec.toolName} (or GET ${s.spec.httpPath} → 402)`,
       `Lint: POST /scc/pay-gate with signed PaymentPayload before settle`,
+      `Blueprint: GET /scc/tap-play?tool_name=${s.spec.toolName}`,
       `Pay: POST ${s.spec.httpPath} with PAYMENT-SIGNATURE + Idempotency-Key`,
       `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
@@ -176,6 +177,7 @@ export function buildCabinetMatch(
     play_runway_url: `${config.publicBaseUrl}/scc/play-runway?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     quote_lane_url: `${config.publicBaseUrl}/scc/quote-lane?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    tap_play_url: `${config.publicBaseUrl}/scc/tap-play?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

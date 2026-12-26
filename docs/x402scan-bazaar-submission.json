@@ -62,6 +62,7 @@
     "Pass 13: free scc_coin_slot per-cabinet HTTP/MCP/A2A payment recipes; lobby COIN SLOT links; cabinet-match embeds coin_slot_url; deploy:check covers coin-slot.",
     "Pass 14: free scc_play_runway Continue Screen funnel (demo→settle); lobby RUNWAY links; cabinet-match play_runway_url; deploy:check covers play-runway.",
     "Pass 15: free scc_quote_lane offline PAYMENT-REQUIRED previews; shared cabinet resolver; lobby QUOTE links; deploy:check covers quote-lane.",
-    "Pass 16: free scc_pay_gate offline PaymentPayload lint (preflightPaymentPayload); play-runway step 5 pay-gate; lobby GATE links; deploy:check covers pay-gate."
+    "Pass 16: free scc_pay_gate offline PaymentPayload lint (preflightPaymentPayload); play-runway step 5 pay-gate; lobby GATE links; deploy:check covers pay-gate.",
+    "Pass 17: free scc_tap_play fire-button settle blueprints (HTTP/MCP/A2A + retry matrix); play-runway 7-step funnel; lobby TAP links; deploy:check covers tap-play."
   ]
 }

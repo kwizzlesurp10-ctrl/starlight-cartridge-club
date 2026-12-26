@@ -520,4 +520,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 17 — 2026-12-26
+
+### PR review verification
+
+- No open enhancement PRs on GitHub; re-checked historical Pass 16 / PR #6 threads (idempotency binding, post-settle lock/upsert, lobby SSE). Fixes through Pass 16 remain in tree; no new unresolved high-severity gaps found.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_tap_play` / `GET /scc/tap-play` — per-cabinet fire-button settle blueprints (HTTP curl template, MCP JSON-RPC, A2A message/send) plus x402 retry matrix; optional embedded coin-slot recipes.
+2. **Discoverability:** Playbook `http_tap_play_url`; cabinet-match `tap_play_url`; play-runway 7-step Continue Screen (step 6 tap-play → step 7 settle); agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 20.
+3. **Lobby:** Lime neon **TAP** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables tap glow animation.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_tap_play`, playbook `http_tap_play_url`, cabinet-match `tap_play_url`, and live tap-play JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (66 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 18+)
+
+1. **Merge Pass 11–17** — Manual Vercel production deploy (project not Git-linked); ship tap-play through pay-gate stack.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 17).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*
