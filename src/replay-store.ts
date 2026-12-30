@@ -356,19 +356,19 @@ export async function bindIdempotencyKeyIfUnset(
     return rec.idempotencyKey === trimmed ? "already" : "mismatch";
   }
 
-  const next: SettledRecord = preserveCachedOutput(fingerprint, {
-    ...rec,
-    idempotencyKey: trimmed,
-  });
-  memoryByFingerprint.set(fingerprint, next);
-  for (const [txK, v] of memoryByTxKey.entries()) {
-    if (v.fingerprint === fingerprint) {
-      memoryByTxKey.set(txK, next);
-    }
-  }
+  const bindInMemory = (): void => {
+    const next = preserveCachedOutput(fingerprint, {
+      ...rec,
+      idempotencyKey: trimmed,
+    });
+    applyRecordToMemory(fingerprint, next);
+  };
 
   const redis = redisConfig();
-  if (!redis) return "bound";
+  if (!redis) {
+    bindInMemory();
+    return "bound";
+  }
 
   try {
     const fpKey = `${KEY_PREFIX}fp:${fingerprint}`;
@@ -384,19 +384,17 @@ export async function bindIdempotencyKeyIfUnset(
 
     if (code === 2) return "mismatch";
     if (code === -1) return "not_found";
-    if (code === 1) return "already";
-
-    if (code === 0 && encoded) {
-      const parsed = parseRecord(encoded);
-      if (parsed) {
-        applyRecordToMemory(fingerprint, parsed);
-        return "bound";
-      }
+    if (code === 1 || code === 0) {
+      if (code === 0 && !encoded) return "not_found";
+      bindInMemory();
+      return code === 1 ? "already" : "bound";
     }
   } catch {
     /* memory bind on this instance is enough for same-instance retries */
+    bindInMemory();
+    return "bound";
   }
-  return "bound";
+  return "not_found";
 }
 
 async function readFingerprintFromRedis(

@@ -52,7 +52,7 @@ export async function buildScoreChalk(
       amount_micro_usd: e.amountMicroUsd,
       transport: e.transport,
       settled_at: e.settledAt,
-      is_yours: e.toolName === spec.toolName,
+      matches_requested_cabinet: e.toolName === spec.toolName,
     }));
   }
 
@@ -109,6 +109,8 @@ export async function buildScoreChalk(
           hot_rank_in_sample: hotRank,
           hot_play_count_in_sample: hotPlayCount,
           recent_entries_sample: recentSample,
+          snapshot_note:
+            "Feed rows are privacy-safe aggregates — matches_requested_cabinet is tool_name equality only, not proof your wallet settled.",
         }
       : undefined,
     funnel: {

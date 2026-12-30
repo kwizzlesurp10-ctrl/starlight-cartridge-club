@@ -147,6 +147,44 @@ describe("replay-store fail-closed Redis reads", () => {
     assert.equal(retry.status, "claimed");
   });
 
+  it("does not poison memory when Redis bind returns mismatch", async () => {
+    clearReplayStore();
+    memoryRecordSettled("fp-redis-mismatch", "tx-rm", {
+      fingerprint: "fp-redis-mismatch",
+      requestDigest: "digest-rm",
+      receipt: sampleReceipt(),
+    });
+
+    let evalKey = "";
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes("/get/")) {
+        return new Response(JSON.stringify({ result: null }), { status: 200 });
+      }
+      if (init?.body && typeof init.body === "string") {
+        const body = JSON.parse(init.body) as string[];
+        if (body[0] === "EVAL") {
+          evalKey = body[5] ?? "";
+          if (evalKey === "key-b") {
+            return new Response(JSON.stringify({ result: [2, ""] }), { status: 200 });
+          }
+          if (evalKey === "key-a") {
+            return new Response(JSON.stringify({ result: [0, "{}"] }), { status: 200 });
+          }
+        }
+      }
+      return new Response(JSON.stringify({ result: null }), { status: 200 });
+    };
+
+    assert.equal(await bindIdempotencyKeyIfUnset("fp-redis-mismatch", "key-b"), "mismatch");
+    const afterReject = await getByFingerprint("fp-redis-mismatch");
+    assert.equal(afterReject?.idempotencyKey, undefined);
+
+    assert.equal(await bindIdempotencyKeyIfUnset("fp-redis-mismatch", "key-a"), "bound");
+    const afterBind = await getByFingerprint("fp-redis-mismatch");
+    assert.equal(afterBind?.idempotencyKey, "key-a");
+  });
+
   it("bindIdempotencyKeyIfUnset rejects conflicting keys", async () => {
     delete process.env.SCC_UPSTASH_REDIS_REST_URL;
     delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;

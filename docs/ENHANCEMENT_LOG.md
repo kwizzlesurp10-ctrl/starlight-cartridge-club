@@ -685,6 +685,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 ### PR review verification
 
 - Re-checked closed PR #7 threads (A2A taskId idempotency, replay output preserve, atomic idempotency bind, playbook `include_spark_meter`). Fixes through Pass 21 remain in tree; no new unresolved high-severity gaps.
+- **PR #8 Bugbot:** `bindIdempotencyKeyIfUnset` no longer writes rejected keys to memory before Redis atomic bind; score-chalk snapshot renamed `matches_requested_cabinet` (not identity); insert-continue `agent_loop` updated for 12-step runway.
 
 ### Changes made
 
