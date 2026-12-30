@@ -54,7 +54,9 @@ function transportHeaders(transport: ReplayShieldInput["transport"]): Record<str
   };
   const mcp = {
     transport: "mcp",
-    idempotency: "Reuse JSON-RPC id or track client-side Idempotency-Key bound in replay ledger",
+    idempotency:
+      'Set params._meta["idempotencyKey"] on every paid tools/call (JSON-RPC id is not used for replay binding)',
+    idempotency_meta: 'params._meta["idempotencyKey"] (string UUID)',
     payment_meta: 'params._meta["x402/payment"] object or base64 string',
     retry_rule: "tools/call retry with identical arguments + payment after post-settle 502.",
   };
@@ -96,7 +98,7 @@ export function buildReplayShield(
       "Production uses durable Upstash replay ledger when SCC_UPSTASH_* env vars are set (see GET /health replay_ledger).",
     idempotency_bind: getIdempotencyBindBackend(),
     idempotency_rules: [
-      "Always send Idempotency-Key (HTTP POST) before the first settle attempt — binding is atomic across instances when Upstash is live.",
+      "Always send Idempotency-Key (HTTP POST) or params._meta[\"idempotencyKey\"] (MCP tools/call) before the first settle attempt — binding is atomic across instances when Upstash is live.",
       "After on-chain settle, only replay with the same key; 409 IDEMPOTENCY_KEY_MISMATCH means you swapped keys mid-flight.",
       "Missing Idempotency-Key on a settled fingerprint returns 409 IDEMPOTENCY_KEY_REQUIRED — not a new paid run.",
       "A2A: keep taskId stable on payment retries even if the in-memory task store is cold.",
