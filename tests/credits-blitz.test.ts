@@ -48,6 +48,20 @@ describe("credits-blitz", () => {
     assert.equal(capped.totals.budget_exhausted_before_full_depth, true);
   });
 
+  it("does not set budget exhausted when skips still fill queue_depth", () => {
+    const config = getConfig();
+    const out = buildCreditsBlitz(config, {
+      tool_name: "scc_dsse_attestation_wrap",
+      queue_depth: 2,
+      budget_micro_usd: "5000",
+    }) as {
+      queue: unknown[];
+      totals: { budget_exhausted_before_full_depth: boolean };
+    };
+    assert.equal(out.queue.length, 2);
+    assert.equal(out.totals.budget_exhausted_before_full_depth, false);
+  });
+
   it("embeds play runways when requested", () => {
     const config = getConfig();
     const out = buildCreditsBlitz(config, {

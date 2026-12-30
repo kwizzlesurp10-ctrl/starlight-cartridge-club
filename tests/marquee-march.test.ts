@@ -50,6 +50,16 @@ describe("marquee-march", () => {
     assert.equal(out.embedded_credits_blitz?.schema, "starlight-cartridge-club/credits-blitz/v1");
   });
 
+  it("preserves prefer_hot=0 in replay urls", async () => {
+    const config = getConfig();
+    const out = (await buildMarqueeMarch(config, {
+      tool_name: "scc_agent_card_lint",
+      prefer_hot: false,
+    })) as { urls: { victory_lap: string; credits_blitz: string } };
+    assert.match(out.urls.victory_lap, /prefer_hot=0/);
+    assert.match(out.urls.credits_blitz, /prefer_hot=0/);
+  });
+
   it("throws when cabinet missing", async () => {
     const config = getConfig();
     await assert.rejects(() => buildMarqueeMarch(config, {}), /tool_name/);

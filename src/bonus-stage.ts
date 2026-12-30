@@ -29,7 +29,7 @@ export function buildBonusStage(
   input: BonusStageInput,
 ): Record<string, unknown> {
   const maxResultsRaw = input.max_results ?? 3;
-  const maxResults = Math.min(5, Math.max(1, Math.floor(maxResultsRaw)));
+  const maxResults = Math.min(6, Math.max(1, Math.floor(maxResultsRaw)));
 
   let source = resolvePaidCabinet(input.tool_name, input.call_id);
   const intent = typeof input.intent === "string" ? input.intent.trim() : "";

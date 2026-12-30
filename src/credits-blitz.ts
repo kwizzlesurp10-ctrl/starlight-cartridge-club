@@ -63,7 +63,6 @@ export function buildCreditsBlitz(
   const base = config.publicBaseUrl;
   let runningTotal = 0n;
   const queue: Array<Record<string, unknown>> = [];
-  let budgetStopped = false;
 
   let chainFromTool = anchor.toolName;
 
@@ -71,7 +70,6 @@ export function buildCreditsBlitz(
     if (queue.length >= queueDepth) break;
     const micro = BigInt(pick.amount_micro_usd);
     if (budgetMicro !== null && runningTotal + micro > budgetMicro) {
-      budgetStopped = true;
       continue;
     }
     const spec = TOOL_BY_NAME.get(pick.tool_name);
@@ -121,6 +119,16 @@ export function buildCreditsBlitz(
     );
   }
 
+  const queuedNames = new Set(queue.map((row) => String(row.tool_name)));
+  const remainingBudget = budgetMicro !== null ? budgetMicro - runningTotal : null;
+  const budgetExhaustedBeforeFullDepth =
+    budgetMicro !== null &&
+    queue.length < queueDepth &&
+    !candidates.some((pick) => {
+      if (queuedNames.has(pick.tool_name)) return false;
+      return remainingBudget !== null && BigInt(pick.amount_micro_usd) <= remainingBudget;
+    });
+
   const handoff = blitzHandoffFromInput({
     queue_depth: queueDepth,
     budget_micro_usd: budgetMicro?.toString(),
@@ -142,7 +150,7 @@ export function buildCreditsBlitz(
       total_micro_usd: runningTotal.toString(),
       total_usd_approx: (Number(runningTotal) / 1_000_000).toFixed(6).replace(/\.?0+$/, "") || "0",
       budget_micro_usd: budgetMicro?.toString() ?? null,
-      budget_exhausted_before_full_depth: budgetStopped,
+      budget_exhausted_before_full_depth: budgetExhaustedBeforeFullDepth,
     },
     pay_to: config.payTo,
     network: config.network,

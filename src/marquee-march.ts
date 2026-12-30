@@ -90,7 +90,11 @@ export async function buildMarqueeMarch(
     : [...blitz.queue];
 
   const base = config.publicBaseUrl;
-  const handoff = blitzHandoffFromInput(input);
+  const handoff = blitzHandoffFromInput({
+    queue_depth: input.queue_depth,
+    budget_micro_usd: input.budget_micro_usd,
+    prefer_hot: input.prefer_hot,
+  });
   const marching = rebuildInsertChain(base, anchor.toolName, marchOrder);
 
   const reorderApplied =

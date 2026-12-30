@@ -34,7 +34,11 @@ export async function buildVictoryLap(
     throw new Error(paidCabinetLookupError());
   }
 
-  const handoff: BlitzHandoffQuery = blitzHandoffFromInput(input);
+  const handoff: BlitzHandoffQuery = blitzHandoffFromInput({
+    queue_depth: input.queue_depth,
+    budget_micro_usd: input.budget_micro_usd,
+    prefer_hot: input.prefer_hot,
+  });
   const march = (await buildMarqueeMarch(config, input)) as {
     march_rows: MarchRow[];
     totals: Record<string, unknown>;
