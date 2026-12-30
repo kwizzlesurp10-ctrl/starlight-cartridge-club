@@ -728,7 +728,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 ### Verified
 
 - `npm install && npm run typecheck`
-- `npm run test:verbose` (89 tests)
+- `npm run test:verbose` (90 tests)
 - **Build:** No production `build` script (unchanged).
 - **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
 
