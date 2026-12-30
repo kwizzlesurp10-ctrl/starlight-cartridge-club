@@ -192,6 +192,7 @@ export function buildCabinetMatch(
     credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

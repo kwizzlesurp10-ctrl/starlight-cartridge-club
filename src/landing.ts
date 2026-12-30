@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="credits-blitz" href="/scc/credits-blitz?tool_name=${encodeURIComponent(t.toolName)}">BLITZ</a> · <a class="marquee-march" href="/scc/marquee-march?tool_name=${encodeURIComponent(t.toolName)}">MARCH</a> · <a class="victory-lap" href="/scc/victory-lap?tool_name=${encodeURIComponent(t.toolName)}">LAP</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="credits-blitz" href="/scc/credits-blitz?tool_name=${encodeURIComponent(t.toolName)}">BLITZ</a> · <a class="marquee-march" href="/scc/marquee-march?tool_name=${encodeURIComponent(t.toolName)}">MARCH</a> · <a class="victory-lap" href="/scc/victory-lap?tool_name=${encodeURIComponent(t.toolName)}">LAP</a> · <a class="attract-mode" href="/scc/attract-mode?tool_name=${encodeURIComponent(t.toolName)}">ATTRACT</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -629,6 +629,24 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { box-shadow: 0 0 10px rgba(0, 245, 212, 0.5); filter: brightness(1); }
       50% { box-shadow: 0 0 18px rgba(0, 180, 216, 0.85); filter: brightness(1.15); }
     }
+    a.attract-mode {
+      display: inline-block;
+      font-weight: 800;
+      color: #1a0014 !important;
+      background: linear-gradient(90deg, #ff2a85, #ff9e00, #ff2a85);
+      background-size: 200% 100%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .11em;
+      border: 1px solid rgba(255, 42, 133, 0.85);
+      animation: attract-mode-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes attract-mode-pulse {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(255, 42, 133, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 20px rgba(255, 158, 0, 0.75); }
+    }
     a.insert-continue {
       display: inline-block;
       font-weight: 800;
@@ -689,6 +707,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       a.credits-blitz { animation: none; transform: none; }
       a.marquee-march { animation: none; background-position: 0; }
       a.victory-lap { animation: none; filter: none; }
+      a.attract-mode { animation: none; background-position: 0; }
       a.replay-shield { animation: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
@@ -772,7 +791,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ QUOTE · SHIELD · TAP · PRIZE · CHALK · FLAME · BLITZ · MARCH · LAP · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
+      <span>★ QUOTE · SHIELD · TAP · PRIZE · CHALK · FLAME · BLITZ · MARCH · LAP · ATTRACT · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
@@ -813,6 +832,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/credits-blitz?tool_name=scc_agent_card_lint" class="gold">/scc/credits-blitz (Blitz)</a>
         <a href="/scc/marquee-march?tool_name=scc_agent_card_lint" class="gold">/scc/marquee-march (March)</a>
         <a href="/scc/victory-lap?tool_name=scc_agent_card_lint" class="gold">/scc/victory-lap (Lap)</a>
+        <a href="/scc/attract-mode?tool_name=scc_agent_card_lint" class="gold">/scc/attract-mode (Attract)</a>
         <a href="/scc/bonus-stage?tool_name=scc_agent_card_lint" class="gold">/scc/bonus-stage (Bonus)</a>
         <a href="/scc/insert-continue?tool_name=scc_agent_card_lint" class="gold">/scc/insert-continue (Continue+)</a>
         <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Runway)</a>

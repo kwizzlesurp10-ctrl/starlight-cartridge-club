@@ -19,6 +19,7 @@ import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
 import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
 import { buildMarqueeMarch, type MarqueeMarchInput } from "../marquee-march.ts";
 import { buildVictoryLap, type VictoryLapInput } from "../victory-lap.ts";
+import { buildAttractMode, type AttractModeInput } from "../attract-mode.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -154,6 +155,7 @@ export async function executePlaybookFetch(
     http_credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz`,
     http_marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march`,
     http_victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap`,
+    http_attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -267,6 +269,30 @@ export async function executeVictoryLap(
     include_march: args.include_march === true,
   };
   return buildVictoryLap(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeAttractMode(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: AttractModeInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_march: args.include_march === true,
+    include_lap: args.include_lap === true,
+  };
+  return buildAttractMode(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -527,6 +553,8 @@ export function executeTool(
       throw new Error("Use executeMarqueeMarch for scc_marquee_march (async hot reorder).");
     case "scc_victory_lap":
       throw new Error("Use executeVictoryLap for scc_victory_lap (async session finale).");
+    case "scc_attract_mode":
+      throw new Error("Use executeAttractMode for scc_attract_mode (async attract loop).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

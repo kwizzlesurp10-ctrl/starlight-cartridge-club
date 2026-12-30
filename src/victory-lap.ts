@@ -112,10 +112,12 @@ export async function buildVictoryLap(
       "2. Walk lap_rows in lap_sequence; each row is one paid settle with a fresh Idempotency-Key.",
       "3. Per row: settle_checklist steps replay-shield → pay-gate → tap-play → live-settle → prize-ticket → score-chalk.",
       "4. Use insert_continue_url on each row to arm the successor runway without re-planning the blitz.",
-      "5. When the lap ends, replay credits-blitz → marquee-march → victory-lap with the same budget caps for another stack.",
+      "5. When the lap ends, call attract-mode (runway step 17) for neon idle URLs that preserve this handoff.",
+      "6. Replay credits-blitz → marquee-march → victory-lap → attract-mode for another stack with the same budget caps.",
     ],
     urls: {
       victory_lap: cabinetCoachUrl(base, "victory-lap", anchor.toolName, handoff),
+      attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       marquee_march: replayMarch,
       credits_blitz: replayBlitz,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(anchor.toolName)}`,

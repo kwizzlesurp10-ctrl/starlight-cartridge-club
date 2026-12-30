@@ -72,7 +72,7 @@ describe("credits-blitz", () => {
       queue: Array<{ embedded_play_runway?: { runway_steps: unknown[] } }>;
     };
     const runway = out.queue[0]?.embedded_play_runway;
-    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 16);
+    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 17);
   });
 
   it("skips over-budget bonus picks and queues later affordable cabinets", () => {
@@ -83,12 +83,13 @@ describe("credits-blitz", () => {
       budget_micro_usd: "2500",
     }) as {
       queue: Array<{ tool_name: string; amount_micro_usd: string }>;
-      totals: { total_micro_usd: string };
+      totals: { total_micro_usd: string; budget_exhausted_before_full_depth: boolean };
     };
     assert.equal(out.queue.length, 1);
     assert.equal(out.queue[0]?.tool_name, "scc_agent_card_lint");
     assert.equal(out.queue[0]?.amount_micro_usd, "2000");
     assert.equal(out.totals.total_micro_usd, "2000");
+    assert.equal(out.totals.budget_exhausted_before_full_depth, false);
   });
 
   it("preserves blitz handoff params in marquee-march url", () => {

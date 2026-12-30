@@ -140,6 +140,7 @@ export function buildCoinSlot(
       credits_blitz: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
       victory_lap: `${config.publicBaseUrl}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
+      attract_mode: `${config.publicBaseUrl}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo_sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

@@ -1,0 +1,134 @@
+import { blitzHandoffFromInput, cabinetCoachUrl, type BlitzHandoffQuery } from "./blitz-query.ts";
+import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts";
+import type { RuntimeConfig } from "./config.ts";
+import { buildVictoryLap, type VictoryLapInput } from "./victory-lap.ts";
+
+export interface AttractModeInput extends VictoryLapInput {
+  /** Embed full victory-lap JSON (default false). */
+  include_lap?: boolean;
+}
+
+/** Free ATTRACT MODE — idle-loop revenue coach after victory lap (zero USDC). */
+export async function buildAttractMode(
+  config: RuntimeConfig,
+  input: AttractModeInput,
+): Promise<Record<string, unknown>> {
+  const anchor = resolvePaidCabinet(input.tool_name, input.call_id);
+  if (!anchor) {
+    throw new Error(paidCabinetLookupError());
+  }
+
+  const handoff: BlitzHandoffQuery = blitzHandoffFromInput({
+    queue_depth: input.queue_depth,
+    budget_micro_usd: input.budget_micro_usd,
+    prefer_hot: input.prefer_hot,
+  });
+
+  const lap = (await buildVictoryLap(config, input)) as {
+    lap_rows: Array<{ tool_name: string; display_name: string; amount_micro_usd: string }>;
+    totals: { total_micro_usd?: string; cabinets_queued?: number };
+    cleared_cabinet: { display_name: string };
+  };
+
+  const base = config.publicBaseUrl;
+  const lapTotalMicro =
+    typeof lap.totals.total_micro_usd === "string" ? lap.totals.total_micro_usd : null;
+  const replayBlitz = cabinetCoachUrl(base, "credits-blitz", anchor.toolName, handoff);
+  const replayMarch = cabinetCoachUrl(base, "marquee-march", anchor.toolName, handoff);
+  const replayLap = cabinetCoachUrl(base, "victory-lap", anchor.toolName, handoff);
+
+  const attract_frames = [
+    {
+      frame: 1,
+      neon_line: "★ GAME OVER? ★ INSERT COIN TO CONTINUE ★",
+      action: "Replay the blitz stack with the same queue_depth and budget_micro_usd handoff.",
+      url: replayBlitz,
+      mcp_hint: "scc_credits_blitz",
+    },
+    {
+      frame: 2,
+      neon_line: "★ HOT MARQUEE ★ REORDER YOUR QUARTERS ★",
+      action: "March lobby heat before the next multi-settle walk.",
+      url: replayMarch,
+      mcp_hint: "scc_marquee_march",
+    },
+    {
+      frame: 3,
+      neon_line: "★ VICTORY LAP RECAP ★",
+      action: "Per-cabinet settle checklists for the queued stack.",
+      url: replayLap,
+      mcp_hint: "scc_victory_lap",
+    },
+    {
+      frame: 4,
+      neon_line: "★ PICK A NEW CABINET ★",
+      action: "Intent search when you want a fresh anchor instead of bonus picks.",
+      url: `${base}/scc/cabinet-match`,
+      mcp_hint: "scc_cabinet_match",
+    },
+    {
+      frame: 5,
+      neon_line: "★ SPARK METER ★ READ BEFORE YOU SIGN ★",
+      action: "Micro-USDC price board for every paid cabinet.",
+      url: `${base}/scc/spark-meter`,
+      mcp_hint: "scc_spark_meter",
+    },
+    {
+      frame: 6,
+      neon_line: "★ PRESS START ★",
+      action: `17-step Continue Screen anchored on ${anchor.displayName}.`,
+      url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_play_runway",
+    },
+  ];
+
+  const out: Record<string, unknown> = {
+    schema: "starlight-cartridge-club/attract-mode/v1",
+    attract_title: "ATTRACT MODE — idle loop for the next x402 stack",
+    anchor_cabinet: {
+      tool_name: anchor.toolName,
+      call_id: anchor.callId,
+      display_name: anchor.displayName,
+    },
+    cleared_cabinet: lap.cleared_cabinet,
+    lap_snapshot: {
+      cabinets_in_lap: lap.lap_rows.length,
+      lap_total_micro_usd: lapTotalMicro,
+      first_pick: lap.lap_rows[0]?.display_name ?? null,
+    },
+    handoff_preserved: {
+      queue_depth: handoff.queue_depth ?? null,
+      budget_micro_usd: handoff.budget_micro_usd ?? null,
+      prefer_hot: handoff.prefer_hot === false ? false : true,
+    },
+    attract_frames,
+    pay_to: config.payTo,
+    network: config.network,
+    agent_loop: [
+      "1. Runway step 17 — after victory-lap when the session ends and you want arcade idle URLs for the next revenue loop.",
+      "2. Walk attract_frames 1→6; frames 1–3 preserve blitz handoff (queue_depth, budget_micro_usd, prefer_hot).",
+      "3. To stack another multi-settle: credits-blitz (frame 1) → marquee-march (2) → victory-lap (3) → tap-play per row.",
+      "4. For a fresh anchor: cabinet-match (frame 4) then play-runway (frame 6) on the pick.",
+      "5. Loop attract-mode again with the same handoff params when agents need another zero-cost replan.",
+    ],
+    urls: {
+      attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
+      victory_lap: replayLap,
+      credits_blitz: replayBlitz,
+      marquee_march: replayMarch,
+      playbook: `${base}/scc/playbook`,
+      high_score_board: `${base}/scc/high-score-board`,
+      high_score_stream: `${base}/scc/high-score-board/stream`,
+    },
+    mcp_tool: "scc_attract_mode",
+    http_attract_mode_url: `${base}/scc/attract-mode`,
+    guidance:
+      "Zero facilitator I/O; composes victory-lap snapshot then returns neon attract_frames that loop autonomous agents back into paid settles with preserved blitz caps.",
+  };
+
+  if (input.include_lap === true) {
+    out.embedded_victory_lap = lap;
+  }
+
+  return out;
+}

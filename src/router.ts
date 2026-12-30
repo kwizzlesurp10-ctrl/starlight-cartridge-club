@@ -32,6 +32,7 @@ import {
   executeCreditsBlitz,
   executeMarqueeMarch,
   executeVictoryLap,
+  executeAttractMode,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -363,6 +364,7 @@ export async function handleRequest(
       "/scc/credits-blitz",
       "/scc/marquee-march",
       "/scc/victory-lap",
+      "/scc/attract-mode",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1054,6 +1056,36 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "VICTORY_LAP_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid victory-lap request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/attract-mode" && (method === "GET" || method === "POST")) {
+    const lapParam = url.searchParams.get("include_lap");
+    const marchParam = url.searchParams.get("include_march");
+    const hotParam = url.searchParams.get("prefer_hot");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = await executeAttractMode(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_march: marchParam === "1" || marchParam === "true" ? true : undefined,
+          include_lap: lapParam === "1" || lapParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "ATTRACT_MODE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid attract-mode request.",
       });
     }
     return;

@@ -2320,6 +2320,81 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00T",
+    displayName: "Attract Mode",
+    toolName: "scc_attract_mode",
+    routeSlug: "attract-mode",
+    a2aSkillId: "scc-attract-mode",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Attract Mode",
+    tags: ["discovery", "free", "x402", "agents", "lobby", "session"],
+    description:
+      "Free ATTRACT MODE — post-victory-lap idle loop with neon frames that loop agents back into credits-blitz, march, and cabinet-match (preserves blitz handoff).",
+    inWorldFlavour:
+      "The cabinet dims to attract mode — scrolling neon beggars another quarter while the high-score initials still glow.",
+    room402Translation:
+      "Zero facilitator I/O; composes victory-lap then returns attract_frames with handoff-preserved replay URLs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the session (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth forwarded through victory-lap (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded through the blitz handoff).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank (default true).",
+        },
+        include_march: {
+          type: "boolean",
+          description: "Pass through to embedded victory-lap / march compose (default false).",
+        },
+        include_lap: {
+          type: "boolean",
+          description: "Embed full victory-lap JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        attract_frames: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Attract Mode (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/attract-mode/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

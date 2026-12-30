@@ -211,12 +211,22 @@ export function buildPlayRunway(
       note:
         "Free session finale — lap_rows with per-cabinet settle checklists; preserves queue_depth + budget_micro_usd handoff from blitz/march.",
     },
+    {
+      step: 17,
+      phase: "attract_mode",
+      title: "Attract mode — idle revenue loop",
+      mcp_tool: "scc_attract_mode",
+      http: `GET /scc/attract-mode?tool_name=${spec.toolName}`,
+      url: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free arcade idle screen — neon attract_frames loop agents back into blitz/march/lap with the same handoff; ?include_lap=1 embeds victory-lap.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→16 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16).",
+      "PRESS START — agents run steps 1→17 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -250,6 +260,7 @@ export function buildPlayRunway(
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
       victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
+      attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

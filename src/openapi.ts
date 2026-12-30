@@ -765,6 +765,50 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/attract-mode": {
+        get: {
+          operationId: "scc_attract_mode",
+          summary: "Free ATTRACT MODE — post-victory-lap idle revenue loop",
+          description:
+            "Composes victory-lap snapshot and returns neon attract_frames that preserve blitz handoff. MCP tool scc_attract_mode (play-runway step 17).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded through victory-lap / blitz handoff (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_march",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+            {
+              name: "include_lap",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full victory-lap JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "attract-mode v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

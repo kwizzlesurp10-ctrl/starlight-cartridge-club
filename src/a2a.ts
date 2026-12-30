@@ -12,6 +12,7 @@ import {
   executeCreditsBlitz,
   executeMarqueeMarch,
   executeVictoryLap,
+  executeAttractMode,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -456,7 +457,9 @@ export async function handleA2aRpc(
               ? await executeMarqueeMarch(args, config)
               : spec.toolName === "scc_victory_lap"
                 ? await executeVictoryLap(args, config)
-                : executeTool(spec, args, config);
+                : spec.toolName === "scc_attract_mode"
+                  ? await executeAttractMode(args, config)
+                  : executeTool(spec, args, config);
   if (fingerprint) {
     try {
       await cacheSettledOutput(fingerprint, output);

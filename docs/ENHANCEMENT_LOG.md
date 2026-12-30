@@ -841,4 +841,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 27 — 2026-12-30
+
+### PR review verification
+
+- **PR #12:** Re-verified on branch tip — `budget_exhausted_before_full_depth` is false when skip-then-fill reaches `queue_depth` (Codex DSSE/`2500` case); regression assert added in `credits-blitz.test.ts`. Bugbot PR #12 items (prefer_hot handoff, bonus `max_results` 6, budget flag) remain fixed from commit `b4f2c76`.
+- **PR #11 / #10:** No new unresolved high-severity review threads; blitz handoff and budget-skip behavior unchanged from Pass 26 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_attract_mode` / `GET /scc/attract-mode` — ATTRACT MODE composes victory-lap and returns neon `attract_frames` that loop agents back into credits-blitz, marquee-march, cabinet-match, and play-runway with preserved blitz handoff.
+2. **Discoverability:** Playbook `http_attract_mode_url`; cabinet-match `attract_mode_url`; play-runway 17-step Continue Screen (step 17 attract-mode); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz, marquee-march, victory-lap; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 30.
+3. **Lobby:** Magenta–gold **ATTRACT** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables attract pulse.
+4. **Copy fixes:** insert-continue and combo-flame reference 17-step runway; credits-blitz / marquee-march / victory-lap agent loops include attract-mode.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_attract_mode`, playbook `http_attract_mode_url`, cabinet-match `attract_mode_url`, play-runway 17 steps, and live attract-mode JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 28+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–27 (attract-mode through victory-lap stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 27).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*
