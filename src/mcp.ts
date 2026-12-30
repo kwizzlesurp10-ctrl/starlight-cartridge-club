@@ -8,6 +8,7 @@ import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executePlaybookFetch,
   executeComboFlame,
+  executeCreditsBlitz,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -276,7 +277,9 @@ export async function handleMcpRpc(
               ? await executeScoreChalk(args, config)
               : spec.toolName === "scc_combo_flame"
                 ? await executeComboFlame(args, config)
-                : executeTool(spec, args, config);
+                : spec.toolName === "scc_credits_blitz"
+                  ? executeCreditsBlitz(args, config)
+                  : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

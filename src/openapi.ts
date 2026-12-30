@@ -653,6 +653,40 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/credits-blitz": {
+        get: {
+          operationId: "scc_credits_blitz",
+          summary: "Free CREDITS BLITZ — multi-cabinet paid session planner",
+          description:
+            "Queue 1–3 bonus picks with total micro-USDC, optional budget cap, chained insert-continue URLs. MCP tool scc_credits_blitz (play-runway step 14).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Bonus cabinets to queue (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+              description: "Optional spend cap in micro-USDC.",
+            },
+            {
+              name: "include_runways",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full play-runway per queued cabinet.",
+            },
+          ],
+          responses: {
+            "200": { description: "credits-blitz v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

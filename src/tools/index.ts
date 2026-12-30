@@ -16,6 +16,7 @@ import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
 import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
 import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
 import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
+import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -148,6 +149,7 @@ export async function executePlaybookFetch(
     http_replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield`,
     http_score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk`,
     http_combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame`,
+    http_credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -193,6 +195,28 @@ export async function executeComboFlame(
     bonus_rank: Number.isFinite(bonus_rank) ? bonus_rank : undefined,
   };
   return buildComboFlame(runtimeConfig ?? getConfig(), input);
+}
+
+export function executeCreditsBlitz(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Record<string, unknown> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: CreditsBlitzInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    include_runways: args.include_runways === true,
+  };
+  return buildCreditsBlitz(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -447,6 +471,8 @@ export function executeTool(
       throw new Error("Use executeScoreChalk for scc_score_chalk (async lobby snapshot).");
     case "scc_combo_flame":
       throw new Error("Use executeComboFlame for scc_combo_flame (async hot snapshot).");
+    case "scc_credits_blitz":
+      throw new Error("Use executeCreditsBlitz for scc_credits_blitz.");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

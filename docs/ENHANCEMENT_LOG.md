@@ -742,4 +742,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 24 — 2026-12-30
+
+### PR review verification
+
+- Re-checked PR #9 Bugbot/Codex threads (stale idempotency key, Lua cjson output corruption, mismatch memory refresh, MCP `_meta.idempotencyKey`). Fixes from Pass 23 merge remain on `main`; no new unresolved high-severity findings.
+- PR #8 follow-ups (idempotency bind memory poison, insert-continue runway step copy, score-chalk `matches_requested_cabinet`) were already merged via Pass 22–23.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_credits_blitz` / `GET /scc/credits-blitz` — CREDITS BLITZ multi-cabinet session planner (queue 1–3 bonus picks, summed micro-USDC, optional `budget_micro_usd`, chained `insert-continue` URLs, optional `include_runways`).
+2. **Discoverability:** Playbook `http_credits_blitz_url`; cabinet-match `credits_blitz_url`; play-runway 14-step Continue Screen (step 14 credits-blitz); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 27.
+3. **Lobby:** Magenta **BLITZ** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables blitz pulse.
+4. **Copy fixes:** `insert-continue` and `combo-flame` agent guidance updated for 14-step runway.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_credits_blitz`, playbook `http_credits_blitz_url`, cabinet-match `credits_blitz_url`, play-runway 14 steps, and live credits-blitz JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 25+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–24 (credits-blitz through combo-flame stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 24).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

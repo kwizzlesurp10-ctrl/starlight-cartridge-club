@@ -29,6 +29,7 @@ import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executeComboFlame,
+  executeCreditsBlitz,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -357,6 +358,7 @@ export async function handleRequest(
       "/scc/replay-shield",
       "/scc/score-chalk",
       "/scc/combo-flame",
+      "/scc/credits-blitz",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -967,6 +969,31 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "COMBO_FLAME_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid combo-flame request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/credits-blitz" && (method === "GET" || method === "POST")) {
+    const runwaysParam = url.searchParams.get("include_runways");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = executeCreditsBlitz(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          include_runways: runwaysParam === "1" || runwaysParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "CREDITS_BLITZ_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid credits-blitz request.",
       });
     }
     return;

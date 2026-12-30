@@ -137,6 +137,7 @@ export function buildCoinSlot(
       insert_continue: `${config.publicBaseUrl}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       score_chalk: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       combo_flame: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
+      credits_blitz: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       free_demo_sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

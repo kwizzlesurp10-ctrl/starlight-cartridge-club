@@ -121,6 +121,7 @@ export async function buildScoreChalk(
       high_score_board: `${base}/scc/high-score-board`,
       high_score_stream: `${base}/scc/high-score-board/stream`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
+      credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
     },
     mcp_tool: "scc_score_chalk",
     http_score_chalk_url: `${base}/scc/score-chalk`,

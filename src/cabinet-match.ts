@@ -189,6 +189,7 @@ export function buildCabinetMatch(
     replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

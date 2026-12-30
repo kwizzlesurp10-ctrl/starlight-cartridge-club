@@ -2110,6 +2110,74 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00Q",
+    displayName: "Credits Blitz",
+    toolName: "scc_credits_blitz",
+    routeSlug: "credits-blitz",
+    a2aSkillId: "scc-credits-blitz",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Credits Blitz",
+    tags: ["discovery", "free", "x402", "agents", "combo", "budget"],
+    description:
+      "Free CREDITS BLITZ — multi-cabinet session planner: queue 1–3 bonus picks, sum micro-USDC, optional budget cap, chained insert-continue URLs.",
+    inWorldFlavour:
+      "The credit counter spins — neon digits stack how many quarters you need to clear the bonus row.",
+    room402Translation:
+      "Zero facilitator I/O; composes bonus-stage picks into an ordered paid-play queue for autonomous spenders.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just combo-flamed (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "How many bonus cabinets to queue (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD — queue stops when exceeded.",
+        },
+        include_runways: {
+          type: "boolean",
+          description: "Embed full play-runway per queued cabinet (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        queue: { type: "array" },
+        totals: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Credits Blitz (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/credits-blitz/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [
