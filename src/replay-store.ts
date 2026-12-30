@@ -73,6 +73,9 @@ if rec.idempotencyKey then
   if rec.idempotencyKey == ARGV[1] then return {1, raw} end
   return {2, ''}
 end
+if rec.output ~= nil then
+  return {4, raw}
+end
 rec.idempotencyKey = ARGV[1]
 local encoded = cjson.encode(rec)
 redis.call('SET', KEYS[1], encoded, 'EX', tonumber(ARGV[2]))
@@ -334,6 +337,39 @@ function applyRecordToMemory(fingerprint: string, record: SettledRecord): void {
   }
 }
 
+function syncFreshRecordToMemory(fingerprint: string, fresh: SettledRecord): SettledRecord {
+  const merged = preserveCachedOutput(fingerprint, fresh);
+  applyRecordToMemory(fingerprint, merged);
+  return merged;
+}
+
+/** Re-read Upstash and merge into memory (preserves local cached output). */
+export async function refreshSettledRecordForIdempotency(
+  fingerprint: string,
+): Promise<SettledRecord | null> {
+  if (!redisConfig()) return null;
+  try {
+    const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
+    if (!fresh) return null;
+    return syncFreshRecordToMemory(fingerprint, fresh);
+  } catch {
+    return null;
+  }
+}
+
+async function writeBoundRecordToRedis(fingerprint: string, record: SettledRecord): Promise<void> {
+  const redis = redisConfig();
+  if (!redis) return;
+  const txK = txKeyForFingerprint(fingerprint);
+  if (!txK) return;
+  const payload = serializeRecord(record);
+  const fpKey = redisPathSegment(`${KEY_PREFIX}fp:${fingerprint}`);
+  const txRedisKey = redisPathSegment(`${KEY_PREFIX}tx:${txK}`);
+  const encodedPayload = redisPathSegment(payload);
+  await redisRequest(redis, `/set/${fpKey}/${encodedPayload}?EX=${TTL_SECONDS}`);
+  await redisRequest(redis, `/set/${txRedisKey}/${encodedPayload}?EX=${TTL_SECONDS}`);
+}
+
 /** Bind idempotency key on first outputless recovery retry; reject conflicting keys. */
 export async function bindIdempotencyKeyIfUnset(
   fingerprint: string,
@@ -359,8 +395,8 @@ export async function bindIdempotencyKeyIfUnset(
       try {
         const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
         if (fresh?.idempotencyKey) {
-          applyRecordToMemory(fingerprint, fresh);
-          if (fresh.idempotencyKey === trimmed) return "already";
+          const merged = syncFreshRecordToMemory(fingerprint, fresh);
+          if (merged.idempotencyKey === trimmed) return "already";
           return "mismatch";
         }
       } catch {
@@ -400,12 +436,25 @@ export async function bindIdempotencyKeyIfUnset(
       try {
         const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
         if (fresh) {
-          applyRecordToMemory(fingerprint, fresh);
+          syncFreshRecordToMemory(fingerprint, fresh);
         }
       } catch {
         /* keep local record when refresh fails — caller still gets mismatch */
       }
       return "mismatch";
+    }
+    if (code === 4 && encoded) {
+      const parsed = parseRecord(encoded);
+      if (!parsed) return "not_found";
+      const next = preserveCachedOutput(fingerprint, { ...parsed, idempotencyKey: trimmed });
+      try {
+        await writeBoundRecordToRedis(fingerprint, next);
+      } catch {
+        bindInMemory();
+        return "bound";
+      }
+      applyRecordToMemory(fingerprint, next);
+      return "bound";
     }
     if (code === -1) return "not_found";
     if (code === 1 || code === 0) {

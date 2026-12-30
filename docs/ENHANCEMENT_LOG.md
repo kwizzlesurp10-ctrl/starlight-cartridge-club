@@ -716,7 +716,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 ### PR review verification
 
 - Re-checked PR #8 Bugbot threads (idempotency bind memory poison, Lua output round-trip, insert-continue 12-step copy, score-chalk `is_yours`). Fixes through commit `4c6aa93` remain in tree; no newer unresolved high-severity comments.
-- **Codex P2 (PR #8):** Re-read Upstash on conflicting in-memory `Idempotency-Key` and on Redis Lua bind `mismatch`, syncing memory to the fleet winner before returning so retries with the winning key are not blocked on stale workers.
+- **Codex P2 / Bugbot (PR #8–#9):** Re-read Upstash on conflicting in-memory `Idempotency-Key` (including `verifyAndSettlePayment` before mismatch), on Redis Lua bind `mismatch`, syncing memory with `preserveCachedOutput`; Lua bind defers to Node when Redis row already has `output` (avoids cjson empty-array corruption).
 
 ### Changes made
 

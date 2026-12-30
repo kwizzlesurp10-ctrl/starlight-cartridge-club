@@ -185,6 +185,43 @@ describe("replay-store fail-closed Redis reads", () => {
     assert.equal(afterBind?.idempotencyKey, "key-a");
   });
 
+  it("refresh merge keeps in-memory output when redis row is receipt-only", async () => {
+    clearReplayStore();
+    try {
+    const fp = "fp-refresh-output";
+    memoryRecordSettled(fp, "tx-ro", {
+      fingerprint: fp,
+      requestDigest: "digest-ro",
+      receipt: sampleReceipt(),
+      output: { cached: true },
+      idempotencyKey: "key-wrong",
+    });
+    process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+    const redisWinner = JSON.stringify({
+      fingerprint: fp,
+      requestDigest: "digest-ro",
+      receipt: sampleReceipt(),
+      idempotencyKey: "key-a",
+    });
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("/get/") && !url.includes("lock")) {
+        return new Response(JSON.stringify({ result: redisWinner }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ result: null }), { status: 200 });
+    };
+    const { refreshSettledRecordForIdempotency } = await import("../src/replay-store.ts");
+    const merged = await refreshSettledRecordForIdempotency(fp);
+    assert.equal(merged?.idempotencyKey, "key-a");
+    assert.deepEqual(merged?.output, { cached: true });
+  } finally {
+    clearReplayStore();
+    process.env.SCC_UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    process.env.SCC_UPSTASH_REDIS_REST_TOKEN = "test-token";
+  }
+  });
+
   it("refreshes memory from Redis when atomic bind returns mismatch", async () => {
     clearReplayStore();
     const fp = "fp-codex-refresh";
