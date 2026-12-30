@@ -75,6 +75,7 @@ export function buildQuoteLane(
       bonus_stage: `${config.publicBaseUrl}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${config.publicBaseUrl}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       score_chalk: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      combo_flame: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

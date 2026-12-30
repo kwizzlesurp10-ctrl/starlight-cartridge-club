@@ -353,7 +353,21 @@ export async function bindIdempotencyKeyIfUnset(
   if (!rec) return "not_found";
 
   if (rec.idempotencyKey) {
-    return rec.idempotencyKey === trimmed ? "already" : "mismatch";
+    if (rec.idempotencyKey === trimmed) return "already";
+    const redisCfg = redisConfig();
+    if (redisCfg) {
+      try {
+        const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
+        if (fresh?.idempotencyKey) {
+          applyRecordToMemory(fingerprint, fresh);
+          if (fresh.idempotencyKey === trimmed) return "already";
+          return "mismatch";
+        }
+      } catch {
+        /* fall through to local mismatch */
+      }
+    }
+    return "mismatch";
   }
 
   const bindInMemory = (): void => {
@@ -382,7 +396,17 @@ export async function bindIdempotencyKeyIfUnset(
     const code = Array.isArray(result) ? Number(result[0]) : -3;
     const encoded = Array.isArray(result) && typeof result[1] === "string" ? result[1] : "";
 
-    if (code === 2) return "mismatch";
+    if (code === 2) {
+      try {
+        const fresh = await getByFingerprint(fingerprint, { bypassMemory: true });
+        if (fresh) {
+          applyRecordToMemory(fingerprint, fresh);
+        }
+      } catch {
+        /* keep local record when refresh fails — caller still gets mismatch */
+      }
+      return "mismatch";
+    }
     if (code === -1) return "not_found";
     if (code === 1 || code === 0) {
       if (code === 0 && !encoded) return "not_found";

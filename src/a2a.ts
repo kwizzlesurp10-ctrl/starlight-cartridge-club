@@ -8,6 +8,7 @@ import {
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executePlaybookFetch,
+  executeComboFlame,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -444,7 +445,9 @@ export async function handleA2aRpc(
       ? await executePlaybookFetch(args, config)
       : spec.toolName === "scc_score_chalk"
         ? await executeScoreChalk(args, config)
-        : executeTool(spec, args, config);
+        : spec.toolName === "scc_combo_flame"
+          ? await executeComboFlame(args, config)
+          : executeTool(spec, args, config);
   if (fingerprint) {
     try {
       await cacheSettledOutput(fingerprint, output);

@@ -185,6 +185,43 @@ describe("replay-store fail-closed Redis reads", () => {
     assert.equal(afterBind?.idempotencyKey, "key-a");
   });
 
+  it("refreshes memory from Redis when atomic bind returns mismatch", async () => {
+    clearReplayStore();
+    const fp = "fp-codex-refresh";
+    const receipt = sampleReceipt();
+    const redisWinner = JSON.stringify({
+      fingerprint: fp,
+      requestDigest: "digest-codex",
+      receipt,
+      idempotencyKey: "key-a",
+    });
+    memoryRecordSettled(fp, "tx-codex", {
+      fingerprint: fp,
+      requestDigest: "digest-codex",
+      receipt,
+      idempotencyKey: "key-wrong",
+    });
+
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes("/get/") && !url.includes("lock")) {
+        return new Response(JSON.stringify({ result: redisWinner }), { status: 200 });
+      }
+      if (init?.body && typeof init.body === "string") {
+        const body = JSON.parse(init.body) as string[];
+        if (body[0] === "EVAL" && body[5] === "key-other") {
+          return new Response(JSON.stringify({ result: [2, ""] }), { status: 200 });
+        }
+      }
+      return new Response(JSON.stringify({ result: null }), { status: 200 });
+    };
+
+    assert.equal(await bindIdempotencyKeyIfUnset(fp, "key-other"), "mismatch");
+    const refreshed = await getByFingerprint(fp);
+    assert.equal(refreshed?.idempotencyKey, "key-a");
+    assert.equal(await bindIdempotencyKeyIfUnset(fp, "key-a"), "already");
+  });
+
   it("bindIdempotencyKeyIfUnset rejects conflicting keys", async () => {
     delete process.env.SCC_UPSTASH_REDIS_REST_URL;
     delete process.env.SCC_UPSTASH_REDIS_REST_TOKEN;

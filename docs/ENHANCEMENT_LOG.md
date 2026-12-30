@@ -711,4 +711,35 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 23 — 2026-12-30
+
+### PR review verification
+
+- Re-checked PR #8 Bugbot threads (idempotency bind memory poison, Lua output round-trip, insert-continue 12-step copy, score-chalk `is_yours`). Fixes through commit `4c6aa93` remain in tree; no newer unresolved high-severity comments.
+- **Codex P2 (PR #8):** Re-read Upstash on conflicting in-memory `Idempotency-Key` and on Redis Lua bind `mismatch`, syncing memory to the fleet winner before returning so retries with the winning key are not blocked on stale workers.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_combo_flame` / `GET /scc/combo-flame` — COMBO FLAME post-chalk streak coach (bonus pick, urgency tier, armed `insert-continue` URL, optional `include_hot_snapshot`).
+2. **Discoverability:** Playbook `http_combo_flame_url`; cabinet-match `combo_flame_url`; play-runway 13-step Continue Screen (step 13 combo-flame); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 26.
+3. **Lobby:** Orange **FLAME** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables flame flicker.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_combo_flame`, playbook `http_combo_flame_url`, cabinet-match `combo_flame_url`, play-runway 13 steps, and live combo-flame JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (89 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 24+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–23 (combo-flame through score-chalk stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 23).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

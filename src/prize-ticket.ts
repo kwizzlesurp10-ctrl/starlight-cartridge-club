@@ -200,6 +200,7 @@ export function buildPrizeTicket(
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       high_score_board: `${base}/scc/high-score-board`,
       high_score_stream: `${base}/scc/high-score-board/stream`,
       health: `${base}/health`,

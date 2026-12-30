@@ -2047,6 +2047,69 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00P",
+    displayName: "Combo Flame",
+    toolName: "scc_combo_flame",
+    routeSlug: "combo-flame",
+    a2aSkillId: "scc-combo-flame",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Combo Flame",
+    tags: ["discovery", "free", "x402", "agents", "combo", "bonus-stage"],
+    description:
+      "Free COMBO FLAME — post-chalk streak coach with bonus pick, insert-continue armed URL, and optional hot-feed snapshot to drive the next paid settle.",
+    inWorldFlavour:
+      "The marquee flares orange — STREAK ×2 lights blink above the cabinet you should feed next.",
+    room402Translation:
+      "Zero facilitator I/O; composes bonus-stage ranking with agent urgency copy for combo revenue loops.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just chalked (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        include_hot_snapshot: {
+          type: "boolean",
+          description: "Embed privacy-safe hot-rank snapshot from settlement feed (default false).",
+        },
+        bonus_rank: {
+          type: "integer",
+          description: "Which bonus-stage pick to flame (1-based, default 1).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        flame: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Combo Flame (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", bonus_rank: 1 },
+    outputExample: {
+      schema: "starlight-cartridge-club/combo-flame/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

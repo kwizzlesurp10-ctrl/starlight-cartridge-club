@@ -25,6 +25,7 @@
     "insertContinue": "https://starlight-cartridge-club.vercel.app/scc/insert-continue",
     "replayShield": "https://starlight-cartridge-club.vercel.app/scc/replay-shield",
     "scoreChalk": "https://starlight-cartridge-club.vercel.app/scc/score-chalk",
+    "comboFlame": "https://starlight-cartridge-club.vercel.app/scc/combo-flame",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -42,6 +43,7 @@
     "scc_insert_continue",
     "scc_replay_shield",
     "scc_score_chalk",
+    "scc_combo_flame",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

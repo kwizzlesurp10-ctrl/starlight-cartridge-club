@@ -15,6 +15,7 @@ import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts"
 import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
 import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
 import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
+import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -146,6 +147,7 @@ export async function executePlaybookFetch(
     http_insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue`,
     http_replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield`,
     http_score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk`,
+    http_combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -171,6 +173,26 @@ export async function executeScoreChalk(
     include_snapshot: args.include_snapshot === true,
   };
   return buildScoreChalk(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeComboFlame(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const bonusRankRaw = args.bonus_rank;
+  const bonus_rank =
+    typeof bonusRankRaw === "number"
+      ? bonusRankRaw
+      : typeof bonusRankRaw === "string"
+        ? Number.parseInt(bonusRankRaw, 10)
+        : undefined;
+  const input: ComboFlameInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    include_hot_snapshot: args.include_hot_snapshot === true,
+    bonus_rank: Number.isFinite(bonus_rank) ? bonus_rank : undefined,
+  };
+  return buildComboFlame(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -423,6 +445,8 @@ export function executeTool(
     }
     case "scc_score_chalk":
       throw new Error("Use executeScoreChalk for scc_score_chalk (async lobby snapshot).");
+    case "scc_combo_flame":
+      throw new Error("Use executeComboFlame for scc_combo_flame (async hot snapshot).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

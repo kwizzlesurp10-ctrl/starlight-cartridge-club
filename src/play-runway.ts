@@ -171,12 +171,22 @@ export function buildPlayRunway(
       note:
         "Free lobby visibility coach — poll/SSE high-score board; ?include_snapshot=1 embeds privacy-safe feed slice.",
     },
+    {
+      step: 13,
+      phase: "combo_flame",
+      title: "Combo flame — streak on fire",
+      mcp_tool: "scc_combo_flame",
+      http: `GET /scc/combo-flame?tool_name=${spec.toolName}`,
+      url: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free post-chalk urgency coach — bonus pick + armed insert-continue URL; ?include_hot_snapshot=1 for sparkline rank.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→12 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12).",
+      "PRESS START — agents run steps 1→13 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -206,6 +216,7 @@ export function buildPlayRunway(
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

@@ -625,6 +625,34 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/combo-flame": {
+        get: {
+          operationId: "scc_combo_flame",
+          summary: "Free COMBO FLAME — post-chalk streak coach for the next paid play",
+          description:
+            "Bonus pick, urgency copy, armed insert-continue URL, optional include_hot_snapshot sparkline rank. MCP tool scc_combo_flame (play-runway step 13).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "include_hot_snapshot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed privacy-safe hot-rank snapshot.",
+            },
+            {
+              name: "bonus_rank",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Which bonus-stage pick to flame (1-based, default 1).",
+            },
+          ],
+          responses: {
+            "200": { description: "combo-flame v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",
