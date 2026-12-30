@@ -780,6 +780,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 - PR #10 Codex review completed with no unresolved findings on latest commit; PR #9 Bugbot threads (stale idempotency key, Lua bind memory poison, mismatch refresh) remain fixed in tree via `idempotencyKeyAllowsReplay` + Redis bind without pre-poisoning memory.
 - No new high-severity open review items on PR #8–#10 requiring code changes beyond pass 24 baseline.
+- **PR #11 Bugbot:** credits-blitz budget cap now skips over-budget bonus picks instead of stopping scan; insert-continue `agent_loop` extended through steps 14–15.
 
 ### Changes made
 
