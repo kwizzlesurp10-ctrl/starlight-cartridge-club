@@ -30,6 +30,7 @@ import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executeComboFlame,
   executeCreditsBlitz,
+  executeMarqueeMarch,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -359,6 +360,7 @@ export async function handleRequest(
       "/scc/score-chalk",
       "/scc/combo-flame",
       "/scc/credits-blitz",
+      "/scc/marquee-march",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -994,6 +996,34 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "CREDITS_BLITZ_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid credits-blitz request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/marquee-march" && (method === "GET" || method === "POST")) {
+    const hotParam = url.searchParams.get("prefer_hot");
+    const blitzParam = url.searchParams.get("include_blitz");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = await executeMarqueeMarch(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_blitz: blitzParam === "1" || blitzParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "MARQUEE_MARCH_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid marquee-march request.",
       });
     }
     return;

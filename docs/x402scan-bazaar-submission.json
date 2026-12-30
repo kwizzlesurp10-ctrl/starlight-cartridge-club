@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 21,
+  "enhancementPass": 25,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -70,5 +70,6 @@
     "Pass 21: free scc_replay_shield idempotency coach + atomic Redis bind for fleet Idempotency-Key; play-runway 11-step funnel; lobby SHIELD links; deploy:check covers replay-shield.",
     "Pass 22: free scc_score_chalk HIGH SCORE CHALK lobby visibility coach after settle; play-runway 12-step funnel; lobby CHALK links; deploy:check covers score-chalk.",
     "Pass 23: free scc_combo_flame COMBO FLAME streak coach (play-runway step 13); Redis bind mismatch refreshes memory; lobby FLAME links; deploy:check covers combo-flame.",
-    "Pass 24: free scc_credits_blitz CREDITS BLITZ multi-cabinet session planner (play-runway step 14); budget_micro_usd cap; lobby BLITZ links; deploy:check covers credits-blitz."
+    "Pass 24: free scc_credits_blitz CREDITS BLITZ multi-cabinet session planner (play-runway step 14); budget_micro_usd cap; lobby BLITZ links; deploy:check covers credits-blitz.",
+    "Pass 25: free scc_marquee_march MARQUEE MARCH hot-lobby reorder for credits-blitz queue (play-runway step 15); lobby MARCH links; deploy:check covers marquee-march."
   ]

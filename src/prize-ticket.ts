@@ -202,6 +202,7 @@ export function buildPrizeTicket(
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
+      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
       high_score_board: `${base}/scc/high-score-board`,
       high_score_stream: `${base}/scc/high-score-board/stream`,
       health: `${base}/health`,

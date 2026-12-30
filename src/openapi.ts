@@ -687,6 +687,45 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/marquee-march": {
+        get: {
+          operationId: "scc_marquee_march",
+          summary: "Free MARQUEE MARCH — hot-lobby blitz execution order",
+          description:
+            "Reorder credits-blitz queue by settlement-feed hot cabinets; march_rows with chained insert-continue URLs. MCP tool scc_marquee_march (play-runway step 15).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded to credits-blitz (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_blitz",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full credits-blitz JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "marquee-march v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

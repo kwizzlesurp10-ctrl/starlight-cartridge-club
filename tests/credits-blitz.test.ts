@@ -58,7 +58,7 @@ describe("credits-blitz", () => {
       queue: Array<{ embedded_play_runway?: { runway_steps: unknown[] } }>;
     };
     const runway = out.queue[0]?.embedded_play_runway;
-    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 14);
+    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 15);
   });
 
   it("throws when cabinet missing", () => {

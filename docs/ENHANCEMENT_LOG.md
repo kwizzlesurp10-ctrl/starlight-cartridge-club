@@ -774,4 +774,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 25 — 2026-12-30
+
+### PR review verification
+
+- PR #10 Codex review completed with no unresolved findings on latest commit; PR #9 Bugbot threads (stale idempotency key, Lua bind memory poison, mismatch refresh) remain fixed in tree via `idempotencyKeyAllowsReplay` + Redis bind without pre-poisoning memory.
+- No new high-severity open review items on PR #8–#10 requiring code changes beyond pass 24 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_marquee_march` / `GET /scc/marquee-march` — MARQUEE MARCH composes credits-blitz then optionally reorders the queue by privacy-safe `hotCabinets` from the settlement feed; `march_rows` carry chained insert-continue, replay-shield, and pay-gate URLs per step.
+2. **Discoverability:** Playbook `http_marquee_march_url`; cabinet-match `marquee_march_url`; play-runway 15-step Continue Screen (step 15 marquee-march); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 28.
+3. **Lobby:** Gold scrolling **MARCH** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables march scroll animation.
+4. **Copy fixes:** insert-continue and combo-flame reference 15-step runway; credits-blitz agent_loop points at marquee-march.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_marquee_march`, playbook `http_marquee_march_url`, cabinet-match `marquee_march_url`, play-runway 15 steps, and live marquee-march JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 26+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–25 (marquee-march through credits-blitz stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 25).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

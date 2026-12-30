@@ -146,10 +146,12 @@ export function buildCreditsBlitz(
       "3. For each item: open insert_continue_url (embeds runway) or use play_runway_url directly.",
       "4. Per cabinet: pay-gate (5) → replay-shield (6) → tap-play (7) → settle (8) → prize-ticket (9).",
       "5. After each settle, update chain anchor to that tool_name before the next insert-continue.",
-      "6. Close the loop with score-chalk → combo-flame → credits-blitz again for another stack.",
+      "6. Call marquee-march (runway step 15) to reorder the queue by lobby heat before multi-settle.",
+      "7. Close the loop with score-chalk → combo-flame → credits-blitz → marquee-march for another stack.",
     ],
     urls: {
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(anchor.toolName)}`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(anchor.toolName)}`,
       spark_meter: `${base}/scc/spark-meter`,
       cabinet_match: `${base}/scc/cabinet-match`,

@@ -71,6 +71,7 @@ export function buildPayGate(config: RuntimeConfig, input: PayGateInput): Record
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
+      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
       live_http: `${base}${spec.httpPath}`,
     },
     mcp_tool: "scc_pay_gate",

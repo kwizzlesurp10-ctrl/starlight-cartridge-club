@@ -190,6 +190,7 @@ export function buildCabinetMatch(
     score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

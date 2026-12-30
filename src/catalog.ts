@@ -2178,6 +2178,77 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00R",
+    displayName: "Marquee March",
+    toolName: "scc_marquee_march",
+    routeSlug: "marquee-march",
+    a2aSkillId: "scc-marquee-march",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Marquee March",
+    tags: ["discovery", "free", "x402", "agents", "combo", "lobby"],
+    description:
+      "Free MARQUEE MARCH — reorder credits-blitz queue by lobby hot-cabinet rank and march execution checklist with chained insert-continue URLs.",
+    inWorldFlavour:
+      "The scrolling marquee points left and right — you parade bonus cabinets in neon heat order before dropping quarters.",
+    room402Translation:
+      "Zero facilitator I/O; merges settlement-feed hotCabinets with credits-blitz queue ordering for autonomous multi-settle walks.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the blitz (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth passed to credits-blitz (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded to credits-blitz).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank (default true).",
+        },
+        include_blitz: {
+          type: "boolean",
+          description: "Embed full credits-blitz JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        march_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Marquee March (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2, prefer_hot: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/marquee-march/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [
