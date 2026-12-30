@@ -1,3 +1,4 @@
+import { cabinetCoachUrl, blitzHandoffFromInput } from "./blitz-query.ts";
 import { TOOL_BY_NAME } from "./catalog.ts";
 import { buildBonusStage } from "./bonus-stage.ts";
 import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts";
@@ -120,6 +121,11 @@ export function buildCreditsBlitz(
     );
   }
 
+  const handoff = blitzHandoffFromInput({
+    queue_depth: queueDepth,
+    budget_micro_usd: budgetMicro?.toString(),
+  });
+
   return {
     schema: "starlight-cartridge-club/credits-blitz/v1",
     blitz_title: "CREDITS BLITZ — stack the next inserts",
@@ -147,11 +153,13 @@ export function buildCreditsBlitz(
       "4. Per cabinet: pay-gate (5) → replay-shield (6) → tap-play (7) → settle (8) → prize-ticket (9).",
       "5. After each settle, update chain anchor to that tool_name before the next insert-continue.",
       "6. Call marquee-march (runway step 15) to reorder the queue by lobby heat before multi-settle.",
-      "7. Close the loop with score-chalk → combo-flame → credits-blitz → marquee-march for another stack.",
+      "7. Call victory-lap (runway step 16) for per-row settle checklists on the same blitz handoff.",
+      "8. Close the loop with score-chalk → combo-flame → credits-blitz → marquee-march → victory-lap for another stack.",
     ],
     urls: {
-      credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(anchor.toolName)}`,
-      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      credits_blitz: cabinetCoachUrl(base, "credits-blitz", anchor.toolName, handoff),
+      marquee_march: cabinetCoachUrl(base, "marquee-march", anchor.toolName, handoff),
+      victory_lap: cabinetCoachUrl(base, "victory-lap", anchor.toolName, handoff),
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(anchor.toolName)}`,
       spark_meter: `${base}/scc/spark-meter`,
       cabinet_match: `${base}/scc/cabinet-match`,

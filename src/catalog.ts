@@ -2249,6 +2249,77 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00S",
+    displayName: "Victory Lap",
+    toolName: "scc_victory_lap",
+    routeSlug: "victory-lap",
+    a2aSkillId: "scc-victory-lap",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Victory Lap",
+    tags: ["discovery", "free", "x402", "agents", "combo", "session"],
+    description:
+      "Free VICTORY LAP — post-marquee session finale with per-cabinet settle checklists (replay-shield through score-chalk) for the blitz queue.",
+    inWorldFlavour:
+      "The crowd leans in as your initials scroll twice — one victory lap per cabinet before you pocket the high score.",
+    room402Translation:
+      "Zero facilitator I/O; composes marquee-march and expands march_rows into autonomous multi-settle walkthroughs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the session (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth passed to marquee-march / credits-blitz (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded through the blitz handoff).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank before the lap (default true).",
+        },
+        include_march: {
+          type: "boolean",
+          description: "Embed full marquee-march JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        lap_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Victory Lap (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2, prefer_hot: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/victory-lap/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

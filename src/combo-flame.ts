@@ -129,7 +129,7 @@ export async function buildComboFlame(
     agent_loop: [
       "1. You chalked the board (score-chalk step 12) — this is runway step 13.",
       `2. Top bonus pick: ${pick.tool_name} (${pick.usd} USDC) — reuse Idempotency-Key per settle.`,
-      `3. One-shot: GET insert-continue with next_tool_name=${pick.tool_name} embeds full 15-step runway.`,
+      `3. One-shot: GET insert-continue with next_tool_name=${pick.tool_name} embeds full 16-step runway.`,
       "4. Run successor steps 5–8: pay-gate → replay-shield → tap-play → settle once.",
       "5. prize-ticket (9) → bonus-stage / insert-continue / score-chalk / combo-flame again for mega-combo.",
     ],
@@ -142,6 +142,7 @@ export async function buildComboFlame(
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
     },
     hot_snapshot: input.include_hot_snapshot
       ? {

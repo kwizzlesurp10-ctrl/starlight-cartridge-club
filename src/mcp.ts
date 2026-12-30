@@ -10,6 +10,7 @@ import {
   executeComboFlame,
   executeCreditsBlitz,
   executeMarqueeMarch,
+  executeVictoryLap,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -282,7 +283,9 @@ export async function handleMcpRpc(
                   ? executeCreditsBlitz(args, config)
                   : spec.toolName === "scc_marquee_march"
                     ? await executeMarqueeMarch(args, config)
-                    : executeTool(spec, args, config);
+                    : spec.toolName === "scc_victory_lap"
+                      ? await executeVictoryLap(args, config)
+                      : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

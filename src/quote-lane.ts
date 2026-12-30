@@ -78,6 +78,7 @@ export function buildQuoteLane(
       combo_flame: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      victory_lap: `${config.publicBaseUrl}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
       sample: `${config.publicBaseUrl}${spec.samplePath}`,
     },
     input_example: spec.inputExample,

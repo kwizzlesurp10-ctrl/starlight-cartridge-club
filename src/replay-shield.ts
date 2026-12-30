@@ -124,6 +124,7 @@ export function buildReplayShield(
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
       health: `${base}/health`,
       ledger_reconcile: config.ledgerReconcileToken
         ? `${base}/scc/ledger-reconcile`

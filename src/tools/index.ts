@@ -18,6 +18,7 @@ import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
 import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
 import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
 import { buildMarqueeMarch, type MarqueeMarchInput } from "../marquee-march.ts";
+import { buildVictoryLap, type VictoryLapInput } from "../victory-lap.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -152,6 +153,7 @@ export async function executePlaybookFetch(
     http_combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame`,
     http_credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz`,
     http_marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march`,
+    http_victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -242,6 +244,29 @@ export async function executeMarqueeMarch(
     include_blitz: args.include_blitz === true,
   };
   return buildMarqueeMarch(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeVictoryLap(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: VictoryLapInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_march: args.include_march === true,
+  };
+  return buildVictoryLap(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -500,6 +525,8 @@ export function executeTool(
       throw new Error("Use executeCreditsBlitz for scc_credits_blitz.");
     case "scc_marquee_march":
       throw new Error("Use executeMarqueeMarch for scc_marquee_march (async hot reorder).");
+    case "scc_victory_lap":
+      throw new Error("Use executeVictoryLap for scc_victory_lap (async session finale).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

@@ -1,3 +1,4 @@
+import { cabinetCoachUrl, blitzHandoffFromInput } from "./blitz-query.ts";
 import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts";
 import type { RuntimeConfig } from "./config.ts";
 import { buildCreditsBlitz, type CreditsBlitzInput } from "./credits-blitz.ts";
@@ -89,6 +90,7 @@ export async function buildMarqueeMarch(
     : [...blitz.queue];
 
   const base = config.publicBaseUrl;
+  const handoff = blitzHandoffFromInput(input);
   const marching = rebuildInsertChain(base, anchor.toolName, marchOrder);
 
   const reorderApplied =
@@ -147,11 +149,13 @@ export async function buildMarqueeMarch(
       "2. Walk march_rows in march_sequence (1→N); each row is one paid settle with a fresh Idempotency-Key.",
       "3. Per row: replay-shield → tap-play → settle → prize-ticket; then advance chain anchor to that tool_name.",
       "4. Use insert_continue_url on each row to embed the successor runway without re-planning blitz.",
-      "5. After the march, score-chalk → combo-flame → credits-blitz → marquee-march for the next stack.",
+      "5. Call victory-lap (runway step 16) for expanded settle checklists on this same handoff.",
+      "6. After the lap, score-chalk → combo-flame → credits-blitz → marquee-march → victory-lap for the next stack.",
     ],
     urls: {
-      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(anchor.toolName)}`,
-      credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      marquee_march: cabinetCoachUrl(base, "marquee-march", anchor.toolName, handoff),
+      credits_blitz: cabinetCoachUrl(base, "credits-blitz", anchor.toolName, handoff),
+      victory_lap: cabinetCoachUrl(base, "victory-lap", anchor.toolName, handoff),
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(anchor.toolName)}`,
       high_score_board: `${base}/scc/high-score-board`,
     },

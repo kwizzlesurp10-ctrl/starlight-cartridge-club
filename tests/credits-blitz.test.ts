@@ -58,7 +58,7 @@ describe("credits-blitz", () => {
       queue: Array<{ embedded_play_runway?: { runway_steps: unknown[] } }>;
     };
     const runway = out.queue[0]?.embedded_play_runway;
-    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 15);
+    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 16);
   });
 
   it("skips over-budget bonus picks and queues later affordable cabinets", () => {
@@ -75,6 +75,19 @@ describe("credits-blitz", () => {
     assert.equal(out.queue[0]?.tool_name, "scc_agent_card_lint");
     assert.equal(out.queue[0]?.amount_micro_usd, "2000");
     assert.equal(out.totals.total_micro_usd, "2000");
+  });
+
+  it("preserves blitz handoff params in marquee-march url", () => {
+    const config = getConfig();
+    const out = buildCreditsBlitz(config, {
+      tool_name: "scc_dsse_attestation_wrap",
+      queue_depth: 1,
+      budget_micro_usd: "2500",
+    }) as { urls: { marquee_march: string; victory_lap: string } };
+    assert.match(out.urls.marquee_march, /queue_depth=1/);
+    assert.match(out.urls.marquee_march, /budget_micro_usd=2500/);
+    assert.match(out.urls.victory_lap, /queue_depth=1/);
+    assert.match(out.urls.victory_lap, /budget_micro_usd=2500/);
   });
 
   it("throws when cabinet missing", () => {

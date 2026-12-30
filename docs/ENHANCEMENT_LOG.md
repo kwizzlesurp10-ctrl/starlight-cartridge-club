@@ -807,4 +807,38 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 26 — 2026-12-30
+
+### PR review verification
+
+- **PR #11 Codex P2:** Fixed — `credits-blitz` `urls.marquee_march` and `urls.victory_lap` now preserve `queue_depth` and `budget_micro_usd` via `blitz-query.ts` handoff helpers; `marquee-march` replay URLs use the same params.
+- **PR #11 cursor[bot]:** Confirmed in tree — budget cap skips over-budget picks (`continue`); `insert-continue` `agent_loop` runs through steps 14–16 (updated for victory-lap).
+- PR #10 had no open review threads requiring changes.
+
+### Changes made
+
+1. **Review fix:** Shared `src/blitz-query.ts` for blitz/march/lap URL handoff; credits-blitz and marquee-march discovery URLs forward queue depth and budget.
+2. **Agent revenue UX:** Free `scc_victory_lap` / `GET /scc/victory-lap` — VICTORY LAP composes marquee-march and expands `lap_rows` with per-cabinet settle checklists (replay-shield through score-chalk).
+3. **Discoverability:** Playbook `http_victory_lap_url`; cabinet-match `victory_lap_url`; play-runway 16-step Continue Screen (step 16 victory-lap); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz, marquee-march; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 29.
+4. **Lobby:** Cyan diagonal **LAP** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables lap shimmer.
+5. **Copy fixes:** insert-continue and combo-flame reference 16-step runway; credits-blitz / marquee-march agent loops include victory-lap.
+6. **Ops:** `npm run deploy:check` validates quickstart `scc_victory_lap`, playbook `http_victory_lap_url`, cabinet-match `victory_lap_url`, play-runway 16 steps, blitz URL handoff, and live victory-lap JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (105 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 27+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–26 (victory-lap through marquee-march stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 26).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

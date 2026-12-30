@@ -726,6 +726,45 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/victory-lap": {
+        get: {
+          operationId: "scc_victory_lap",
+          summary: "Free VICTORY LAP — post-march session finale",
+          description:
+            "Composes marquee-march and expands lap_rows with per-cabinet settle checklists. MCP tool scc_victory_lap (play-runway step 16). Preserves queue_depth and budget_micro_usd handoff.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded to credits-blitz via marquee-march (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_march",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full marquee-march JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "victory-lap v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

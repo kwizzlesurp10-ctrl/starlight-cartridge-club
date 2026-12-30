@@ -201,12 +201,22 @@ export function buildPlayRunway(
       note:
         "Free execution march — reorder blitz queue by settlement-feed hot cabinets; ?prefer_hot=0 keeps blitz order; ?include_blitz=1 embeds planner.",
     },
+    {
+      step: 16,
+      phase: "victory_lap",
+      title: "Victory lap — session finale",
+      mcp_tool: "scc_victory_lap",
+      http: `GET /scc/victory-lap?tool_name=${spec.toolName}`,
+      url: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free session finale — lap_rows with per-cabinet settle checklists; preserves queue_depth + budget_micro_usd handoff from blitz/march.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→15 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15).",
+      "PRESS START — agents run steps 1→16 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -239,6 +249,7 @@ export function buildPlayRunway(
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

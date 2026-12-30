@@ -115,6 +115,7 @@ export function buildBonusStage(
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(source.toolName)}`,
       credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(source.toolName)}`,
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(source.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(source.toolName)}`,
       cabinet_match: `${base}/scc/cabinet-match`,
       spark_meter: `${base}/scc/spark-meter`,
       high_score_board: `${base}/scc/high-score-board`,

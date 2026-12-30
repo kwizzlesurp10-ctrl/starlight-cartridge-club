@@ -73,6 +73,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_combo_flame")) return "missing scc_combo_flame in freeTools";
   if (!q.freeTools?.includes("scc_credits_blitz")) return "missing scc_credits_blitz in freeTools";
   if (!q.freeTools?.includes("scc_marquee_march")) return "missing scc_marquee_march in freeTools";
+  if (!q.freeTools?.includes("scc_victory_lap")) return "missing scc_victory_lap in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -87,6 +88,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.comboFlame) return "missing discovery.comboFlame";
   if (!q.discovery?.creditsBlitz) return "missing discovery.creditsBlitz";
   if (!q.discovery?.marqueeMarch) return "missing discovery.marqueeMarch";
+  if (!q.discovery?.victoryLap) return "missing discovery.victoryLap";
   return null;
 });
 
@@ -112,6 +114,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_combo_flame_url) return "playbook missing http_combo_flame_url";
   if (!p.http_credits_blitz_url) return "playbook missing http_credits_blitz_url";
   if (!p.http_marquee_march_url) return "playbook missing http_marquee_march_url";
+  if (!p.http_victory_lap_url) return "playbook missing http_victory_lap_url";
   return null;
 });
 
@@ -131,6 +134,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.combo_flame_url) return "match missing combo_flame_url";
   if (!c.matches[0]?.credits_blitz_url) return "match missing credits_blitz_url";
   if (!c.matches[0]?.marquee_march_url) return "match missing marquee_march_url";
+  if (!c.matches[0]?.victory_lap_url) return "match missing victory_lap_url";
   return null;
 });
 
@@ -144,7 +148,7 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 15) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 16) return "missing runway_steps";
   if (r.runway_steps[5]?.phase !== "replay_shield") return "missing replay_shield step";
   if (r.runway_steps[9]?.phase !== "bonus_stage") return "missing bonus_stage step";
   if (r.runway_steps[10]?.phase !== "insert_continue") return "missing insert_continue step";
@@ -152,6 +156,7 @@ await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=
   if (r.runway_steps[12]?.phase !== "combo_flame") return "missing combo_flame step";
   if (r.runway_steps[13]?.phase !== "credits_blitz") return "missing credits_blitz step";
   if (r.runway_steps[14]?.phase !== "marquee_march") return "missing marquee_march step";
+  if (r.runway_steps[15]?.phase !== "victory_lap") return "missing victory_lap step";
   return null;
 });
 
@@ -250,6 +255,26 @@ await checkJson("/scc/marquee-march?tool_name=scc_agent_card_lint&queue_depth=2"
   if (!Array.isArray(mm.march_rows) || mm.march_rows.length < 1) return "missing march_rows";
   if (!mm.march_rows[0]?.insert_continue_url) return "missing insert_continue_url on march row";
   if (!Array.isArray(mm.hot_marquee_snapshot)) return "missing hot_marquee_snapshot";
+  return null;
+});
+
+await checkJson(
+  "/scc/credits-blitz?tool_name=scc_agent_card_lint&queue_depth=1&budget_micro_usd=2500",
+  (cb) => {
+    const march = cb.urls?.marquee_march;
+    if (typeof march !== "string") return "missing urls.marquee_march";
+    if (!march.includes("queue_depth=1")) return "marquee_march link missing queue_depth";
+    if (!march.includes("budget_micro_usd=2500")) return "marquee_march link missing budget";
+    return null;
+  },
+);
+
+await checkJson("/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2", (vl) => {
+  if (vl.schema !== "starlight-cartridge-club/victory-lap/v1") return "bad victory-lap schema";
+  if (String(vl.pay_to || "").toLowerCase() !== PAY_TO) return "victory-lap pay_to mismatch";
+  if (!Array.isArray(vl.lap_rows) || vl.lap_rows.length < 1) return "missing lap_rows";
+  if (!vl.lap_rows[0]?.settle_checklist?.length) return "missing settle_checklist on lap row";
+  if (!vl.urls?.credits_blitz) return "missing urls.credits_blitz";
   return null;
 });
 
