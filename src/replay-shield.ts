@@ -118,6 +118,7 @@ export function buildReplayShield(
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       health: `${base}/health`,
       ledger_reconcile: config.ledgerReconcileToken
         ? `${base}/scc/ledger-reconcile`

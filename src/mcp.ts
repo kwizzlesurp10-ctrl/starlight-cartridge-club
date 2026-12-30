@@ -5,7 +5,12 @@ import {
   type RuntimeConfig,
 } from "./config.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
+import {
+  executePlaybookFetch,
+  executeScoreChalk,
+  executeTool,
+  validateToolInput,
+} from "./tools/index.ts";
 import {
   buildPaymentRequired,
   cacheSettledOutput,
@@ -266,7 +271,9 @@ export async function handleMcpRpc(
         const output =
           spec.toolName === "scc_playbook_fetch"
             ? await executePlaybookFetch(args, config)
-            : executeTool(spec, args, config);
+            : spec.toolName === "scc_score_chalk"
+              ? await executeScoreChalk(args, config)
+              : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

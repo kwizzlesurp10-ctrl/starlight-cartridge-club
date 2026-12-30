@@ -603,6 +603,28 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/score-chalk": {
+        get: {
+          operationId: "scc_score_chalk",
+          summary: "Free HIGH SCORE CHALK — lobby visibility coach after settle",
+          description:
+            "Per-cabinet high-score board poll/SSE URLs, privacy notes, and optional include_snapshot feed slice. MCP tool scc_score_chalk.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "include_snapshot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed privacy-safe settlement feed sample.",
+            },
+          ],
+          responses: {
+            "200": { description: "score-chalk v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

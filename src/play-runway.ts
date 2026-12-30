@@ -161,12 +161,22 @@ export function buildPlayRunway(
       note:
         "One-shot bonus pick + embedded play-runway for the successor cabinet — closes the agent combo loop.",
     },
+    {
+      step: 12,
+      phase: "score_chalk",
+      title: "High score chalk — lobby initials",
+      mcp_tool: "scc_score_chalk",
+      http: `GET /scc/score-chalk?tool_name=${spec.toolName}`,
+      url: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free lobby visibility coach — poll/SSE high-score board; ?include_snapshot=1 embeds privacy-safe feed slice.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→11 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11).",
+      "PRESS START — agents run steps 1→12 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -195,6 +205,7 @@ export function buildPlayRunway(
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

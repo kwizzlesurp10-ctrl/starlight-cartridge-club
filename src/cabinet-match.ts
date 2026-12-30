@@ -174,6 +174,7 @@ export function buildCabinetMatch(
       `Pay: POST ${s.spec.httpPath} with PAYMENT-SIGNATURE + Idempotency-Key`,
       `Receipt: GET /scc/prize-ticket?tool_name=${s.spec.toolName}`,
       `Bonus: GET /scc/bonus-stage?tool_name=${s.spec.toolName}`,
+      `Lobby: GET /scc/score-chalk?tool_name=${s.spec.toolName}`,
       `Recipe: GET /scc/coin-slot?tool_name=${s.spec.toolName}`,
     ],
     coin_slot_url: `${config.publicBaseUrl}/scc/coin-slot?tool_name=${encodeURIComponent(s.spec.toolName)}`,
@@ -185,6 +186,7 @@ export function buildCabinetMatch(
     bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

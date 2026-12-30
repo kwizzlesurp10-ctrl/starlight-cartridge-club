@@ -111,6 +111,7 @@ export function buildBonusStage(
       replay_shield: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(source.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(source.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(source.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(source.toolName)}`,
       cabinet_match: `${base}/scc/cabinet-match`,
       spark_meter: `${base}/scc/spark-meter`,
       high_score_board: `${base}/scc/high-score-board`,

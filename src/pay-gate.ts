@@ -68,6 +68,7 @@ export function buildPayGate(config: RuntimeConfig, input: PayGateInput): Record
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       live_http: `${base}${spec.httpPath}`,
     },
     mcp_tool: "scc_pay_gate",

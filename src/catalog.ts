@@ -1985,6 +1985,68 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00O",
+    displayName: "Score Chalk",
+    toolName: "scc_score_chalk",
+    routeSlug: "score-chalk",
+    a2aSkillId: "scc-score-chalk",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Score Chalk",
+    tags: ["discovery", "free", "x402", "agents", "lobby", "high-score"],
+    description:
+      "Free HIGH SCORE CHALK — per-cabinet lobby visibility coach with privacy-safe high-score board URLs and optional feed snapshot after settle.",
+    inWorldFlavour:
+      "A stub of neon chalk squeaks your initials beside the marquee — no wallet names, just sparks.",
+    room402Translation:
+      "Zero facilitator I/O; documents settlement feed fields and SSE/poll paths for autonomous agents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        include_snapshot: {
+          type: "boolean",
+          description: "Embed privacy-safe high-score feed sample (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        live_lobby: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Score Chalk (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", include_snapshot: false },
+    outputExample: {
+      schema: "starlight-cartridge-club/score-chalk/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

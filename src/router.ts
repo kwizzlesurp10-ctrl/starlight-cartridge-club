@@ -27,7 +27,12 @@ import {
 } from "./lobby-board.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
+import {
+  executePlaybookFetch,
+  executeScoreChalk,
+  executeTool,
+  validateToolInput,
+} from "./tools/index.ts";
 import {
   buildPaymentRequired,
   buildWellKnownX402,
@@ -349,6 +354,7 @@ export async function handleRequest(
       "/scc/bonus-stage",
       "/scc/insert-continue",
       "/scc/replay-shield",
+      "/scc/score-chalk",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -912,6 +918,28 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "REPLAY_SHIELD_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid replay-shield request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/score-chalk" && (method === "GET" || method === "POST")) {
+    const chalkSpec = TOOL_BY_NAME.get("scc_score_chalk")!;
+    const snapParam = url.searchParams.get("include_snapshot");
+    try {
+      const out = await executeScoreChalk(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          include_snapshot: snapParam === "1" || snapParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SCORE_CHALK_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid score-chalk request.",
       });
     }
     return;

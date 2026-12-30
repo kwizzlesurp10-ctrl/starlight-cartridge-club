@@ -680,4 +680,34 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 22 — 2026-12-29 (America/Chicago)
+
+### PR review verification
+
+- Re-checked closed PR #7 threads (A2A taskId idempotency, replay output preserve, atomic idempotency bind, playbook `include_spark_meter`). Fixes through Pass 21 remain in tree; no new unresolved high-severity gaps.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_score_chalk` / `GET /scc/score-chalk` — HIGH SCORE CHALK per-cabinet lobby visibility coach (poll + SSE URLs, privacy notes, optional `include_snapshot` feed slice) after prize-ticket / settle.
+2. **Discoverability:** Playbook `http_score_chalk_url`; cabinet-match `score_chalk_url`; play-runway 12-step Continue Screen (step 12 score-chalk); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 25.
+3. **Lobby:** Cyan dashed **CHALK** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables chalk scribble animation.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_score_chalk`, playbook `http_score_chalk_url`, cabinet-match `score_chalk_url`, play-runway 12 steps, and live score-chalk JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (84 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 23+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–22 (score-chalk through replay-shield stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 22).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

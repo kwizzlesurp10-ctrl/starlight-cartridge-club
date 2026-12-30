@@ -10,7 +10,7 @@ describe("play-runway", () => {
     const out = buildPlayRunway(config, { tool_name: "scc_agent_card_lint" });
     assert.equal(out.schema, "starlight-cartridge-club/play-runway/v1");
     const steps = out.runway_steps as Array<Record<string, unknown>>;
-    assert.equal(steps.length, 11);
+    assert.equal(steps.length, 12);
     assert.equal(steps[0]?.phase, "beat_1_attract");
     assert.equal(steps[4]?.phase, "pay_gate");
     assert.equal(steps[5]?.phase, "replay_shield");
@@ -19,6 +19,7 @@ describe("play-runway", () => {
     assert.equal(steps[8]?.phase, "prize_ticket");
     assert.equal(steps[9]?.phase, "bonus_stage");
     assert.equal(steps[10]?.phase, "insert_continue");
+    assert.equal(steps[11]?.phase, "score_chalk");
     assert.ok(out.payment_recipes);
   });
 
