@@ -194,8 +194,13 @@ export function buildPrizeTicket(
       "502 REPLAY_STORE_UNAVAILABLE or post-settle ledger → retry same key; settlement may already be on-chain.",
     ],
     funnel: {
+      replay_shield: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(spec.toolName)}`,
+      bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       high_score_board: `${base}/scc/high-score-board`,
       high_score_stream: `${base}/scc/high-score-board/stream`,
       health: `${base}/health`,

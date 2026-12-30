@@ -581,12 +581,144 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/bonus-stage": {
+        get: {
+          operationId: "scc_bonus_stage",
+          summary: "Free BONUS STAGE — related cabinet cross-sell after a win",
+          description:
+            "Ranks related paid cabinets (tags, zone, keyword families) with play-runway URLs for the next x402 play. MCP tool scc_bonus_stage.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "max_results",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 5, default: 3 },
+            },
+          ],
+          responses: {
+            "200": { description: "bonus-stage v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/score-chalk": {
+        get: {
+          operationId: "scc_score_chalk",
+          summary: "Free HIGH SCORE CHALK — lobby visibility coach after settle",
+          description:
+            "Per-cabinet high-score board poll/SSE URLs, privacy notes, and optional include_snapshot feed slice. MCP tool scc_score_chalk.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "include_snapshot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed privacy-safe settlement feed sample.",
+            },
+          ],
+          responses: {
+            "200": { description: "score-chalk v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/combo-flame": {
+        get: {
+          operationId: "scc_combo_flame",
+          summary: "Free COMBO FLAME — post-chalk streak coach for the next paid play",
+          description:
+            "Bonus pick, urgency copy, armed insert-continue URL, optional include_hot_snapshot sparkline rank. MCP tool scc_combo_flame (play-runway step 13).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "include_hot_snapshot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed privacy-safe hot-rank snapshot.",
+            },
+            {
+              name: "bonus_rank",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Which bonus-stage pick to flame (1-based, default 1).",
+            },
+          ],
+          responses: {
+            "200": { description: "combo-flame v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/replay-shield": {
+        get: {
+          operationId: "scc_replay_shield",
+          summary: "Free REPLAY SHIELD — idempotency coach before tap-play",
+          description:
+            "Per-cabinet 409/502 retry matrix and Idempotency-Key rules; documents fleet atomic bind when Upstash is configured. MCP tool scc_replay_shield.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+          ],
+          responses: {
+            "200": { description: "replay-shield v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/insert-continue": {
+        get: {
+          operationId: "scc_insert_continue",
+          summary: "Free INSERT COIN TO CONTINUE — bonus pick + embedded play-runway",
+          description:
+            "After a win, ranks bonus successors (or accepts next_tool_name) and embeds the full play-runway for the next cabinet. MCP tool scc_insert_continue.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "bonus_rank",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 5, default: 1 },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a", "all"] },
+            },
+            {
+              name: "include_runway",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+            {
+              name: "include_recipes",
+              in: "query",
+              schema: { type: "boolean", default: true },
+            },
+          ],
+          responses: {
+            "200": { description: "insert-continue v1 JSON with optional next_play_runway" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/play-runway": {
         get: {
           operationId: "scc_play_runway",
           summary: "Free Continue Screen — full paid play funnel for one cabinet",
           description:
-            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → tap → settle → prize-ticket steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
+            "Ordered Beat-1 demo → spark meter → coin-slot → quote → pay-gate → replay-shield → tap → settle → prize-ticket → bonus-stage → insert-continue steps with URLs; optional embedded payment recipes. MCP tool scc_play_runway.",
           parameters: [
             {
               name: "tool_name",

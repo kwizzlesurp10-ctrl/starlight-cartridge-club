@@ -1768,6 +1768,348 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00L",
+    displayName: "Bonus Stage",
+    toolName: "scc_bonus_stage",
+    routeSlug: "bonus-stage",
+    a2aSkillId: "scc-bonus-stage",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Bonus Stage",
+    tags: ["discovery", "free", "x402", "agents", "upsell"],
+    description:
+      "Free BONUS STAGE cross-sell — ranks related paid cabinets after a victory so agents chain the next x402 play with play-runway URLs.",
+    inWorldFlavour:
+      "The marquee strobes BONUS STAGE — combo arrows point at the cabinets that rhyme with your last high score.",
+    room402Translation:
+      "Zero-cost related-cabinet ranker (tags, zone, keyword families); excludes the cleared tool; no facilitator I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        intent: {
+          type: "string",
+          description: "Fallback when tool_name/call_id omitted — infer cleared cabinet.",
+        },
+        max_results: {
+          type: "integer",
+          description: "Bonus suggestions (1–5, default 3).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        bonus_cabinets: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Bonus Stage (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", max_results: 3 },
+    outputExample: {
+      schema: "starlight-cartridge-club/bonus-stage/v1",
+      bonus_cabinets: [],
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00M",
+    displayName: "Insert Continue",
+    toolName: "scc_insert_continue",
+    routeSlug: "insert-continue",
+    a2aSkillId: "scc-insert-continue",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Insert Continue",
+    tags: ["discovery", "free", "x402", "agents", "upsell", "combo"],
+    description:
+      "Free INSERT COIN TO CONTINUE — after bonus-stage, picks the next related cabinet (or a named next_tool_name) and embeds the full play-runway funnel for one-shot agent loops.",
+    inWorldFlavour:
+      "The cabinet blinks INSERT COIN TO CONTINUE in phosphor green — your combo meter is live and the next marquee is already loaded.",
+    room402Translation:
+      "Composes bonus-stage ranking + play-runway for the successor cabinet; zero facilitator I/O; drives chained x402 revenue.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id for the cleared play (e.g. SCC-01).",
+        },
+        intent: {
+          type: "string",
+          description: "Fallback when tool_name/call_id omitted — infer cleared cabinet.",
+        },
+        next_tool_name: {
+          type: "string",
+          description: "Override bonus rank — jump straight to this paid tool (must differ from cleared).",
+        },
+        next_call_id: {
+          type: "string",
+          description: "Alternate override via cabinet call id.",
+        },
+        bonus_rank: {
+          type: "integer",
+          description: "1-based index into bonus-stage list when next_tool_name omitted (default 1).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Embedded play-runway / coin-slot transport slice (default all).",
+        },
+        include_runway: {
+          type: "boolean",
+          description: "Embed full play-runway JSON for next cabinet (default true).",
+        },
+        include_recipes: {
+          type: "boolean",
+          description: "Include coin-slot recipes inside embedded play-runway (default true).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        next_cabinet: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Insert Continue (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", bonus_rank: 1 },
+    outputExample: {
+      schema: "starlight-cartridge-club/insert-continue/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00N",
+    displayName: "Replay Shield",
+    toolName: "scc_replay_shield",
+    routeSlug: "replay-shield",
+    a2aSkillId: "scc-replay-shield",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Replay Shield",
+    tags: ["discovery", "free", "x402", "agents", "idempotency", "security"],
+    description:
+      "Free REPLAY SHIELD — per-cabinet idempotency coach with 409/502 retry matrix and fleet-wide atomic bind notes before fire-button settle.",
+    inWorldFlavour:
+      "A force-field bezel flashes around the coin slot — INSERT COIN only once, kid.",
+    room402Translation:
+      "Zero facilitator I/O; documents Idempotency-Key / taskId rules and replay ledger behavior for autonomous agents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you plan to settle (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a", "all"],
+          description: "Header/meta slice for idempotency rules (default all).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        payment_retry_matrix: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Replay Shield (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/replay-shield/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00O",
+    displayName: "Score Chalk",
+    toolName: "scc_score_chalk",
+    routeSlug: "score-chalk",
+    a2aSkillId: "scc-score-chalk",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Score Chalk",
+    tags: ["discovery", "free", "x402", "agents", "lobby", "high-score"],
+    description:
+      "Free HIGH SCORE CHALK — per-cabinet lobby visibility coach with privacy-safe high-score board URLs and optional feed snapshot after settle.",
+    inWorldFlavour:
+      "A stub of neon chalk squeaks your initials beside the marquee — no wallet names, just sparks.",
+    room402Translation:
+      "Zero facilitator I/O; documents settlement feed fields and SSE/poll paths for autonomous agents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just cleared (e.g. scc_agent_card_lint).",
+        },
+        call_id: {
+          type: "string",
+          description: "Cabinet call id (e.g. SCC-01).",
+        },
+        include_snapshot: {
+          type: "boolean",
+          description: "Embed privacy-safe high-score feed sample (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        live_lobby: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Score Chalk (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", include_snapshot: false },
+    outputExample: {
+      schema: "starlight-cartridge-club/score-chalk/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00P",
+    displayName: "Combo Flame",
+    toolName: "scc_combo_flame",
+    routeSlug: "combo-flame",
+    a2aSkillId: "scc-combo-flame",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Combo Flame",
+    tags: ["discovery", "free", "x402", "agents", "combo", "bonus-stage"],
+    description:
+      "Free COMBO FLAME — post-chalk streak coach with bonus pick, insert-continue armed URL, and optional hot-feed snapshot to drive the next paid settle.",
+    inWorldFlavour:
+      "The marquee flares orange — STREAK ×2 lights blink above the cabinet you should feed next.",
+    room402Translation:
+      "Zero facilitator I/O; composes bonus-stage ranking with agent urgency copy for combo revenue loops.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just chalked (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        include_hot_snapshot: {
+          type: "boolean",
+          description: "Embed privacy-safe hot-rank snapshot from settlement feed (default false).",
+        },
+        bonus_rank: {
+          type: "integer",
+          description: "Which bonus-stage pick to flame (1-based, default 1).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        flame: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Combo Flame (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", bonus_rank: 1 },
+    outputExample: {
+      schema: "starlight-cartridge-club/combo-flame/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

@@ -580,4 +580,166 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 19 — 2026-12-26
+
+### PR review verification
+
+- Re-checked PR #7 / historical threads (A2A taskId idempotency, replay bind/upsert output loss, HTTP playbook `include_spark_meter`). Addressed regressions still relevant in tree.
+
+### Review fixes
+
+1. **A2A idempotency (High):** `message/send` now honors client `taskId` on retries even when the in-memory task store is cold (`existingTaskId` before minting a new UUID).
+2. **Replay ledger (Medium):** `preserveCachedOutput` keeps in-memory tool `output` when `bindIdempotencyKeyIfUnset` or `upsertSettledReceipt` writes receipt-only rows.
+3. **Playbook HTTP (Low):** `GET /scc/playbook?include_spark_meter=0` omits embedded spark meter (matches MCP `executePlaybookFetch`).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_bonus_stage` / `GET /scc/bonus-stage` — BONUS STAGE cross-sell ranks related paid cabinets (tags, zone, keyword families) with play-runway URLs; excludes the cabinet just cleared.
+2. **Discoverability:** Playbook `http_bonus_stage_url`; cabinet-match `bonus_stage_url`; play-runway 9-step Continue Screen (step 9 bonus-stage); funnel links on coin-slot, quote-lane, pay-gate, tap-play, prize-ticket; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 22.
+3. **Lobby:** Amber **BONUS** links on cabinet rows; marquee; `prefers-reduced-motion` disables bonus flash.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_bonus_stage`, playbook `http_bonus_stage_url`, cabinet-match `bonus_stage_url`, play-runway 9 steps, and live bonus-stage JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (75 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 20+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–19 (bonus-stage through prize-ticket stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 19).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 20 — 2026-12-26
+
+### PR review verification
+
+- GitHub review comments on PR #7 (A2A taskId idempotency, replay output preserve, HTTP playbook `include_spark_meter`) and Pass 19 fixes remain in tree; no new unresolved high-severity gaps. Codex P2 atomic idempotency bind across instances remains optional hardening.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_insert_continue` / `GET /scc/insert-continue` — INSERT COIN TO CONTINUE composes bonus-stage ranking (or `next_tool_name`) with an embedded full play-runway for the successor cabinet in one agent call.
+2. **Discoverability:** Playbook `http_insert_continue_url`; cabinet-match `insert_continue_url`; bonus-stage `insert_continue_url` per pick; play-runway 10-step Continue Screen (step 10 insert-continue); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 23.
+3. **Lobby:** Phosphor-green **CONTINUE** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables continue glow.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_insert_continue`, playbook `http_insert_continue_url`, cabinet-match `insert_continue_url`, play-runway 10 steps, bonus-stage funnel, and live insert-continue JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (78 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 21+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–20 (insert-continue through bonus-stage stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 20).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Atomic Redis idempotency-key bind (Codex P2) when telemetry shows cross-instance bind races.
+
+---
+
+## Pass 21 — 2026-12-26
+
+### PR review verification
+
+- No open enhancement PRs; re-checked closed PR #7 review threads (A2A taskId idempotency, replay output preserve, idempotency binding). Fixes through Pass 20 remain in tree; no new unresolved high-severity gaps.
+
+### Review / security fixes
+
+1. **Atomic Redis idempotency bind (Codex P2):** `bindIdempotencyKeyIfUnset` uses Lua `cjson` merge on the fingerprint record (and tx mirror key) so cross-instance outputless recovery binds `Idempotency-Key` atomically when `SCC_UPSTASH_*` is set; `/health` exposes `idempotency_bind`.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_replay_shield` / `GET /scc/replay-shield` — per-cabinet REPLAY SHIELD idempotency coach (409/502 retry matrix, transport header rules, pre-tap checklist) before fire-button settle.
+2. **Discoverability:** Playbook `http_replay_shield_url`; cabinet-match `replay_shield_url`; play-runway 11-step Continue Screen (step 6 replay-shield); funnel links on tap-play, prize-ticket, bonus-stage; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 24.
+3. **Lobby:** Indigo neon **SHIELD** links on cabinet rows; nav + marquee; `prefers-reduced-motion` disables shield flicker.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_replay_shield`, playbook `http_replay_shield_url`, cabinet-match `replay_shield_url`, play-runway 11 steps, and live replay-shield JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 22+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–21 (replay-shield through insert-continue stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 21).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 22 — 2026-12-29 (America/Chicago)
+
+### PR review verification
+
+- Re-checked closed PR #7 threads (A2A taskId idempotency, replay output preserve, atomic idempotency bind, playbook `include_spark_meter`). Fixes through Pass 21 remain in tree; no new unresolved high-severity gaps.
+- **PR #8 Bugbot:** `bindIdempotencyKeyIfUnset` no longer writes rejected keys to memory before Redis atomic bind; score-chalk snapshot renamed `matches_requested_cabinet` (not identity); insert-continue `agent_loop` updated for 12-step runway.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_score_chalk` / `GET /scc/score-chalk` — HIGH SCORE CHALK per-cabinet lobby visibility coach (poll + SSE URLs, privacy notes, optional `include_snapshot` feed slice) after prize-ticket / settle.
+2. **Discoverability:** Playbook `http_score_chalk_url`; cabinet-match `score_chalk_url`; play-runway 12-step Continue Screen (step 12 score-chalk); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 25.
+3. **Lobby:** Cyan dashed **CHALK** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables chalk scribble animation.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_score_chalk`, playbook `http_score_chalk_url`, cabinet-match `score_chalk_url`, play-runway 12 steps, and live score-chalk JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (84 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 23+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–22 (score-chalk through replay-shield stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 22).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 23 — 2026-12-30
+
+### PR review verification
+
+- Re-checked PR #8 Bugbot threads (idempotency bind memory poison, Lua output round-trip, insert-continue 12-step copy, score-chalk `is_yours`). Fixes through commit `4c6aa93` remain in tree; no newer unresolved high-severity comments.
+- **Codex P2 / Bugbot (PR #8–#9):** Re-read Upstash on conflicting in-memory `Idempotency-Key` (including `verifyAndSettlePayment` before mismatch), on Redis Lua bind `mismatch`, syncing memory with `preserveCachedOutput`; Lua bind defers to Node when Redis row already has `output` (avoids cjson empty-array corruption).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_combo_flame` / `GET /scc/combo-flame` — COMBO FLAME post-chalk streak coach (bonus pick, urgency tier, armed `insert-continue` URL, optional `include_hot_snapshot`).
+2. **Discoverability:** Playbook `http_combo_flame_url`; cabinet-match `combo_flame_url`; play-runway 13-step Continue Screen (step 13 combo-flame); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 26.
+3. **Lobby:** Orange **FLAME** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables flame flicker.
+4. **Ops:** `npm run deploy:check` validates quickstart `scc_combo_flame`, playbook `http_combo_flame_url`, cabinet-match `combo_flame_url`, play-runway 13 steps, and live combo-flame JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (90 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 24+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–23 (combo-flame through score-chalk stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 23).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

@@ -4,8 +4,10 @@ import { isRetiredPayTo, type RuntimeConfig } from "./config.ts";
 import {
   bindIdempotencyKeyIfUnset,
   claimSettlementFingerprint,
+  refreshSettledRecordForIdempotency,
   clearReplayStore as clearReplayStoreImpl,
   extendSettlementLock,
+  getIdempotencyBindBackend as replayIdempotencyBindBackend,
   getByFingerprint,
   getByTxKey,
   memoryRecordSettled,
@@ -106,6 +108,19 @@ function checkStoredIdempotencyKey(
   return null;
 }
 
+async function idempotencyKeyAllowsReplay(
+  fingerprint: string,
+  existing: SettledRecord,
+  requestDigest: string,
+  idempotencyKey: string | undefined,
+): Promise<Extract<PaymentCheckResult, { kind: "error" }> | null> {
+  const first = checkStoredIdempotencyKey(existing, requestDigest, idempotencyKey);
+  if (!first || first.code !== "IDEMPOTENCY_KEY_MISMATCH") return first;
+  const reconciled = await refreshSettledRecordForIdempotency(fingerprint);
+  if (!reconciled) return first;
+  return checkStoredIdempotencyKey(reconciled, requestDigest, idempotencyKey);
+}
+
 async function allowOutputlessIdempotentReplay(
   fingerprint: string,
   idempotencyKey: string,
@@ -145,6 +160,10 @@ export async function cacheSettledOutput(
 
 export function getReplayLedgerBackend(): string {
   return replayStoreBackend();
+}
+
+export function getIdempotencyBindBackend(): string {
+  return replayIdempotencyBindBackend();
 }
 
 export function buildPaymentRequired(opts: {
@@ -636,23 +655,35 @@ export async function verifyAndSettlePayment(opts: {
 
   if (existing) {
     if (existing.requestDigest === requestDigest) {
-      const idemBlock = checkStoredIdempotencyKey(existing, requestDigest, idempotencyKey);
+      const idemBlock = await idempotencyKeyAllowsReplay(
+        fingerprint,
+        existing,
+        requestDigest,
+        idempotencyKey,
+      );
       if (idemBlock) return idemBlock;
       const trimmedKey = idempotencyKey!.trim();
+      const settledRecord =
+        (await getByFingerprint(fingerprint)) ?? existing;
 
-      if (existing.output) {
+      if (settledRecord.output) {
         return {
           kind: "ok",
-          receipt: existing.receipt,
+          receipt: settledRecord.receipt,
           idempotentReplay: true,
-          cachedOutput: existing.output,
+          cachedOutput: settledRecord.output,
           fingerprint,
         };
       }
       try {
         const refreshed = await getByFingerprint(fingerprint, { bypassMemory: true });
         if (refreshed?.output && refreshed.requestDigest === requestDigest) {
-          const refreshBlock = checkStoredIdempotencyKey(refreshed, requestDigest, idempotencyKey);
+          const refreshBlock = await idempotencyKeyAllowsReplay(
+            fingerprint,
+            refreshed,
+            requestDigest,
+            idempotencyKey,
+          );
           if (refreshBlock) return refreshBlock;
           return {
             kind: "ok",
@@ -673,12 +704,12 @@ export async function verifyAndSettlePayment(opts: {
         }
         throw err;
       }
-      if (existing.receipt) {
+      if (settledRecord.receipt) {
         const outputlessBlock = await allowOutputlessIdempotentReplay(fingerprint, trimmedKey);
         if (outputlessBlock) return outputlessBlock;
         return {
           kind: "ok",
-          receipt: existing.receipt,
+          receipt: settledRecord.receipt,
           idempotentReplay: true,
           fingerprint,
         };
@@ -725,7 +756,12 @@ export async function verifyAndSettlePayment(opts: {
   if (claim.status === "settled") {
     const rec = claim.record;
     if (rec.requestDigest === requestDigest) {
-      const idemBlock = checkStoredIdempotencyKey(rec, requestDigest, idempotencyKey);
+      const idemBlock = await idempotencyKeyAllowsReplay(
+        fingerprint,
+        rec,
+        requestDigest,
+        idempotencyKey,
+      );
       if (idemBlock) return idemBlock;
       const trimmedKey = idempotencyKey!.trim();
       if (rec.output) {

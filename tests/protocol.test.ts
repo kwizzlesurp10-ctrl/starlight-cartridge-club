@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 21);
+    assert.equal(health.tools_count, 26);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 21);
+    assert.equal((card.skills as unknown[]).length, 26);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -420,11 +420,67 @@ describe("Agent playbook (Pass 5)", () => {
     };
     assert.equal(doc.schema, "starlight-cartridge-club/play-runway/v1");
     assert.equal(doc.cabinet.tool_name, "scc_agent_card_lint");
-    assert.equal(doc.runway_steps.length, 8);
+    assert.equal(doc.runway_steps.length, 13);
     assert.equal(doc.runway_steps[0]?.phase, "beat_1_attract");
     assert.equal(doc.runway_steps[4]?.phase, "pay_gate");
-    assert.equal(doc.runway_steps[5]?.phase, "fire_button");
-    assert.equal(doc.runway_steps[7]?.phase, "prize_ticket");
+    assert.equal(doc.runway_steps[5]?.phase, "replay_shield");
+    assert.equal(doc.runway_steps[6]?.phase, "fire_button");
+    assert.equal(doc.runway_steps[8]?.phase, "prize_ticket");
+    assert.equal(doc.runway_steps[9]?.phase, "bonus_stage");
+    assert.equal(doc.runway_steps[10]?.phase, "insert_continue");
+    assert.equal(doc.runway_steps[11]?.phase, "score_chalk");
+    assert.equal(doc.runway_steps[12]?.phase, "combo_flame");
+  });
+
+  it("serves GET /scc/combo-flame streak coach", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/combo-flame?tool_name=scc_agent_card_lint`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      bonus_pick: { tool_name: string };
+      urls: { insert_continue_armed: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/combo-flame/v1");
+    assert.ok(doc.bonus_pick.tool_name);
+    assert.ok(doc.urls.insert_continue_armed);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/score-chalk lobby coach", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/score-chalk?tool_name=scc_agent_card_lint`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      live_lobby: { stream_url: string };
+      chalk_steps: unknown[];
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/score-chalk/v1");
+    assert.ok(doc.chalk_steps.length >= 4);
+    assert.ok(doc.live_lobby.stream_url.includes("stream"));
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/replay-shield idempotency coach", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/replay-shield?tool_name=scc_agent_card_lint&transport=http`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      payment_retry_matrix: unknown[];
+      idempotency_bind: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/replay-shield/v1");
+    assert.ok(doc.payment_retry_matrix.length >= 4);
+    assert.ok(doc.idempotency_bind);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
   it("serves GET /scc/prize-ticket victory screen", async () => {
@@ -441,6 +497,22 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.schema, "starlight-cartridge-club/prize-ticket/v1");
     assert.equal(doc.mode, "playbook");
     assert.ok(doc.victory_artifacts.http);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/bonus-stage cross-sell", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/bonus-stage?tool_name=scc_agent_card_lint&max_results=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      bonus_cabinets: Array<{ tool_name: string }>;
+      pay_to: string;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/bonus-stage/v1");
+    assert.ok(doc.bonus_cabinets.length >= 1);
+    assert.ok(doc.bonus_cabinets.every((c) => c.tool_name !== "scc_agent_card_lint"));
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
@@ -650,12 +722,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 21 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 26 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 21);
+      assert.equal((card.tools as unknown[]).length, 26);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -667,7 +739,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 21);
+    assert.equal(listJson.result.tools.length, 26);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);

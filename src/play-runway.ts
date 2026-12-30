@@ -103,16 +103,26 @@ export function buildPlayRunway(
     },
     {
       step: 6,
+      phase: "replay_shield",
+      title: "Replay shield — idempotency armor",
+      mcp_tool: "scc_replay_shield",
+      http: `GET /scc/replay-shield?tool_name=${spec.toolName}`,
+      url: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free fleet-wide idempotency coach — read before tap; atomic Redis bind when Upstash is live.",
+    },
+    {
+      step: 7,
       phase: "fire_button",
       title: "Tap play — fire-button blueprint",
       mcp_tool: "scc_tap_play",
       http: `GET /scc/tap-play?tool_name=${spec.toolName}`,
       url: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       note:
-        "Free copy-paste HTTP/MCP/A2A settle templates + retry matrix — no USDC until step 7.",
+        "Free copy-paste HTTP/MCP/A2A settle templates + retry matrix — no USDC until step 8.",
     },
     {
-      step: 7,
+      step: 8,
       phase: "settle",
       title: "Insert coin — settle once",
       http: `POST ${spec.httpPath}`,
@@ -122,7 +132,7 @@ export function buildPlayRunway(
         "Never replay a spent signature. Retry same Idempotency-Key after 502 post-settle ledger blips.",
     },
     {
-      step: 8,
+      step: 9,
       phase: "prize_ticket",
       title: "Collect prize ticket — decode receipt",
       mcp_tool: "scc_prize_ticket",
@@ -131,12 +141,52 @@ export function buildPlayRunway(
       note:
         "Free victory screen: PAYMENT-RESPONSE decode, receipt lint, and 502 recovery — POST payment_response after settle.",
     },
+    {
+      step: 10,
+      phase: "bonus_stage",
+      title: "BONUS STAGE — chain the next cabinet",
+      mcp_tool: "scc_bonus_stage",
+      http: `GET /scc/bonus-stage?tool_name=${spec.toolName}`,
+      url: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free cross-sell ranker — related cabinets with play-runway URLs for the next x402 insert-coin.",
+    },
+    {
+      step: 11,
+      phase: "insert_continue",
+      title: "INSERT COIN TO CONTINUE — armed next runway",
+      mcp_tool: "scc_insert_continue",
+      http: `GET /scc/insert-continue?tool_name=${spec.toolName}`,
+      url: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "One-shot bonus pick + embedded play-runway for the successor cabinet — closes the agent combo loop.",
+    },
+    {
+      step: 12,
+      phase: "score_chalk",
+      title: "High score chalk — lobby initials",
+      mcp_tool: "scc_score_chalk",
+      http: `GET /scc/score-chalk?tool_name=${spec.toolName}`,
+      url: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free lobby visibility coach — poll/SSE high-score board; ?include_snapshot=1 embeds privacy-safe feed slice.",
+    },
+    {
+      step: 13,
+      phase: "combo_flame",
+      title: "Combo flame — streak on fire",
+      mcp_tool: "scc_combo_flame",
+      http: `GET /scc/combo-flame?tool_name=${spec.toolName}`,
+      url: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free post-chalk urgency coach — bonus pick + armed insert-continue URL; ?include_hot_snapshot=1 for sparkline rank.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→8 in order, lint at pay-gate (step 5), copy tap-play (step 6), settle once (step 7), then prize-ticket (step 8).",
+      "PRESS START — agents run steps 1→13 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13).",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -160,8 +210,13 @@ export function buildPlayRunway(
       spark_meter: `${base}/scc/spark-meter`,
       quote_lane: `${base}/scc/quote-lane?tool_name=${encodeURIComponent(spec.toolName)}`,
       pay_gate: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(spec.toolName)}`,
+      replay_shield: `${base}/scc/replay-shield?tool_name=${encodeURIComponent(spec.toolName)}`,
       tap_play: `${base}/scc/tap-play?tool_name=${encodeURIComponent(spec.toolName)}`,
       prize_ticket: `${base}/scc/prize-ticket?tool_name=${encodeURIComponent(spec.toolName)}`,
+      bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(spec.toolName)}`,
+      insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
+      score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
+      combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

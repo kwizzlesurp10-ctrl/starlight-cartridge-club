@@ -27,13 +27,20 @@ import {
 } from "./lobby-board.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
-import { executePlaybookFetch, executeTool, validateToolInput } from "./tools/index.ts";
+import {
+  executeComboFlame,
+  executePlaybookFetch,
+  executeScoreChalk,
+  executeTool,
+  validateToolInput,
+} from "./tools/index.ts";
 import {
   buildPaymentRequired,
   buildWellKnownX402,
   cacheSettledOutput,
   decodePaymentHeader,
   encodeBase64Json,
+  getIdempotencyBindBackend,
   getReplayLedgerBackend,
   verifyAndSettlePayment,
 } from "./x402.ts";
@@ -253,6 +260,7 @@ export async function handleRequest(
       facilitator_url: config.facilitatorUrl,
       demo_mode: config.demoMode,
       replay_ledger: getReplayLedgerBackend(),
+      idempotency_bind: getIdempotencyBindBackend(),
       tools_count: ALL_TOOLS.length,
       paid_tools_count: PAID_STARTER_TOOLS.length,
       room402_ed25519_key_id: edKey.keyId,
@@ -344,6 +352,11 @@ export async function handleRequest(
       "/scc/pay-gate",
       "/scc/tap-play",
       "/scc/prize-ticket",
+      "/scc/bonus-stage",
+      "/scc/insert-continue",
+      "/scc/replay-shield",
+      "/scc/score-chalk",
+      "/scc/combo-flame",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -856,15 +869,164 @@ export async function handleRequest(
     return;
   }
 
+  if (pathname === "/scc/bonus-stage" && (method === "GET" || method === "POST")) {
+    const bonusSpec = TOOL_BY_NAME.get("scc_bonus_stage")!;
+    const maxParam = url.searchParams.get("max_results");
+    const maxParsed = maxParam ? Number.parseInt(maxParam, 10) : undefined;
+    try {
+      const out = executeTool(
+        bonusSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          max_results:
+            maxParsed !== undefined && Number.isFinite(maxParsed) ? maxParsed : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "BONUS_STAGE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid bonus-stage request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/replay-shield" && (method === "GET" || method === "POST")) {
+    const shieldSpec = TOOL_BY_NAME.get("scc_replay_shield")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    try {
+      const out = executeTool(
+        shieldSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "REPLAY_SHIELD_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid replay-shield request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/score-chalk" && (method === "GET" || method === "POST")) {
+    const chalkSpec = TOOL_BY_NAME.get("scc_score_chalk")!;
+    const snapParam = url.searchParams.get("include_snapshot");
+    try {
+      const out = await executeScoreChalk(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          include_snapshot: snapParam === "1" || snapParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SCORE_CHALK_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid score-chalk request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/combo-flame" && (method === "GET" || method === "POST")) {
+    const hotParam = url.searchParams.get("include_hot_snapshot");
+    const bonusRankParam = url.searchParams.get("bonus_rank");
+    const bonusRankParsed =
+      bonusRankParam !== null ? Number.parseInt(bonusRankParam, 10) : undefined;
+    try {
+      const out = await executeComboFlame(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          include_hot_snapshot: hotParam === "1" || hotParam === "true" ? true : undefined,
+          bonus_rank: Number.isFinite(bonusRankParsed) ? bonusRankParsed : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "COMBO_FLAME_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid combo-flame request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/insert-continue" && (method === "GET" || method === "POST")) {
+    const continueSpec = TOOL_BY_NAME.get("scc_insert_continue")!;
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" ||
+      transportParam === "mcp" ||
+      transportParam === "a2a" ||
+      transportParam === "all"
+        ? transportParam
+        : undefined;
+    const rankParam = url.searchParams.get("bonus_rank");
+    const rankParsed = rankParam ? Number.parseInt(rankParam, 10) : undefined;
+    const includeRunwayParam = url.searchParams.get("include_runway");
+    const includeRecipesParam = url.searchParams.get("include_recipes");
+    try {
+      const out = executeTool(
+        continueSpec,
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          bonus_rank:
+            rankParsed !== undefined && Number.isFinite(rankParsed) ? rankParsed : undefined,
+          transport,
+          include_runway:
+            includeRunwayParam === "0" || includeRunwayParam === "false" ? false : undefined,
+          include_recipes:
+            includeRecipesParam === "0" || includeRecipesParam === "false" ? false : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "INSERT_CONTINUE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid insert-continue request.",
+      });
+    }
+    return;
+  }
+
   if (pathname === "/scc/playbook" && (method === "GET" || method === "POST")) {
     const includeParam = url.searchParams.get("include_quickstart");
     const liveParam = url.searchParams.get("include_live_lobby");
+    const sparkParam = url.searchParams.get("include_spark_meter");
     const out = await executePlaybookFetch(
       {
         zone_filter: url.searchParams.get("zone") || undefined,
         affinity_filter: url.searchParams.get("affinity") || undefined,
         include_quickstart:
           includeParam === "0" || includeParam === "false" ? false : undefined,
+        include_spark_meter:
+          sparkParam === "0" || sparkParam === "false" ? false : undefined,
         include_live_lobby: liveParam === "1" || liveParam === "true" ? true : undefined,
       },
       config,

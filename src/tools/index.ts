@@ -12,6 +12,11 @@ import { buildPlayRunway, type PlayRunwayInput } from "../play-runway.ts";
 import { buildPayGate, type PayGateTransport } from "../pay-gate.ts";
 import { buildTapPlay, type TapPlayTransport } from "../tap-play.ts";
 import { buildPrizeTicket, type PrizeTicketTransport } from "../prize-ticket.ts";
+import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
+import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
+import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
+import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
+import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
 import { getSettlementFeed } from "../settlement-feed.ts";
@@ -138,6 +143,11 @@ export async function executePlaybookFetch(
     http_pay_gate_url: `${config.publicBaseUrl}/scc/pay-gate`,
     http_tap_play_url: `${config.publicBaseUrl}/scc/tap-play`,
     http_prize_ticket_url: `${config.publicBaseUrl}/scc/prize-ticket`,
+    http_bonus_stage_url: `${config.publicBaseUrl}/scc/bonus-stage`,
+    http_insert_continue_url: `${config.publicBaseUrl}/scc/insert-continue`,
+    http_replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield`,
+    http_score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk`,
+    http_combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -151,6 +161,38 @@ export async function executePlaybookFetch(
     out.live_lobby_snapshot = await getSettlementFeed(12);
   }
   return out;
+}
+
+export async function executeScoreChalk(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const input: ScoreChalkInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    include_snapshot: args.include_snapshot === true,
+  };
+  return buildScoreChalk(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeComboFlame(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const bonusRankRaw = args.bonus_rank;
+  const bonus_rank =
+    typeof bonusRankRaw === "number"
+      ? bonusRankRaw
+      : typeof bonusRankRaw === "string"
+        ? Number.parseInt(bonusRankRaw, 10)
+        : undefined;
+  const input: ComboFlameInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    include_hot_snapshot: args.include_hot_snapshot === true,
+    bonus_rank: Number.isFinite(bonus_rank) ? bonus_rank : undefined,
+  };
+  return buildComboFlame(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -348,6 +390,63 @@ export function executeTool(
             : undefined,
       });
     }
+    case "scc_bonus_stage": {
+      const maxRaw = args.max_results;
+      const max_results =
+        typeof maxRaw === "number" && Number.isInteger(maxRaw) ? maxRaw : undefined;
+      const input: BonusStageInput = {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        max_results,
+      };
+      return buildBonusStage(runtimeConfig ?? getConfig(), input);
+    }
+    case "scc_insert_continue": {
+      const transportRaw = args.transport;
+      const transport: CoinSlotTransport | undefined =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      const rankRaw = args.bonus_rank;
+      const bonus_rank =
+        typeof rankRaw === "number" && Number.isInteger(rankRaw) ? rankRaw : undefined;
+      const input: InsertContinueInput = {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        intent: typeof args.intent === "string" ? args.intent : undefined,
+        next_tool_name:
+          typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+        next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+        bonus_rank,
+        transport,
+        include_runway: args.include_runway === false ? false : undefined,
+        include_recipes: args.include_recipes === false ? false : undefined,
+      };
+      return buildInsertContinue(runtimeConfig ?? getConfig(), input);
+    }
+    case "scc_replay_shield": {
+      const transportRaw = args.transport;
+      const transport: ReplayShieldInput["transport"] =
+        transportRaw === "http" ||
+        transportRaw === "mcp" ||
+        transportRaw === "a2a" ||
+        transportRaw === "all"
+          ? transportRaw
+          : undefined;
+      return buildReplayShield(runtimeConfig ?? getConfig(), {
+        tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+        call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+        transport,
+      });
+    }
+    case "scc_score_chalk":
+      throw new Error("Use executeScoreChalk for scc_score_chalk (async lobby snapshot).");
+    case "scc_combo_flame":
+      throw new Error("Use executeComboFlame for scc_combo_flame (async hot snapshot).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

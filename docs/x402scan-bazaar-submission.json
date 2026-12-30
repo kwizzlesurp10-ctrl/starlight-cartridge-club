@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 16,
+  "enhancementPass": 21,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -64,6 +64,10 @@
     "Pass 15: free scc_quote_lane offline PAYMENT-REQUIRED previews; shared cabinet resolver; lobby QUOTE links; deploy:check covers quote-lane.",
     "Pass 16: free scc_pay_gate offline PaymentPayload lint (preflightPaymentPayload); play-runway step 5 pay-gate; lobby GATE links; deploy:check covers pay-gate.",
     "Pass 17: free scc_tap_play fire-button settle blueprints (HTTP/MCP/A2A + retry matrix); play-runway 7-step funnel; lobby TAP links; deploy:check covers tap-play.",
-    "Pass 18: free scc_prize_ticket post-settle victory screen (SettlementReceipt lint + 502 recovery); play-runway 8-step funnel; lobby PRIZE links; deploy:check covers prize-ticket."
+    "Pass 18: free scc_prize_ticket post-settle victory screen (SettlementReceipt lint + 502 recovery); play-runway 8-step funnel; lobby PRIZE links; deploy:check covers prize-ticket.",
+    "Pass 19: free scc_bonus_stage BONUS STAGE cross-sell after wins; play-runway 9-step funnel; PR review fixes (A2A taskId idempotency, replay output preserve, playbook include_spark_meter); lobby BONUS links; deploy:check covers bonus-stage.",
+    "Pass 20: free scc_insert_continue INSERT COIN TO CONTINUE — bonus pick + embedded play-runway; play-runway 10-step funnel; lobby CONTINUE links; deploy:check covers insert-continue.",
+    "Pass 21: free scc_replay_shield idempotency coach + atomic Redis bind for fleet Idempotency-Key; play-runway 11-step funnel; lobby SHIELD links; deploy:check covers replay-shield.",
+    "Pass 22: free scc_score_chalk HIGH SCORE CHALK lobby visibility coach after settle; play-runway 12-step funnel; lobby CHALK links; deploy:check covers score-chalk.",
+    "Pass 23: free scc_combo_flame COMBO FLAME streak coach (play-runway step 13); Redis bind mismatch refreshes memory; lobby FLAME links; deploy:check covers combo-flame."
   ]
-}
