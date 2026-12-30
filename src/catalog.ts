@@ -2148,6 +2148,11 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
           type: "string",
           description: "Optional spend cap in micro-USD — queue stops when exceeded.",
         },
+        prefer_hot: {
+          type: "boolean",
+          description:
+            "Forward prefer_hot=0 on replay URLs to march/lap/attract when hot reorder is disabled (default true).",
+        },
         include_runways: {
           type: "boolean",
           description: "Embed full play-runway per queued cabinet (default false).",

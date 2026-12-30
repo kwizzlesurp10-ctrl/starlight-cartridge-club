@@ -10,6 +10,8 @@ export interface CreditsBlitzInput {
   call_id?: string;
   queue_depth?: number;
   budget_micro_usd?: string;
+  /** When false, blitz replay URLs append prefer_hot=0 (default hot reorder is true). */
+  prefer_hot?: boolean;
   include_runways?: boolean;
 }
 
@@ -132,6 +134,7 @@ export function buildCreditsBlitz(
   const handoff = blitzHandoffFromInput({
     queue_depth: queueDepth,
     budget_micro_usd: budgetMicro?.toString(),
+    prefer_hot: input.prefer_hot,
   });
 
   return {

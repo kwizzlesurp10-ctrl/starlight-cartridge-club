@@ -982,6 +982,7 @@ export async function handleRequest(
 
   if (pathname === "/scc/credits-blitz" && (method === "GET" || method === "POST")) {
     const runwaysParam = url.searchParams.get("include_runways");
+    const hotParam = url.searchParams.get("prefer_hot");
     const depthParam = url.searchParams.get("queue_depth");
     const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
     try {
@@ -991,6 +992,8 @@ export async function handleRequest(
           call_id: url.searchParams.get("call_id") || undefined,
           queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
           budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
           include_runways: runwaysParam === "1" || runwaysParam === "true" ? true : undefined,
         },
         config,

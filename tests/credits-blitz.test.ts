@@ -92,6 +92,18 @@ describe("credits-blitz", () => {
     assert.equal(out.totals.budget_exhausted_before_full_depth, false);
   });
 
+  it("forwards prefer_hot=0 on replay urls when disabled", () => {
+    const config = getConfig();
+    const out = buildCreditsBlitz(config, {
+      tool_name: "scc_agent_card_lint",
+      queue_depth: 2,
+      prefer_hot: false,
+    }) as { urls: { marquee_march: string; credits_blitz: string; attract_mode: string } };
+    assert.match(out.urls.marquee_march, /prefer_hot=0/);
+    assert.match(out.urls.credits_blitz, /prefer_hot=0/);
+    assert.match(out.urls.attract_mode, /prefer_hot=0/);
+  });
+
   it("preserves blitz handoff params in marquee-march url", () => {
     const config = getConfig();
     const out = buildCreditsBlitz(config, {

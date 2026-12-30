@@ -220,6 +220,7 @@ export function executeCreditsBlitz(
     queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
     budget_micro_usd:
       typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
     include_runways: args.include_runways === true,
   };
   return buildCreditsBlitz(runtimeConfig ?? getConfig(), input);

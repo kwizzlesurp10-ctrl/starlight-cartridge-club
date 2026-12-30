@@ -675,6 +675,13 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
               description: "Optional spend cap in micro-USDC.",
             },
             {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description:
+                "When false (prefer_hot=0), replay URLs to march/lap/attract disable hot reorder.",
+            },
+            {
               name: "include_runways",
               in: "query",
               schema: { type: "boolean" },
