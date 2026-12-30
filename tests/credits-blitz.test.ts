@@ -61,6 +61,22 @@ describe("credits-blitz", () => {
     assert.ok(runway?.runway_steps && runway.runway_steps.length >= 15);
   });
 
+  it("skips over-budget bonus picks and queues later affordable cabinets", () => {
+    const config = getConfig();
+    const out = buildCreditsBlitz(config, {
+      tool_name: "scc_dsse_attestation_wrap",
+      queue_depth: 1,
+      budget_micro_usd: "2500",
+    }) as {
+      queue: Array<{ tool_name: string; amount_micro_usd: string }>;
+      totals: { total_micro_usd: string };
+    };
+    assert.equal(out.queue.length, 1);
+    assert.equal(out.queue[0]?.tool_name, "scc_agent_card_lint");
+    assert.equal(out.queue[0]?.amount_micro_usd, "2000");
+    assert.equal(out.totals.total_micro_usd, "2000");
+  });
+
   it("throws when cabinet missing", () => {
     const config = getConfig();
     assert.throws(() => buildCreditsBlitz(config, {}), /tool_name/);

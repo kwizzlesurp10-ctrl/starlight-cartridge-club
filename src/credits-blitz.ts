@@ -71,7 +71,7 @@ export function buildCreditsBlitz(
     const micro = BigInt(pick.amount_micro_usd);
     if (budgetMicro !== null && runningTotal + micro > budgetMicro) {
       budgetStopped = true;
-      break;
+      continue;
     }
     const spec = TOOL_BY_NAME.get(pick.tool_name);
     if (!spec) continue;

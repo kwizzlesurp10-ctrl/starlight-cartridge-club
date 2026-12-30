@@ -132,7 +132,7 @@ export function buildInsertContinue(
       "1. You cleared a cabinet — call prize-ticket if you still need receipt decode.",
       "2. This response picked the next bonus cabinet and (by default) embeds its play-runway.",
       "3. Run runway steps 5–8: pay-gate (5) → replay-shield (6) → tap-play (7) → settle once (8) with Idempotency-Key.",
-      "4. After settle, prize-ticket (9) then bonus-stage / insert-continue / score-chalk / combo-flame (10–13) for combo plays.",
+      "4. After settle: prize-ticket (9) → bonus-stage (10) → insert-continue (11) → score-chalk (12) → combo-flame (13) → credits-blitz (14) → marquee-march (15) for combo plays.",
     ],
     mcp_tool: "scc_insert_continue",
     http_insert_continue_url: `${base}/scc/insert-continue`,
