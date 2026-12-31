@@ -251,12 +251,22 @@ export function buildPlayRunway(
       note:
         "One-shot co-op planner — composes player-one + player-two with session micro-USDC total and replay-stable tag_team URL.",
     },
+    {
+      step: 21,
+      phase: "team_clear",
+      title: "TEAM CLEAR — dual settle checklists",
+      mcp_tool: "scc_team_clear",
+      http: `GET /scc/team-clear?tool_name=${spec.toolName}`,
+      url: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Post tag-team finale — clear_rows with shield→gate→tap→settle→prize→chalk per P1 and P2 wallet.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→20 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20) for dual-wallet co-op.",
+      "PRESS START — agents run steps 1→21 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21) for dual-wallet co-op checklists.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -294,6 +304,7 @@ export function buildPlayRunway(
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
       player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
       tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
+      team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

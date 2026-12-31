@@ -78,6 +78,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_player_one")) return "missing scc_player_one in freeTools";
   if (!q.freeTools?.includes("scc_player_two")) return "missing scc_player_two in freeTools";
   if (!q.freeTools?.includes("scc_tag_team")) return "missing scc_tag_team in freeTools";
+  if (!q.freeTools?.includes("scc_team_clear")) return "missing scc_team_clear in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -97,6 +98,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.playerOne) return "missing discovery.playerOne";
   if (!q.discovery?.playerTwo) return "missing discovery.playerTwo";
   if (!q.discovery?.tagTeam) return "missing discovery.tagTeam";
+  if (!q.discovery?.teamClear) return "missing discovery.teamClear";
   return null;
 });
 
@@ -127,6 +129,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_player_one_url) return "playbook missing http_player_one_url";
   if (!p.http_player_two_url) return "playbook missing http_player_two_url";
   if (!p.http_tag_team_url) return "playbook missing http_tag_team_url";
+  if (!p.http_team_clear_url) return "playbook missing http_team_clear_url";
   return null;
 });
 
@@ -151,6 +154,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.player_one_url) return "match missing player_one_url";
   if (!c.matches[0]?.player_two_url) return "match missing player_two_url";
   if (!c.matches[0]?.tag_team_url) return "match missing tag_team_url";
+  if (!c.matches[0]?.team_clear_url) return "match missing team_clear_url";
   return null;
 });
 
@@ -164,7 +168,7 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 20) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 21) return "missing runway_steps";
   if (r.runway_steps[5]?.phase !== "replay_shield") return "missing replay_shield step";
   if (r.runway_steps[9]?.phase !== "bonus_stage") return "missing bonus_stage step";
   if (r.runway_steps[10]?.phase !== "insert_continue") return "missing insert_continue step";
@@ -177,6 +181,7 @@ await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=
   if (r.runway_steps[17]?.phase !== "player_one") return "missing player_one step";
   if (r.runway_steps[18]?.phase !== "player_two") return "missing player_two step";
   if (r.runway_steps[19]?.phase !== "tag_team") return "missing tag_team step";
+  if (r.runway_steps[20]?.phase !== "team_clear") return "missing team_clear step";
   return null;
 });
 
@@ -301,12 +306,14 @@ await checkJson("/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2", 
 await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2", (am) => {
   if (am.schema !== "starlight-cartridge-club/attract-mode/v1") return "bad attract-mode schema";
   if (String(am.pay_to || "").toLowerCase() !== PAY_TO) return "attract-mode pay_to mismatch";
-  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 9) return "missing attract_frames";
+  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 10) return "missing attract_frames";
   if (!am.urls?.credits_blitz) return "missing urls.credits_blitz";
   if (!am.urls?.attract_mode) return "missing urls.attract_mode";
   if (!am.urls?.player_one) return "missing urls.player_one";
   if (!am.urls?.player_two) return "missing urls.player_two";
   if (!am.urls?.tag_team) return "missing urls.tag_team";
+  if (!am.urls?.team_clear) return "missing urls.team_clear";
+  if (am.attract_frames[9]?.mcp_hint !== "scc_team_clear") return "attract frame 10 missing team-clear";
   return null;
 });
 
@@ -348,6 +355,19 @@ await checkJson("/scc/tag-team?p1_pick=cheapest&p2_pick=bonus", (tt) => {
   if (typeof replay !== "string") return "missing urls.tag_team";
   if (!replay.includes("p1_pick=cheapest")) return "replay missing p1_pick";
   if (replay.endsWith("/tag-team") || replay.endsWith("/tag-team?")) return "bare tag_team replay";
+  return null;
+});
+
+await checkJson("/scc/team-clear?p1_pick=cheapest&p2_pick=bonus", (tc) => {
+  if (tc.schema !== "starlight-cartridge-club/team-clear/v1") return "bad team-clear schema";
+  if (String(tc.pay_to || "").toLowerCase() !== PAY_TO) return "team-clear pay_to mismatch";
+  if (!Array.isArray(tc.clear_rows) || tc.clear_rows.length !== 2) return "missing clear_rows";
+  if (!tc.clear_rows[0]?.settle_checklist?.length) return "missing P1 settle_checklist";
+  if (!tc.clear_rows[1]?.settle_checklist?.length) return "missing P2 settle_checklist";
+  const replay = tc.urls?.team_clear;
+  if (typeof replay !== "string") return "missing urls.team_clear";
+  if (!replay.includes("team-clear")) return "replay not team-clear path";
+  if (replay.includes("/tag-team")) return "team_clear replay must not use tag-team path";
   return null;
 });
 

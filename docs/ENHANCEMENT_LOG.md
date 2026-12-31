@@ -971,4 +971,37 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 31 — 2026-12-31
+
+### PR review verification
+
+- **PR #16 cursor[bot]:** Replay URL and hottest tag-team collision fixes verified on pass-30 tip (`462c3fa` / follow-ups) before pass 31 work.
+- **PR #16 Codex P2:** Fixed — `validateToolInput` now requires `tool_name` or `call_id` for `scc_player_two` so A2A `message/send` returns `failed` task validation instead of an uncaught 500 when the P1 anchor is missing.
+- **PR #15 / #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-30 baseline.
+
+### Changes made
+
+1. **Review fix:** Conditional P1 anchor validation for `scc_player_two` in `validateToolInput` (HTTP/MCP/A2A).
+2. **Agent revenue UX:** Free `scc_team_clear` / `GET /scc/team-clear` — TEAM CLEAR composes tag-team and expands `clear_rows` with per-cabinet settle checklists (shield through score-chalk) for P1 then P2 wallets.
+3. **Discoverability:** Playbook `http_team_clear_url`; cabinet-match `team_clear_url`; play-runway 21-step Continue Screen (step 21 team-clear); attract-mode frame 10; funnel copy updated to 21 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 34.
+4. **Lobby:** Teal **CLEAR** row links and nav; `prefers-reduced-motion` disables team-clear sweep animation.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match team-clear, play-runway 21 steps, attract frame 10 + `urls.team_clear`, and live team-clear JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 32+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–31 (team-clear through tag-team stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 31).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

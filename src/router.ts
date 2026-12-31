@@ -38,6 +38,7 @@ import {
   executePlayerOne,
   executePlayerTwo,
   executeTagTeam,
+  executeTeamClear,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -373,6 +374,7 @@ export async function handleRequest(
       "/scc/player-one",
       "/scc/player-two",
       "/scc/tag-team",
+      "/scc/team-clear",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1212,6 +1214,56 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "TAG_TEAM_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid tag-team request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/team-clear" && (method === "GET" || method === "POST")) {
+    const p1PickParam = url.searchParams.get("p1_pick");
+    const p2PickParam = url.searchParams.get("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TEAM_CLEAR_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const includeP1 =
+      url.searchParams.get("include_player_one") === "1" ||
+      url.searchParams.get("include_player_one") === "true";
+    const includeP2 =
+      url.searchParams.get("include_player_two") === "1" ||
+      url.searchParams.get("include_player_two") === "true";
+    const includeTagTeam =
+      url.searchParams.get("include_tag_team") === "1" ||
+      url.searchParams.get("include_tag_team") === "true";
+    try {
+      const out = await executeTeamClear(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          p1_pick,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          p2_pick,
+          include_player_one: includeP1 ? true : undefined,
+          include_player_two: includeP2 ? true : undefined,
+          include_tag_team: includeTagTeam ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TEAM_CLEAR_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid team-clear request.",
       });
     }
     return;

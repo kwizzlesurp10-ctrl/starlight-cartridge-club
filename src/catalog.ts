@@ -2606,6 +2606,83 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00X",
+    displayName: "Team Clear",
+    toolName: "scc_team_clear",
+    routeSlug: "team-clear",
+    a2aSkillId: "scc-team-clear",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Team Clear",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free TEAM CLEAR — composes tag-team and expands clear_rows with per-cabinet settle checklists for dual-wallet co-op missions.",
+    inWorldFlavour:
+      "The marquee flashes TEAM CLEAR — both high scores demand their own shield, gate, tap, and coin drop.",
+    room402Translation:
+      "Zero facilitator I/O; runs tag-team then returns lap-style settle_checklist rows for P1 and P2 cabinets.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "Forwarded to embedded tag-team.",
+        },
+        include_player_two: {
+          type: "boolean",
+          description: "Forwarded to embedded tag-team.",
+        },
+        include_tag_team: {
+          type: "boolean",
+          description: "When true, embed full tag-team JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        clear_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Team Clear (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/team-clear/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

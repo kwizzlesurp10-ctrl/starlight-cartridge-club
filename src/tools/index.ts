@@ -31,6 +31,7 @@ import {
   type PlayerTwoInput,
 } from "../player-two.ts";
 import { buildTagTeam, type TagTeamInput } from "../tag-team.ts";
+import { buildTeamClear, type TeamClearInput } from "../team-clear.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -130,6 +131,14 @@ export function validateToolInput(
     }
   }
 
+  if (spec.toolName === "scc_player_two") {
+    const toolAnchor = typeof args.tool_name === "string" ? args.tool_name.trim() : "";
+    const callAnchor = typeof args.call_id === "string" ? args.call_id.trim() : "";
+    if (!toolAnchor && !callAnchor) {
+      errors.push('Missing P1 anchor: provide "tool_name" or "call_id".');
+    }
+  }
+
   return { ok: errors.length === 0, errors };
 }
 
@@ -170,6 +179,7 @@ export async function executePlaybookFetch(
     http_player_one_url: `${config.publicBaseUrl}/scc/player-one`,
     http_player_two_url: `${config.publicBaseUrl}/scc/player-two`,
     http_tag_team_url: `${config.publicBaseUrl}/scc/tag-team`,
+    http_team_clear_url: `${config.publicBaseUrl}/scc/team-clear`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -360,6 +370,28 @@ export async function executeTagTeam(
     include_player_two: args.include_player_two === true,
   };
   return buildTagTeam(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeTeamClear(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const input: TeamClearInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    include_player_one: args.include_player_one === true,
+    include_player_two: args.include_player_two === true,
+    include_tag_team: args.include_tag_team === true,
+  };
+  return buildTeamClear(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -628,6 +660,8 @@ export function executeTool(
       throw new Error("Use executePlayerTwo for scc_player_two (async P2 join).");
     case "scc_tag_team":
       throw new Error("Use executeTagTeam for scc_tag_team (async tag team).");
+    case "scc_team_clear":
+      throw new Error("Use executeTeamClear for scc_team_clear (async team clear).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

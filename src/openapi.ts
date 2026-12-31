@@ -817,6 +817,46 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/team-clear": {
+        get: {
+          operationId: "scc_team_clear",
+          summary: "Free TEAM CLEAR — dual-cabinet settle checklists after tag-team",
+          description:
+            "Composes tag-team then expands clear_rows with per-cabinet settle_checklist (shield through score-chalk) for P1 and P2 wallets. MCP tool scc_team_clear (play-runway step 21).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_tag_team",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "team-clear v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+      },
       "/scc/player-two": {
         get: {
           operationId: "scc_player_two",

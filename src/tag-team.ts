@@ -155,7 +155,8 @@ export async function buildTagTeam(
       "2. Pin P1: tool_name= or intent= + p1_pick; pin P2: next_tool_name= or p2_pick.",
       "3. Run first_coin_sequence (P1) with wallet A; after P1 settles, run second_coin_sequence (P2) with wallet B.",
       "4. Mint fresh Idempotency-Key per agent per POST — never share PAYMENT-SIGNATURE across cabinets.",
-      "5. Play-runway step 20 embeds this coach; attract-mode frame 9 loops tag-team after P1+P2 planning.",
+      "5. Play-runway step 20 embeds this coach; step 21 team-clear adds per-cabinet settle checklists.",
+      "6. Attract-mode frames 9–10 loop tag-team then team-clear for dual-wallet missions.",
     ],
     urls: {
       tag_team: tag_team_replay,

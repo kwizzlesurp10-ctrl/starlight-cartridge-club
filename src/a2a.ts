@@ -16,6 +16,7 @@ import {
   executePlayerOne,
   executePlayerTwo,
   executeTagTeam,
+  executeTeamClear,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -468,7 +469,9 @@ export async function handleA2aRpc(
                       ? await executePlayerTwo(args, config)
                       : spec.toolName === "scc_tag_team"
                         ? await executeTagTeam(args, config)
-                        : executeTool(spec, args, config);
+                        : spec.toolName === "scc_team_clear"
+                          ? await executeTeamClear(args, config)
+                          : executeTool(spec, args, config);
   if (fingerprint) {
     try {
       await cacheSettledOutput(fingerprint, output);
