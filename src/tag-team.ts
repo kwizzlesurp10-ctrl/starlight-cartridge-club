@@ -9,6 +9,7 @@ import {
   type PlayerTwoPick,
 } from "./player-two.ts";
 import type { StarlightToolSpec } from "./catalog.ts";
+import { appendCabinetAnchorReplay } from "./replay-url.ts";
 
 export interface TagTeamInput {
   /** Pin P1 cabinet (optional — else p1_pick / intent cold-start). */
@@ -42,27 +43,28 @@ export function buildTagTeamReplayUrl(
   const params = new URLSearchParams();
   const callIdHint = typeof input.call_id === "string" ? input.call_id.trim() : "";
   const toolNameHint = typeof input.tool_name === "string" ? input.tool_name.trim() : "";
-  if (callIdHint) {
-    params.set("call_id", callIdHint);
-  } else if (toolNameHint) {
-    params.set("tool_name", p1.toolName);
-  }
-  const intent = typeof input.intent === "string" ? input.intent.trim() : "";
-  if (intent && !callIdHint && !toolNameHint) {
-    params.set("intent", intent);
-  }
-  if (input.p1_pick) {
-    params.set("p1_pick", input.p1_pick);
+  const hadP1Anchor = !!(callIdHint || toolNameHint);
+  if (hadP1Anchor) {
+    appendCabinetAnchorReplay(params, p1, input, {
+      tool: "tool_name",
+      call: "call_id",
+    });
+  } else {
+    const intent = typeof input.intent === "string" ? input.intent.trim() : "";
+    if (intent) params.set("intent", intent);
+    params.set("p1_pick", input.p1_pick ?? (intent ? "intent" : "cheapest"));
   }
   const nextCallHint = typeof input.next_call_id === "string" ? input.next_call_id.trim() : "";
   const nextToolHint = typeof input.next_tool_name === "string" ? input.next_tool_name.trim() : "";
-  if (nextCallHint) {
-    params.set("next_call_id", nextCallHint);
-  } else if (nextToolHint || p2.toolName !== p1.toolName) {
-    params.set("next_tool_name", p2.toolName);
-  }
-  if (input.p2_pick && !nextToolHint && !nextCallHint) {
-    params.set("p2_pick", input.p2_pick);
+  if (nextToolHint || nextCallHint) {
+    appendCabinetAnchorReplay(
+      params,
+      p2,
+      { tool_name: input.next_tool_name, call_id: input.next_call_id },
+      { tool: "next_tool_name", call: "next_call_id" },
+    );
+  } else {
+    params.set("p2_pick", input.p2_pick ?? "bonus");
   }
   return `${base}/scc/tag-team?${params.toString()}`;
 }

@@ -8,6 +8,7 @@ import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts
 import type { RuntimeConfig } from "./config.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
 import { buildPlayerOne } from "./player-one.ts";
+import { appendCabinetAnchorReplay } from "./replay-url.ts";
 
 export type PlayerTwoPick = "bonus" | "cheapest_other" | "hottest_other" | "explicit";
 
@@ -43,21 +44,21 @@ export function buildPlayerTwoReplayUrl(
   input: PlayerTwoInput,
 ): string {
   const params = new URLSearchParams();
-  const callIdHint = typeof input.call_id === "string" ? input.call_id.trim() : "";
-  if (callIdHint) {
-    params.set("call_id", callIdHint);
-  } else {
-    params.set("tool_name", p1.toolName);
-  }
+  appendCabinetAnchorReplay(params, p1, input, {
+    tool: "tool_name",
+    call: "call_id",
+  });
   const nextCallHint = typeof input.next_call_id === "string" ? input.next_call_id.trim() : "";
   const nextToolHint = typeof input.next_tool_name === "string" ? input.next_tool_name.trim() : "";
-  if (nextCallHint) {
-    params.set("next_call_id", nextCallHint);
+  if (nextToolHint || nextCallHint) {
+    appendCabinetAnchorReplay(
+      params,
+      p2,
+      { tool_name: input.next_tool_name, call_id: input.next_call_id },
+      { tool: "next_tool_name", call: "next_call_id" },
+    );
   } else {
-    params.set("next_tool_name", p2.toolName);
-  }
-  if (input.pick && !nextToolHint && !nextCallHint) {
-    params.set("pick", input.pick);
+    params.set("pick", input.pick ?? "bonus");
   }
   return `${base}/scc/player-two?${params.toString()}`;
 }

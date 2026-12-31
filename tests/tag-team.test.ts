@@ -33,6 +33,7 @@ describe("tag-team", () => {
     assert.equal(out.session.session_total_micro_usd, expectedTotal);
     assert.match(out.urls.tag_team, /p1_pick=cheapest/);
     assert.match(out.urls.tag_team, /p2_pick=bonus/);
+    assert.doesNotMatch(out.urls.tag_team, /next_tool_name=/);
     assert.doesNotMatch(out.urls.tag_team, /tag-team$/);
   });
 
@@ -43,6 +44,7 @@ describe("tag-team", () => {
       p2_pick: "bonus",
     })) as { urls: { tag_team: string } };
     assert.match(out.urls.tag_team, /tool_name=scc_agent_card_lint/);
-    assert.match(out.urls.tag_team, /next_tool_name=/);
+    assert.match(out.urls.tag_team, /p2_pick=bonus/);
+    assert.doesNotMatch(out.urls.tag_team, /next_tool_name=/);
   });
 });

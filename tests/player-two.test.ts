@@ -25,7 +25,8 @@ describe("player-two", () => {
     assert.equal(out.second_coin_sequence.length, 5);
     assert.equal(out.pay_to.toLowerCase(), PAY_TO);
     assert.match(out.urls.player_two, /tool_name=scc_agent_card_lint/);
-    assert.match(out.urls.player_two, /next_tool_name=/);
+    assert.match(out.urls.player_two, /pick=bonus/);
+    assert.doesNotMatch(out.urls.player_two, /next_tool_name=/);
     assert.doesNotMatch(out.urls.player_two, /player-two$/);
   });
 

@@ -945,6 +945,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 - **PR #15 cursor[bot]:** Player-two replay URL fix (`buildPlayerTwoReplayUrl`) verified on pass-29 tip before pass 30 work; Codex completed with no unresolved findings.
 - **PR #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-29 baseline.
+- **PR #16 Bugbot:** Shared `replay-url.ts` — canonical anchor replay params (always `tool_name`, `call_id` only when hint matched); player-one replay preserves `pick`/`intent`; tag-team replay omits pinned `next_tool_name` when P2 uses `p2_pick` (avoids hottest/P2 collision).
 
 ### Changes made
 

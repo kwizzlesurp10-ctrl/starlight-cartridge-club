@@ -7,6 +7,7 @@ import { buildCabinetMatch } from "./cabinet-match.ts";
 import { paidCabinetLookupError, resolvePaidCabinet } from "./cabinet-resolve.ts";
 import type { RuntimeConfig } from "./config.ts";
 import { getSettlementFeed } from "./settlement-feed.ts";
+import { appendCabinetAnchorReplay } from "./replay-url.ts";
 
 export type PlayerOnePick = "cheapest" | "hottest" | "intent" | "anchor";
 
@@ -161,6 +162,35 @@ async function resolvePlayerOneCabinet(
   };
 }
 
+/** Stable replay URL for this player-one response. */
+export function buildPlayerOneReplayUrl(
+  base: string,
+  input: PlayerOneInput,
+  spec: StarlightToolSpec,
+  selection: Record<string, unknown>,
+): string {
+  const params = new URLSearchParams();
+  const via = typeof selection.via === "string" ? selection.via : "";
+  const pick = selection.pick as PlayerOnePick | undefined;
+  if (via === "call_id" || via === "tool_name" || pick === "anchor") {
+    appendCabinetAnchorReplay(params, spec, input, {
+      tool: "tool_name",
+      call: "call_id",
+    });
+  } else {
+    const intent = typeof input.intent === "string" ? input.intent.trim() : "";
+    if (pick === "intent" && intent) {
+      params.set("intent", intent);
+      params.set("pick", "intent");
+    } else if (pick === "hottest") {
+      params.set("pick", "hottest");
+    } else {
+      params.set("pick", pick ?? "cheapest");
+    }
+  }
+  return `${base}/scc/player-one?${params.toString()}`;
+}
+
 /** Free PLAYER 1 — cold-start shortest path to first paid settle (zero USDC). */
 export async function buildPlayerOne(
   config: RuntimeConfig,
@@ -169,6 +199,7 @@ export async function buildPlayerOne(
   const { spec, selection } = await resolvePlayerOneCabinet(config, input);
   const base = config.publicBaseUrl;
   const tn = spec.toolName;
+  const player_one_replay = buildPlayerOneReplayUrl(base, input, spec, selection);
 
   const first_coin_sequence = [
     {
@@ -237,7 +268,7 @@ export async function buildPlayerOne(
       "5. Refer another scout: ?tool_name=<cabinet> pins PLAYER 1 to that cabinet (anchor pick).",
     ],
     urls: {
-      player_one: `${base}/scc/player-one`,
+      player_one: player_one_replay,
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(tn)}`,
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(tn)}`,
       cabinet_match: `${base}/scc/cabinet-match`,
@@ -245,7 +276,7 @@ export async function buildPlayerOne(
       spark_meter: `${base}/scc/spark-meter`,
     },
     mcp_tool: "scc_player_one",
-    http_player_one_url: `${base}/scc/player-one`,
+    http_player_one_url: player_one_replay,
     guidance:
       "Zero facilitator I/O; picks a paid cabinet and returns the shortest 5-step path from free sample through tap-play to live POST — optimized for first x402 conversion.",
   };
