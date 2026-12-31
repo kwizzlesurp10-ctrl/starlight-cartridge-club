@@ -76,7 +76,7 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `21-step Continue Screen anchored on ${anchor.displayName}.`,
+      action: `22-step Continue Screen anchored on ${anchor.displayName}.`,
       url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_play_runway",
     },
@@ -107,6 +107,13 @@ export async function buildAttractMode(
       action: "Per-cabinet settle checklists after tag-team — P1 wallet then P2 wallet.",
       url: `${base}/scc/team-clear?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_team_clear",
+    },
+    {
+      frame: 11,
+      neon_line: "★ SPLIT QUARTER ★ TWO SIGS ★",
+      action: "Offline-lint separate PaymentPayloads for P1 and P2 before either facilitator settle.",
+      url: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_split_quarter",
     },
   ];
 
@@ -142,12 +149,14 @@ export async function buildAttractMode(
       "7. Frame 8 — player-two for parallel agents or second-wallet conversion after P1 on this anchor.",
       "8. Frame 9 — tag-team for dual-wallet mission planning (P1 pick + P2 pick) in one zero-cost call.",
       "9. Frame 10 — team-clear expands tag-team with lap-style settle_checklists for each co-op cabinet.",
+      "10. Frame 11 — split-quarter dual PaymentPayload lint before co-op POSTs (runway step 22).",
     ],
     urls: {
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
       player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(anchor.toolName)}`,
       tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(anchor.toolName)}`,
       team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

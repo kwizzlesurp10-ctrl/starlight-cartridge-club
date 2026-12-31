@@ -16,6 +16,7 @@ import {
   executePlayerTwo,
   executeTagTeam,
   executeTeamClear,
+  executeSplitQuarter,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -300,7 +301,9 @@ export async function handleMcpRpc(
                               ? await executeTagTeam(args, config)
                               : spec.toolName === "scc_team_clear"
                                 ? await executeTeamClear(args, config)
-                                : executeTool(spec, args, config);
+                                : spec.toolName === "scc_split_quarter"
+                                  ? await executeSplitQuarter(args, config)
+                                  : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

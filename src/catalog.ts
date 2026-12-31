@@ -2683,6 +2683,86 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00Y",
+    displayName: "Split Quarter",
+    toolName: "scc_split_quarter",
+    routeSlug: "split-quarter",
+    a2aSkillId: "scc-split-quarter",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cobalt (Wave)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Split Quarter",
+    tags: ["discovery", "free", "x402", "lint", "co-op"],
+    description:
+      "Free SPLIT QUARTER — resolves tag-team cabinets then offline-lints separate x402 v2 PaymentPayloads for P1 and P2 wallets before dual facilitator settles.",
+    inWorldFlavour:
+      "The change machine splits your stack — each quarter gets its own blacklight inspection before either drops.",
+    room402Translation:
+      "Dual preflightPaymentPayload() against P1/P2 quotes; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport to lint against (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Candidate P1 x402 v2 PaymentPayload.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Candidate P2 x402 v2 PaymentPayload.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        authorization_slots: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Split Quarter (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/split-quarter/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

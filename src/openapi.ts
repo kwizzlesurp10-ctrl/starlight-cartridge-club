@@ -817,6 +817,58 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/split-quarter": {
+        get: {
+          operationId: "scc_split_quarter_get",
+          summary: "Free SPLIT QUARTER — dual-wallet PaymentPayload lint",
+          description:
+            "Resolves tag-team cabinets then offline-lints separate x402 PaymentPayloads for P1 and P2. MCP tool scc_split_quarter (play-runway step 22).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "p1_payment_base64", in: "query", schema: { type: "string" } },
+            { name: "p2_payment_base64", in: "query", schema: { type: "string" } },
+          ],
+          responses: {
+            "200": { description: "split-quarter v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_split_quarter",
+          summary: "Free SPLIT QUARTER — POST dual PaymentPayload preflight",
+          description:
+            "Body may include p1_payment_payload and p2_payment_payload for offline lint per wallet.",
+          responses: {
+            "200": { description: "split-quarter v1 JSON with preflight slots" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
       "/scc/team-clear": {
         get: {
           operationId: "scc_team_clear",

@@ -197,6 +197,7 @@ export function buildCabinetMatch(
     player_two_url: `${config.publicBaseUrl}/scc/player-two?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     tag_team_url: `${config.publicBaseUrl}/scc/tag-team?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     team_clear_url: `${config.publicBaseUrl}/scc/team-clear?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

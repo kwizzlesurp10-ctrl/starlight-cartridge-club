@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 34);
+    assert.equal(health.tools_count, 35);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 34);
+    assert.equal((card.skills as unknown[]).length, 35);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -420,7 +420,7 @@ describe("Agent playbook (Pass 5)", () => {
     };
     assert.equal(doc.schema, "starlight-cartridge-club/play-runway/v1");
     assert.equal(doc.cabinet.tool_name, "scc_agent_card_lint");
-    assert.equal(doc.runway_steps.length, 21);
+    assert.equal(doc.runway_steps.length, 22);
     assert.equal(doc.runway_steps[0]?.phase, "beat_1_attract");
     assert.equal(doc.runway_steps[4]?.phase, "pay_gate");
     assert.equal(doc.runway_steps[5]?.phase, "replay_shield");
@@ -438,6 +438,7 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.runway_steps[18]?.phase, "player_two");
     assert.equal(doc.runway_steps[19]?.phase, "tag_team");
     assert.equal(doc.runway_steps[20]?.phase, "team_clear");
+    assert.equal(doc.runway_steps[21]?.phase, "split_quarter");
   });
 
   it("serves GET /scc/attract-mode idle loop", async () => {
@@ -522,6 +523,21 @@ describe("Agent playbook (Pass 5)", () => {
           BigInt(doc.player_two_cabinet.amount_micro_usd),
       ),
     );
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/split-quarter dual authorization slots", async () => {
+    const res = await fetch(`${baseUrl}/scc/split-quarter?p1_pick=cheapest&p2_pick=bonus`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      authorization_slots: Array<{ slot: number }>;
+      urls: { split_quarter: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/split-quarter/v1");
+    assert.equal(doc.authorization_slots.length, 2);
+    assert.match(doc.urls.split_quarter, /split-quarter/);
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
@@ -863,12 +879,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 34 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 35 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 34);
+      assert.equal((card.tools as unknown[]).length, 35);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -880,7 +896,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 34);
+    assert.equal(listJson.result.tools.length, 35);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);

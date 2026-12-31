@@ -17,6 +17,7 @@ import {
   executePlayerTwo,
   executeTagTeam,
   executeTeamClear,
+  executeSplitQuarter,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -216,6 +217,8 @@ async function executeA2aTool(
       return await executeTagTeam(args, config);
     case "scc_team_clear":
       return await executeTeamClear(args, config);
+    case "scc_split_quarter":
+      return await executeSplitQuarter(args, config);
     default:
       return executeTool(spec, args, config);
   }

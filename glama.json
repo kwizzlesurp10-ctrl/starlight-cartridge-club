@@ -34,6 +34,7 @@
     "playerTwo": "https://starlight-cartridge-club.vercel.app/scc/player-two",
     "tagTeam": "https://starlight-cartridge-club.vercel.app/scc/tag-team",
     "teamClear": "https://starlight-cartridge-club.vercel.app/scc/team-clear",
+    "splitQuarter": "https://starlight-cartridge-club.vercel.app/scc/split-quarter",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -60,6 +61,7 @@
     "scc_player_two",
     "scc_tag_team",
     "scc_team_clear",
+    "scc_split_quarter",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

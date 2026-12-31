@@ -1005,4 +1005,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 32 — 2026-12-31
+
+### PR review verification
+
+- **PR #17 cursor[bot]:** A2A `executeA2aTool` try/catch and `validateToolInput` anchor guards verified on pass-31 tip (fixed in-thread).
+- **PR #16 / #15:** Replay URL and P1 anchor findings previously fixed; no new unresolved high-severity threads on #17–#15 requiring code changes beyond pass-31 baseline.
+- **PR #16 Codex P2:** `scc_player_two` conditional anchor validation remains in `validateToolInput` (extended to `scc_split_quarter` / `scc_team_clear`).
+
+### Changes made
+
+1. **Settlement correctness UX:** Free `scc_split_quarter` / `GET|POST /scc/split-quarter` — resolves tag-team cabinets and offline-lints separate x402 v2 `PaymentPayload`s per P1/P2 wallet via `preflightPaymentPayload` (dual `authorization_slots`, `dual_settle_rules`, optional `p1_payment_payload` / `p2_payment_payload`).
+2. **Discoverability:** Playbook `http_split_quarter_url`; cabinet-match `split_quarter_url`; play-runway 22-step Continue Screen (step 22 split-quarter); attract-mode frame 11; team-clear links split-quarter; funnel copy updated to 22 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 35.
+3. **Lobby:** Cobalt **SPLIT** row links and nav; `prefers-reduced-motion` disables split-quarter flash.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match split-quarter, play-runway 22 steps, attract frame 11 + `urls.split_quarter`, and live split-quarter JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 33+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–32 (split-quarter through team-clear stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 32).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

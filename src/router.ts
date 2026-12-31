@@ -39,6 +39,7 @@ import {
   executePlayerTwo,
   executeTagTeam,
   executeTeamClear,
+  executeSplitQuarter,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -375,6 +376,7 @@ export async function handleRequest(
       "/scc/player-two",
       "/scc/tag-team",
       "/scc/team-clear",
+      "/scc/split-quarter",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1264,6 +1266,100 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "TEAM_CLEAR_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid team-clear request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/split-quarter" && (method === "GET" || method === "POST")) {
+    const p1PickParam = url.searchParams.get("p1_pick");
+    const p2PickParam = url.searchParams.get("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SPLIT_QUARTER_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "SPLIT_QUARTER_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    try {
+      const out = await executeSplitQuarter(
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          intent:
+            (typeof bodyData.intent === "string" ? bodyData.intent : undefined) ||
+            url.searchParams.get("intent") ||
+            undefined,
+          p1_pick,
+          next_tool_name:
+            (typeof bodyData.next_tool_name === "string"
+              ? bodyData.next_tool_name
+              : undefined) ||
+            url.searchParams.get("next_tool_name") ||
+            undefined,
+          next_call_id:
+            (typeof bodyData.next_call_id === "string" ? bodyData.next_call_id : undefined) ||
+            url.searchParams.get("next_call_id") ||
+            undefined,
+          p2_pick,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a"
+              ? bodyData.transport
+              : transport,
+          p1_payment_payload: bodyData.p1_payment_payload,
+          p2_payment_payload: bodyData.p2_payment_payload,
+          p1_payment_base64:
+            (typeof bodyData.p1_payment_base64 === "string"
+              ? bodyData.p1_payment_base64
+              : undefined) ||
+            url.searchParams.get("p1_payment_base64") ||
+            undefined,
+          p2_payment_base64:
+            (typeof bodyData.p2_payment_base64 === "string"
+              ? bodyData.p2_payment_base64
+              : undefined) ||
+            url.searchParams.get("p2_payment_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SPLIT_QUARTER_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid split-quarter request.",
       });
     }
     return;

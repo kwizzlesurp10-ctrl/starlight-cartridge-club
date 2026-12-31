@@ -146,11 +146,13 @@ export async function buildTeamClear(
       "3. Only after P1 is durable: walk clear_rows[1] for P2 with a fresh Idempotency-Key.",
       "4. urls.team_clear preserves replay params (mirrors tag-team handoff on /scc/team-clear).",
       "5. Attract-mode frame 10 loops team-clear after dual mission planning.",
+      "6. Runway step 22 split-quarter — POST both PaymentPayloads for offline dual lint before settles.",
     ],
     urls: {
       ...(tagPlan.urls as Record<string, unknown>),
       team_clear: team_clear_replay,
       tag_team: tagReplay,
+      split_quarter: team_clear_replay.replace("/scc/team-clear?", "/scc/split-quarter?"),
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(p1Cabinet.tool_name)}`,
     },
     mcp_tool: "scc_team_clear",
