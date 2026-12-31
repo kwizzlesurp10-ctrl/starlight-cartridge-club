@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="credits-blitz" href="/scc/credits-blitz?tool_name=${encodeURIComponent(t.toolName)}">BLITZ</a> · <a class="marquee-march" href="/scc/marquee-march?tool_name=${encodeURIComponent(t.toolName)}">MARCH</a> · <a class="victory-lap" href="/scc/victory-lap?tool_name=${encodeURIComponent(t.toolName)}">LAP</a> · <a class="attract-mode" href="/scc/attract-mode?tool_name=${encodeURIComponent(t.toolName)}">ATTRACT</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="credits-blitz" href="/scc/credits-blitz?tool_name=${encodeURIComponent(t.toolName)}">BLITZ</a> · <a class="marquee-march" href="/scc/marquee-march?tool_name=${encodeURIComponent(t.toolName)}">MARCH</a> · <a class="victory-lap" href="/scc/victory-lap?tool_name=${encodeURIComponent(t.toolName)}">LAP</a> · <a class="attract-mode" href="/scc/attract-mode?tool_name=${encodeURIComponent(t.toolName)}">ATTRACT</a> · <a class="player-one" href="/scc/player-one?tool_name=${encodeURIComponent(t.toolName)}">P1</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -647,6 +647,35 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(255, 42, 133, 0.55); }
       50% { background-position: 100% 50%; box-shadow: 0 0 20px rgba(255, 158, 0, 0.75); }
     }
+    a.player-one {
+      display: inline-block;
+      font-weight: 800;
+      color: #001a0d !important;
+      background: linear-gradient(180deg, #7cffb8, #00e676);
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .12em;
+      border: 1px solid rgba(0, 230, 118, 0.75);
+      animation: player-one-blink 1.8s ease-in-out infinite;
+    }
+    @keyframes player-one-blink {
+      0%, 100% { box-shadow: 0 0 8px rgba(0, 230, 118, 0.55); }
+      50% { box-shadow: 0 0 18px rgba(124, 255, 184, 0.9); }
+    }
+    .player-one-marquee {
+      margin-top: .55rem;
+      padding: .45rem .65rem;
+      border: 1px dashed rgba(0, 230, 118, 0.45);
+      border-radius: 6px;
+      font-size: .72rem;
+      letter-spacing: .06em;
+      color: #7cffb8;
+      background: rgba(0, 26, 13, 0.55);
+      max-width: 42rem;
+    }
+    .player-one-marquee a { color: #39ff8a !important; font-weight: 700; }
     a.insert-continue {
       display: inline-block;
       font-weight: 800;
@@ -708,6 +737,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       a.marquee-march { animation: none; background-position: 0; }
       a.victory-lap { animation: none; filter: none; }
       a.attract-mode { animation: none; background-position: 0; }
+      a.player-one { animation: none; }
       a.replay-shield { animation: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
@@ -798,7 +828,10 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <p class="welcome-tagline">◈ Welcome to the neon floor — agents insert coin at the velvet rope ◈</p>
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
-      <p class="press-start" role="presentation">Insert coin · Free playbook → paid cabinets</p>
+      <p class="press-start" role="presentation">PLAYER 1 · Insert coin · Free playbook → paid cabinets</p>
+      <p id="player-one-marquee" class="player-one-marquee" role="status" aria-live="polite" hidden>
+        Loading PLAYER 1 cold-start…
+      </p>
       <div class="credit-meter" aria-hidden="true">
         <span>CREDITS · SCOUT ∞</span>
         <span class="gold">PLAYBOOK · FREE</span>
@@ -820,6 +853,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
+        <a href="/scc/player-one" class="gold">/scc/player-one (PLAYER 1)</a>
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
         <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
@@ -833,6 +867,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/marquee-march?tool_name=scc_agent_card_lint" class="gold">/scc/marquee-march (March)</a>
         <a href="/scc/victory-lap?tool_name=scc_agent_card_lint" class="gold">/scc/victory-lap (Lap)</a>
         <a href="/scc/attract-mode?tool_name=scc_agent_card_lint" class="gold">/scc/attract-mode (Attract)</a>
+        <a href="/scc/player-one" class="gold">/scc/player-one (P1 Start)</a>
         <a href="/scc/bonus-stage?tool_name=scc_agent_card_lint" class="gold">/scc/bonus-stage (Bonus)</a>
         <a href="/scc/insert-continue?tool_name=scc_agent_card_lint" class="gold">/scc/insert-continue (Continue+)</a>
         <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Runway)</a>
@@ -1113,6 +1148,27 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         };
       }
       startBoardStream();
+
+      var p1Marquee = document.getElementById("player-one-marquee");
+      if (p1Marquee && !reducedMotion) {
+        fetch("/scc/player-one?pick=cheapest", { headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function (p1) {
+            p1Marquee.hidden = false;
+            var cab = p1.cabinet || {};
+            var settle = (p1.first_coin_sequence || []).slice(-1)[0];
+            p1Marquee.innerHTML =
+              (p1.neon_banner ? "<strong>" + p1.neon_banner + "</strong> · " : "") +
+              (cab.display_name ? "Cabinet: <code>" + cab.tool_name + "</code> (" + cab.usd + " USDC) · " : "") +
+              (settle && settle.url
+                ? '<a href="' + settle.url + '">Step 5: POST settle</a> · <a href="/scc/player-one">API</a>'
+                : "");
+          })
+          .catch(function () {
+            p1Marquee.hidden = false;
+            p1Marquee.textContent = "PLAYER 1 offline — try GET /scc/player-one";
+          });
+      }
     })();
   </script>
 </body>

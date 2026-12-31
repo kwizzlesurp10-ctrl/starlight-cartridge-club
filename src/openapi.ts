@@ -772,6 +772,31 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/player-one": {
+        get: {
+          operationId: "scc_player_one",
+          summary: "Free PLAYER 1 — cold-start shortest path to first paid settle",
+          description:
+            "Picks a paid cabinet (cheapest, hottest lobby, intent match, or anchor) and returns a 5-step sample→quote→shield→tap→POST sequence. MCP tool scc_player_one (play-runway step 18).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+          ],
+          responses: {
+            "200": { description: "player-one v1 JSON" },
+            "400": { description: "Invalid pick or intent" },
+          },
+        },
+      },
       "/scc/attract-mode": {
         get: {
           operationId: "scc_attract_mode",

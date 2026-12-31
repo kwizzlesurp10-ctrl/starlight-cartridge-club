@@ -873,4 +873,39 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 28 — 2026-12-31
+
+### PR review verification
+
+- **PR #13 Codex P2:** Fixed — `glama.json` `freeTools` now includes `scc_attract_mode` (was omitted while discovery URL existed).
+- **PR #13 cursor[bot]:** `prefer_hot` handoff through `credits-blitz` was already fixed on pass-27 tip (`fix(pass-27): forward prefer_hot`); verified in tree.
+- **PR #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-27 baseline.
+
+### Changes made
+
+1. **Review fix:** Glama `freeTools` + `discovery.playerOne` alignment; quickstart and deploy-check enforce `scc_attract_mode` / `scc_player_one` registry coverage.
+2. **Agent revenue UX:** Free `scc_player_one` / `GET /scc/player-one` — PLAYER 1 cold-start coach picks a paid cabinet (cheapest default, `?pick=hottest`, intent match, or anchor) and returns a 5-step sample→quote→shield→tap→POST path optimized for first x402 conversion.
+3. **Attract loop:** Attract-mode frame 7 links to player-one for scouts; 18-step Continue Screen adds player-one as step 18.
+4. **Discoverability:** Playbook `http_player_one_url`; cabinet-match `player_one_url`; agent-quickstart leads with player-one; OpenAPI + sitemap + Glama updated; `tools_count` now 31.
+5. **Lobby:** Emerald **P1** row links; live PLAYER 1 marquee chip from `/scc/player-one?pick=cheapest`; nav links; `prefers-reduced-motion` disables P1 blink.
+6. **Copy fixes:** insert-continue / combo-flame reference 18-step runway; attract-mode frames cite 18-step play-runway.
+7. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match player-one, play-runway 18 steps, attract frame 7 + `urls.player_one`, and live player-one JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 29+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–28 (player-one through attract-mode stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 28).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

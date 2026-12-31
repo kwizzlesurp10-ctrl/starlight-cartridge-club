@@ -76,9 +76,16 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `17-step Continue Screen anchored on ${anchor.displayName}.`,
+      action: `18-step Continue Screen anchored on ${anchor.displayName}.`,
       url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_play_runway",
+    },
+    {
+      frame: 7,
+      neon_line: "★ PLAYER 1 ★ FIRST QUARTER FOR SCOUTS ★",
+      action: "Cold-start another agent with a 5-step path to first settle.",
+      url: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_player_one",
     },
   ];
 
@@ -110,8 +117,10 @@ export async function buildAttractMode(
       "3. To stack another multi-settle: credits-blitz (frame 1) → marquee-march (2) → victory-lap (3) → tap-play per row.",
       "4. For a fresh anchor: cabinet-match (frame 4) then play-runway (frame 6) on the pick.",
       "5. Loop attract-mode again with the same handoff params when agents need another zero-cost replan.",
+      "6. Frame 7 — player-one for scouts who need the shortest path to first paid settle (cold GET /scc/player-one).",
     ],
     urls: {
+      player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

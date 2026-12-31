@@ -33,6 +33,7 @@ import {
   executeMarqueeMarch,
   executeVictoryLap,
   executeAttractMode,
+  executePlayerOne,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -365,6 +366,7 @@ export async function handleRequest(
       "/scc/marquee-march",
       "/scc/victory-lap",
       "/scc/attract-mode",
+      "/scc/player-one",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1089,6 +1091,35 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "ATTRACT_MODE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid attract-mode request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/player-one" && (method === "GET" || method === "POST")) {
+    const pickParam = url.searchParams.get("pick");
+    const pick =
+      pickParam === "cheapest" ||
+      pickParam === "hottest" ||
+      pickParam === "intent" ||
+      pickParam === "anchor"
+        ? pickParam
+        : undefined;
+    try {
+      const out = await executePlayerOne(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          pick,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_ONE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid player-one request.",
       });
     }
     return;

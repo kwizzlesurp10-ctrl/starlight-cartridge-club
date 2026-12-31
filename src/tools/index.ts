@@ -20,6 +20,7 @@ import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
 import { buildMarqueeMarch, type MarqueeMarchInput } from "../marquee-march.ts";
 import { buildVictoryLap, type VictoryLapInput } from "../victory-lap.ts";
 import { buildAttractMode, type AttractModeInput } from "../attract-mode.ts";
+import { buildPlayerOne, type PlayerOneInput } from "../player-one.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -156,6 +157,7 @@ export async function executePlaybookFetch(
     http_marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march`,
     http_victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap`,
     http_attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode`,
+    http_player_one_url: `${config.publicBaseUrl}/scc/player-one`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -294,6 +296,27 @@ export async function executeAttractMode(
     include_lap: args.include_lap === true,
   };
   return buildAttractMode(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executePlayerOne(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const pickRaw = args.pick;
+  const pick =
+    pickRaw === "cheapest" ||
+    pickRaw === "hottest" ||
+    pickRaw === "intent" ||
+    pickRaw === "anchor"
+      ? pickRaw
+      : undefined;
+  const input: PlayerOneInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    pick,
+  };
+  return buildPlayerOne(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -556,6 +579,8 @@ export function executeTool(
       throw new Error("Use executeVictoryLap for scc_victory_lap (async session finale).");
     case "scc_attract_mode":
       throw new Error("Use executeAttractMode for scc_attract_mode (async attract loop).");
+    case "scc_player_one":
+      throw new Error("Use executePlayerOne for scc_player_one (async cold start).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

@@ -221,12 +221,22 @@ export function buildPlayRunway(
       note:
         "Free arcade idle screen — neon attract_frames loop agents back into blitz/march/lap with the same handoff; ?include_lap=1 embeds victory-lap.",
     },
+    {
+      step: 18,
+      phase: "player_one",
+      title: "PLAYER 1 — cold-start for scouts",
+      mcp_tool: "scc_player_one",
+      http: `GET /scc/player-one?tool_name=${spec.toolName}`,
+      url: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Share shortest 5-step first-settle path for another agent; no tool_name = auto-pick cheapest or ?intent= / ?pick=hottest.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→17 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17).",
+      "PRESS START — agents run steps 1→18 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18) for scouts.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -261,6 +271,7 @@ export function buildPlayRunway(
       marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
       victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
+      player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

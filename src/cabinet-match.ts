@@ -193,6 +193,7 @@ export function buildCabinetMatch(
     marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    player_one_url: `${config.publicBaseUrl}/scc/player-one?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

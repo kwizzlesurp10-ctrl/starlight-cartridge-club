@@ -2400,6 +2400,70 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00U",
+    displayName: "Player One",
+    toolName: "scc_player_one",
+    routeSlug: "player-one",
+    a2aSkillId: "scc-player-one",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Player One",
+    tags: ["discovery", "free", "x402", "agents", "onboarding"],
+    description:
+      "Free PLAYER 1 — cold-start coach that picks a paid cabinet (cheapest, hottest lobby, intent match, or anchor) and returns the shortest 5-step path to first settle.",
+    inWorldFlavour:
+      "The marquee blinks PLAYER 1 — drop your first quarter on the cabinet the club picks for you.",
+    room402Translation:
+      "Zero facilitator I/O; resolves cabinet via match/feed/cheapest then returns sample → quote → shield → tap → POST sequence.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Optional paid MCP tool to pin as anchor cabinet.",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        intent: {
+          type: "string",
+          description: "Natural-language intent when pick is intent (or auto when pick unset).",
+        },
+        pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "Cabinet selection strategy when tool_name/call_id unset (default cheapest).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        first_coin_sequence: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Player One (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { pick: "cheapest" },
+    outputExample: {
+      schema: "starlight-cartridge-club/player-one/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

@@ -18,7 +18,7 @@ describe("attract-mode", () => {
       pay_to: string;
     };
     assert.equal(out.schema, "starlight-cartridge-club/attract-mode/v1");
-    assert.ok(out.attract_frames.length >= 6);
+    assert.ok(out.attract_frames.length >= 7);
     assert.ok(out.lap_snapshot.cabinets_in_lap >= 1);
     assert.equal(out.pay_to.toLowerCase(), PAY_TO);
   });

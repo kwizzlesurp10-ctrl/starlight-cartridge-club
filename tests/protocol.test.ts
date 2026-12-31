@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 30);
+    assert.equal(health.tools_count, 31);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 30);
+    assert.equal((card.skills as unknown[]).length, 31);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -420,7 +420,7 @@ describe("Agent playbook (Pass 5)", () => {
     };
     assert.equal(doc.schema, "starlight-cartridge-club/play-runway/v1");
     assert.equal(doc.cabinet.tool_name, "scc_agent_card_lint");
-    assert.equal(doc.runway_steps.length, 17);
+    assert.equal(doc.runway_steps.length, 18);
     assert.equal(doc.runway_steps[0]?.phase, "beat_1_attract");
     assert.equal(doc.runway_steps[4]?.phase, "pay_gate");
     assert.equal(doc.runway_steps[5]?.phase, "replay_shield");
@@ -434,6 +434,7 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.runway_steps[14]?.phase, "marquee_march");
     assert.equal(doc.runway_steps[15]?.phase, "victory_lap");
     assert.equal(doc.runway_steps[16]?.phase, "attract_mode");
+    assert.equal(doc.runway_steps[17]?.phase, "player_one");
   });
 
   it("serves GET /scc/attract-mode idle loop", async () => {
@@ -447,7 +448,22 @@ describe("Agent playbook (Pass 5)", () => {
       attract_frames: Array<{ url: string }>;
     };
     assert.equal(doc.schema, "starlight-cartridge-club/attract-mode/v1");
-    assert.ok(doc.attract_frames.length >= 6);
+    assert.ok(doc.attract_frames.length >= 7);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/player-one cold start", async () => {
+    const res = await fetch(`${baseUrl}/scc/player-one?pick=cheapest`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      first_coin_sequence: unknown[];
+      cabinet: { tool_name: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/player-one/v1");
+    assert.equal(doc.first_coin_sequence.length, 5);
+    assert.ok(doc.cabinet.tool_name);
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
@@ -773,12 +789,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 30 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 31 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 30);
+      assert.equal((card.tools as unknown[]).length, 31);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -790,7 +806,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 30);
+    assert.equal(listJson.result.tools.length, 31);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);
