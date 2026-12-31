@@ -163,6 +163,64 @@ function resolveSkillAndArgs(message: Record<string, unknown>): {
   return { spec, args };
 }
 
+function buildFailedA2aTask(
+  taskId: string,
+  contextId: string,
+  spec: StarlightToolSpec,
+  args: Record<string, unknown>,
+  reason: string,
+): A2aTaskRecord {
+  return {
+    id: taskId,
+    contextId,
+    skillId: spec.a2aSkillId,
+    args,
+    status: {
+      state: "failed",
+      timestamp: new Date().toISOString(),
+      message: {
+        kind: "message",
+        role: "agent",
+        messageId: randomUUID(),
+        parts: [{ kind: "text", text: reason }],
+      },
+    },
+  };
+}
+
+async function executeA2aTool(
+  spec: StarlightToolSpec,
+  args: Record<string, unknown>,
+  config: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  switch (spec.toolName) {
+    case "scc_playbook_fetch":
+      return executePlaybookFetch(args, config);
+    case "scc_score_chalk":
+      return executeScoreChalk(args, config);
+    case "scc_combo_flame":
+      return executeComboFlame(args, config);
+    case "scc_credits_blitz":
+      return executeCreditsBlitz(args, config);
+    case "scc_marquee_march":
+      return await executeMarqueeMarch(args, config);
+    case "scc_victory_lap":
+      return await executeVictoryLap(args, config);
+    case "scc_attract_mode":
+      return await executeAttractMode(args, config);
+    case "scc_player_one":
+      return await executePlayerOne(args, config);
+    case "scc_player_two":
+      return await executePlayerTwo(args, config);
+    case "scc_tag_team":
+      return await executeTagTeam(args, config);
+    case "scc_team_clear":
+      return await executeTeamClear(args, config);
+    default:
+      return executeTool(spec, args, config);
+  }
+}
+
 export async function handleA2aRpc(
   body: unknown,
   config: RuntimeConfig,
@@ -294,27 +352,13 @@ export async function handleA2aRpc(
   // Check input validation before charging
   const validation = validateToolInput(spec, args);
   if (!validation.ok) {
-    const failedTask: A2aTaskRecord = {
-      id: taskId,
+    const failedTask = buildFailedA2aTask(
+      taskId,
       contextId,
-      skillId: spec.a2aSkillId,
+      spec,
       args,
-      status: {
-        state: "failed",
-        timestamp: new Date().toISOString(),
-        message: {
-          kind: "message",
-          role: "agent",
-          messageId: randomUUID(),
-          parts: [
-            {
-              kind: "text",
-              text: `Input validation failed: ${validation.errors.join("; ")}`,
-            },
-          ],
-        },
-      },
-    };
+      `Input validation failed: ${validation.errors.join("; ")}`,
+    );
     saveTask(failedTask);
     return {
       status: 200,
@@ -448,30 +492,25 @@ export async function handleA2aRpc(
     }
   }
 
-  const output =
-    spec.toolName === "scc_playbook_fetch"
-      ? await executePlaybookFetch(args, config)
-      : spec.toolName === "scc_score_chalk"
-        ? await executeScoreChalk(args, config)
-        : spec.toolName === "scc_combo_flame"
-          ? await executeComboFlame(args, config)
-          : spec.toolName === "scc_credits_blitz"
-            ? executeCreditsBlitz(args, config)
-            : spec.toolName === "scc_marquee_march"
-              ? await executeMarqueeMarch(args, config)
-              : spec.toolName === "scc_victory_lap"
-                ? await executeVictoryLap(args, config)
-                : spec.toolName === "scc_attract_mode"
-                  ? await executeAttractMode(args, config)
-                  : spec.toolName === "scc_player_one"
-                    ? await executePlayerOne(args, config)
-                    : spec.toolName === "scc_player_two"
-                      ? await executePlayerTwo(args, config)
-                      : spec.toolName === "scc_tag_team"
-                        ? await executeTagTeam(args, config)
-                        : spec.toolName === "scc_team_clear"
-                          ? await executeTeamClear(args, config)
-                          : executeTool(spec, args, config);
+  let output: Record<string, unknown>;
+  try {
+    output = await executeA2aTool(spec, args, config);
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Tool execution failed.";
+    const failedTask = buildFailedA2aTask(
+      taskId,
+      contextId,
+      spec,
+      args,
+      `Execution failed: ${message}`,
+    );
+    saveTask(failedTask);
+    return {
+      status: 200,
+      payload: { jsonrpc: "2.0", id, result: { kind: "task", ...failedTask } },
+    };
+  }
   if (fingerprint) {
     try {
       await cacheSettledOutput(fingerprint, output);

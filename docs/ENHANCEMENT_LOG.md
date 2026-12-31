@@ -977,6 +977,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 - **PR #16 cursor[bot]:** Replay URL and hottest tag-team collision fixes verified on pass-30 tip (`462c3fa` / follow-ups) before pass 31 work.
 - **PR #16 Codex P2:** Fixed — `validateToolInput` now requires `tool_name` or `call_id` for `scc_player_two` so A2A `message/send` returns `failed` task validation instead of an uncaught 500 when the P1 anchor is missing.
+- **PR #17 Bugbot:** Fixed — A2A `executeA2aTool` wraps planner execution in try/catch (failed task + HTTP 200); extended validation for anchor/explicit pick combos on player-one, tag-team, and team-clear.
 - **PR #15 / #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-30 baseline.
 
 ### Changes made

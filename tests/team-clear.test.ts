@@ -42,4 +42,14 @@ describe("validateToolInput player-two anchor", () => {
     assert.equal(result.ok, false);
     assert.match(result.errors.join(" "), /tool_name|call_id/i);
   });
+
+  it("rejects explicit pick without next_tool_name on tag_team", () => {
+    const spec = TOOL_BY_NAME.get("scc_tag_team")!;
+    const result = validateToolInput(spec, {
+      tool_name: "scc_agent_card_lint",
+      p2_pick: "explicit",
+    });
+    assert.equal(result.ok, false);
+    assert.match(result.errors.join(" "), /explicit/i);
+  });
 });

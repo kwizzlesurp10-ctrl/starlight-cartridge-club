@@ -131,11 +131,42 @@ export function validateToolInput(
     }
   }
 
+  const toolAnchor = typeof args.tool_name === "string" ? args.tool_name.trim() : "";
+  const callAnchor = typeof args.call_id === "string" ? args.call_id.trim() : "";
+  const hasP1Anchor = !!(toolAnchor || callAnchor);
+  const nextToolAnchor =
+    typeof args.next_tool_name === "string" ? args.next_tool_name.trim() : "";
+  const nextCallAnchor =
+    typeof args.next_call_id === "string" ? args.next_call_id.trim() : "";
+  const hasP2Pin = !!(nextToolAnchor || nextCallAnchor);
+
   if (spec.toolName === "scc_player_two") {
-    const toolAnchor = typeof args.tool_name === "string" ? args.tool_name.trim() : "";
-    const callAnchor = typeof args.call_id === "string" ? args.call_id.trim() : "";
-    if (!toolAnchor && !callAnchor) {
+    if (!hasP1Anchor) {
       errors.push('Missing P1 anchor: provide "tool_name" or "call_id".');
+    }
+    if (args.pick === "explicit" && !hasP2Pin) {
+      errors.push('pick "explicit" requires next_tool_name or next_call_id.');
+    }
+  }
+
+  if (spec.toolName === "scc_player_one") {
+    if (args.pick === "anchor" && !hasP1Anchor) {
+      errors.push('pick "anchor" requires tool_name or call_id.');
+    }
+    if (
+      args.pick === "intent" &&
+      !(typeof args.intent === "string" && args.intent.trim())
+    ) {
+      errors.push('pick "intent" requires a non-empty intent string.');
+    }
+  }
+
+  if (spec.toolName === "scc_tag_team" || spec.toolName === "scc_team_clear") {
+    if (args.p1_pick === "anchor" && !hasP1Anchor) {
+      errors.push('p1_pick "anchor" requires tool_name or call_id.');
+    }
+    if (args.p2_pick === "explicit" && !hasP2Pin) {
+      errors.push('p2_pick "explicit" requires next_tool_name or next_call_id.');
     }
   }
 

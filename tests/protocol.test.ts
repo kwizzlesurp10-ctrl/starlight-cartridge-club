@@ -956,6 +956,74 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
 });
 
 describe("A2A JSON-RPC (/a2a) v0.3 & v1.0 + a2a-x402 v0.2 Flow", () => {
+  it("returns failed task (not HTTP 500) when scc-player-two lacks P1 anchor", async () => {
+    const res = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 501,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: { skill: "scc-player-two", input: { pick: "bonus" } },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: { status?: { state: string; message?: { parts?: Array<{ text?: string }> } } };
+      error?: unknown;
+    };
+    assert.equal(rpc.result?.status?.state, "failed");
+    assert.ok(
+      rpc.result?.status?.message?.parts?.[0]?.text?.includes("tool_name") ||
+        rpc.result?.status?.message?.parts?.[0]?.text?.includes("call_id"),
+    );
+    assert.equal(rpc.error, undefined);
+  });
+
+  it("returns failed task when player-two references unknown P1 cabinet", async () => {
+    const res = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 502,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: {
+                  skill: "scc-player-two",
+                  input: { tool_name: "scc_not_a_real_tool", pick: "bonus" },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: { status?: { state: string; message?: { parts?: Array<{ text?: string }> } } };
+    };
+    assert.equal(rpc.result?.status?.state, "failed");
+    assert.match(rpc.result?.status?.message?.parts?.[0]?.text || "", /Execution failed/i);
+  });
+
   it("completes free scc-playbook-fetch skill via executePlaybookFetch", async () => {
     const res = await fetch(`${baseUrl}/a2a`, {
       method: "POST",
