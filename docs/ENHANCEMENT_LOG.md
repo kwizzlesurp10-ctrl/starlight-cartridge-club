@@ -1009,6 +1009,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ### PR review verification
 
+- **PR #18 Bugbot:** Fixed — `POST /scc/split-quarter` now reads `p1_pick` / `p2_pick` from JSON body (not query-only) before cabinet resolution.
 - **PR #17 cursor[bot]:** A2A `executeA2aTool` try/catch and `validateToolInput` anchor guards verified on pass-31 tip (fixed in-thread).
 - **PR #16 / #15:** Replay URL and P1 anchor findings previously fixed; no new unresolved high-severity threads on #17–#15 requiring code changes beyond pass-31 baseline.
 - **PR #16 Codex P2:** `scc_player_two` conditional anchor validation remains in `validateToolInput` (extended to `scc_split_quarter` / `scc_team_clear`).

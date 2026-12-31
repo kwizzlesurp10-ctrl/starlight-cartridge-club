@@ -1272,8 +1272,27 @@ export async function handleRequest(
   }
 
   if (pathname === "/scc/split-quarter" && (method === "GET" || method === "POST")) {
-    const p1PickParam = url.searchParams.get("p1_pick");
-    const p2PickParam = url.searchParams.get("p2_pick");
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "SPLIT_QUARTER_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    const pickFromBodyOrQuery = (key: "p1_pick" | "p2_pick"): string | null => {
+      const fromBody = bodyData[key];
+      if (typeof fromBody === "string" && fromBody.trim()) return fromBody.trim();
+      return url.searchParams.get(key);
+    };
+    const p1PickParam = pickFromBodyOrQuery("p1_pick");
+    const p2PickParam = pickFromBodyOrQuery("p2_pick");
     let p1_pick: ReturnType<typeof parsePlayerOnePick>;
     let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
     try {
@@ -1291,20 +1310,6 @@ export async function handleRequest(
       transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
         ? transportParam
         : undefined;
-    let bodyData: Record<string, unknown> = {};
-    if (method === "POST") {
-      const parsed = await readJsonBody(req);
-      if (!parsed.ok) {
-        sendJson(res, 400, {
-          error: "SPLIT_QUARTER_BAD_REQUEST",
-          message: parsed.error,
-        });
-        return;
-      }
-      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
-        bodyData = parsed.data as Record<string, unknown>;
-      }
-    }
     try {
       const out = await executeSplitQuarter(
         {

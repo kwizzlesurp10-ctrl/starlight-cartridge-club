@@ -541,6 +541,26 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
+  it("POST /scc/split-quarter reads p1_pick and p2_pick from JSON body", async () => {
+    const res = await fetch(`${baseUrl}/scc/split-quarter`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ p1_pick: "cheapest", p2_pick: "bonus" }),
+    });
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      urls: { split_quarter: string };
+      player_one_cabinet: { tool_name: string };
+      player_two_cabinet: { tool_name: string };
+    };
+    assert.match(doc.urls.split_quarter, /p1_pick=cheapest/);
+    assert.match(doc.urls.split_quarter, /p2_pick=bonus/);
+    assert.notEqual(
+      doc.player_one_cabinet.tool_name,
+      doc.player_two_cabinet.tool_name,
+    );
+  });
+
   it("serves GET /scc/team-clear dual checklists", async () => {
     const res = await fetch(`${baseUrl}/scc/team-clear?p1_pick=cheapest&p2_pick=bonus`);
     assert.equal(res.status, 200);
