@@ -10,6 +10,39 @@ import { getSettlementFeed } from "./settlement-feed.ts";
 
 export type PlayerOnePick = "cheapest" | "hottest" | "intent" | "anchor";
 
+const PLAYER_ONE_PICK_VALUES: readonly PlayerOnePick[] = [
+  "cheapest",
+  "hottest",
+  "intent",
+  "anchor",
+];
+
+/** Rejects unknown pick strings (HTTP query typos must not silently fall through). */
+export function parsePlayerOnePick(raw: unknown): PlayerOnePick | undefined {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  if (typeof raw !== "string") {
+    throw new Error(
+      `Invalid pick; use one of: ${PLAYER_ONE_PICK_VALUES.join(", ")}.`,
+    );
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (!(PLAYER_ONE_PICK_VALUES as readonly string[]).includes(trimmed)) {
+    throw new Error(
+      `Invalid pick "${trimmed}"; use one of: ${PLAYER_ONE_PICK_VALUES.join(", ")}.`,
+    );
+  }
+  return trimmed as PlayerOnePick;
+}
+
+function intentHasMatchableTokens(intent: string): boolean {
+  return intent
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(/\s+/)
+    .some((t) => t.length > 1);
+}
+
 export interface PlayerOneInput {
   tool_name?: string;
   call_id?: string;
@@ -28,12 +61,18 @@ async function resolvePlayerOneCabinet(
   config: RuntimeConfig,
   input: PlayerOneInput,
 ): Promise<{ spec: StarlightToolSpec; selection: Record<string, unknown> }> {
-  const anchored = resolvePaidCabinet(input.tool_name, input.call_id);
-  if (anchored) {
+  const toolNameHint =
+    typeof input.tool_name === "string" ? input.tool_name.trim() : "";
+  const callIdHint = typeof input.call_id === "string" ? input.call_id.trim() : "";
+  if (toolNameHint || callIdHint) {
+    const anchored = resolvePaidCabinet(input.tool_name, input.call_id);
+    if (!anchored) {
+      throw new Error(paidCabinetLookupError());
+    }
     return {
       spec: anchored,
       selection: {
-        via: input.call_id?.trim() ? "call_id" : "tool_name",
+        via: callIdHint ? "call_id" : "tool_name",
         pick: "anchor",
       },
     };
@@ -49,9 +88,21 @@ async function resolvePlayerOneCabinet(
     if (!intent) {
       throw new Error('pick "intent" requires a non-empty intent string.');
     }
+    if (!intentHasMatchableTokens(intent)) {
+      throw new Error(
+        `Intent "${intent}" has no matchable tokens — use words longer than one character.`,
+      );
+    }
     const match = buildCabinetMatch(config, { intent, max_results: 1 });
     const top = (match.matches as Array<Record<string, unknown>> | undefined)?.[0];
     if (!top?.tool_name) {
+      throw new Error(`No cabinet matched intent "${intent}".`);
+    }
+    const reasons = Array.isArray(top.match_reasons)
+      ? (top.match_reasons as string[])
+      : [];
+    const score = typeof top.score === "number" ? top.score : 0;
+    if (score <= 0 || reasons.includes("default:starter-batch-top-cabinets")) {
       throw new Error(`No cabinet matched intent "${intent}".`);
     }
     const toolName = String(top.tool_name);

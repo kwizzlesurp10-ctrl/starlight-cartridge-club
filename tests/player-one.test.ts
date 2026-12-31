@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildPlayerOne } from "../src/player-one.ts";
+import { buildPlayerOne, parsePlayerOnePick } from "../src/player-one.ts";
 import { getConfig } from "../src/config.ts";
 import { PAID_STARTER_TOOLS } from "../src/catalog.ts";
 
@@ -32,6 +32,26 @@ describe("player-one", () => {
     })) as { cabinet: { tool_name: string }; selection: { via: string } };
     assert.equal(out.selection.via, "intent_match");
     assert.equal(out.cabinet.tool_name, "scc_dsse_attestation_wrap");
+  });
+
+  it("rejects unknown tool_name anchor", async () => {
+    const config = getConfig();
+    await assert.rejects(
+      () => buildPlayerOne(config, { tool_name: "scc_not_a_cabinet" }),
+      /tool_name|call_id/,
+    );
+  });
+
+  it("rejects tokenless intent", async () => {
+    const config = getConfig();
+    await assert.rejects(
+      () => buildPlayerOne(config, { intent: "!", pick: "intent" }),
+      /matchable tokens/,
+    );
+  });
+
+  it("rejects invalid pick strings", () => {
+    assert.throws(() => parsePlayerOnePick("hot"), /Invalid pick/);
   });
 
   it("pins cabinet when tool_name is set", async () => {

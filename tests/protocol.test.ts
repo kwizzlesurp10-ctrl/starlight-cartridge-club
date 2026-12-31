@@ -452,6 +452,13 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
+  it("returns 400 for invalid player-one pick", async () => {
+    const res = await fetch(`${baseUrl}/scc/player-one?pick=hot`);
+    assert.equal(res.status, 400);
+    const doc = (await res.json()) as { error: string };
+    assert.equal(doc.error, "PLAYER_ONE_BAD_REQUEST");
+  });
+
   it("serves GET /scc/player-one cold start", async () => {
     const res = await fetch(`${baseUrl}/scc/player-one?pick=cheapest`);
     assert.equal(res.status, 200);

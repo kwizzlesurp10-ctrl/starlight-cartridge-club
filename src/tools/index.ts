@@ -20,7 +20,11 @@ import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
 import { buildMarqueeMarch, type MarqueeMarchInput } from "../marquee-march.ts";
 import { buildVictoryLap, type VictoryLapInput } from "../victory-lap.ts";
 import { buildAttractMode, type AttractModeInput } from "../attract-mode.ts";
-import { buildPlayerOne, type PlayerOneInput } from "../player-one.ts";
+import {
+  buildPlayerOne,
+  parsePlayerOnePick,
+  type PlayerOneInput,
+} from "../player-one.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -302,14 +306,7 @@ export async function executePlayerOne(
   args: Record<string, unknown>,
   runtimeConfig?: RuntimeConfig,
 ): Promise<Record<string, unknown>> {
-  const pickRaw = args.pick;
-  const pick =
-    pickRaw === "cheapest" ||
-    pickRaw === "hottest" ||
-    pickRaw === "intent" ||
-    pickRaw === "anchor"
-      ? pickRaw
-      : undefined;
+  const pick = parsePlayerOnePick(args.pick);
   const input: PlayerOneInput = {
     tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
     call_id: typeof args.call_id === "string" ? args.call_id : undefined,

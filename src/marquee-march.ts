@@ -64,6 +64,7 @@ export async function buildMarqueeMarch(
     tool_name: anchor.toolName,
     queue_depth: input.queue_depth,
     budget_micro_usd: input.budget_micro_usd,
+    prefer_hot: input.prefer_hot,
     include_runways: false,
   };
   const blitz = buildCreditsBlitz(config, blitzInput) as {

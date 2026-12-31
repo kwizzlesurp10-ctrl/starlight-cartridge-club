@@ -1150,7 +1150,7 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
       startBoardStream();
 
       var p1Marquee = document.getElementById("player-one-marquee");
-      if (p1Marquee && !reducedMotion) {
+      if (p1Marquee) {
         fetch("/scc/player-one?pick=cheapest", { headers: { Accept: "application/json" } })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
           .then(function (p1) {

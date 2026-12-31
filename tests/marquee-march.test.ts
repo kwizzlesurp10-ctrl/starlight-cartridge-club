@@ -50,6 +50,18 @@ describe("marquee-march", () => {
     assert.equal(out.embedded_credits_blitz?.schema, "starlight-cartridge-club/credits-blitz/v1");
   });
 
+  it("forwards prefer_hot into embedded credits blitz", async () => {
+    const config = getConfig();
+    const out = (await buildMarqueeMarch(config, {
+      tool_name: "scc_agent_card_lint",
+      prefer_hot: false,
+      include_blitz: true,
+    })) as {
+      embedded_credits_blitz?: { urls: { marquee_march: string } };
+    };
+    assert.match(out.embedded_credits_blitz?.urls?.marquee_march ?? "", /prefer_hot=0/);
+  });
+
   it("preserves prefer_hot=0 in replay urls", async () => {
     const config = getConfig();
     const out = (await buildMarqueeMarch(config, {

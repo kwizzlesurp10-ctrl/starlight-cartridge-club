@@ -15,6 +15,7 @@ import {
 import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildAgentQuickstart } from "./agent-quickstart.ts";
+import { parsePlayerOnePick } from "./player-one.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
@@ -1098,13 +1099,16 @@ export async function handleRequest(
 
   if (pathname === "/scc/player-one" && (method === "GET" || method === "POST")) {
     const pickParam = url.searchParams.get("pick");
-    const pick =
-      pickParam === "cheapest" ||
-      pickParam === "hottest" ||
-      pickParam === "intent" ||
-      pickParam === "anchor"
-        ? pickParam
-        : undefined;
+    let pick: ReturnType<typeof parsePlayerOnePick>;
+    try {
+      pick = pickParam === null ? undefined : parsePlayerOnePick(pickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_ONE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
     try {
       const out = await executePlayerOne(
         {
