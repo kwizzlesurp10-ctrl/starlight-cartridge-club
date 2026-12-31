@@ -35,6 +35,33 @@ export function parsePlayerTwoPick(raw: unknown): PlayerTwoPick | undefined {
   return trimmed as PlayerTwoPick;
 }
 
+/** Stable replay URL for this player-two response (P1 anchor + pinned P2). */
+export function buildPlayerTwoReplayUrl(
+  base: string,
+  p1: StarlightToolSpec,
+  p2: StarlightToolSpec,
+  input: PlayerTwoInput,
+): string {
+  const params = new URLSearchParams();
+  const callIdHint = typeof input.call_id === "string" ? input.call_id.trim() : "";
+  if (callIdHint) {
+    params.set("call_id", callIdHint);
+  } else {
+    params.set("tool_name", p1.toolName);
+  }
+  const nextCallHint = typeof input.next_call_id === "string" ? input.next_call_id.trim() : "";
+  const nextToolHint = typeof input.next_tool_name === "string" ? input.next_tool_name.trim() : "";
+  if (nextCallHint) {
+    params.set("next_call_id", nextCallHint);
+  } else {
+    params.set("next_tool_name", p2.toolName);
+  }
+  if (input.pick && !nextToolHint && !nextCallHint) {
+    params.set("pick", input.pick);
+  }
+  return `${base}/scc/player-two?${params.toString()}`;
+}
+
 export interface PlayerTwoInput {
   /** P1 cabinet just cleared (required). */
   tool_name?: string;
@@ -188,6 +215,8 @@ export async function buildPlayerTwo(
     `${base}/scc/insert-continue?tool_name=${encodeURIComponent(p1.toolName)}` +
     `&next_tool_name=${encodeURIComponent(p2.toolName)}&include_recipes=0`;
 
+  const player_two_replay = buildPlayerTwoReplayUrl(base, p1, p2, input);
+
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/player-two/v1",
     player_title: "PLAYER 2 — join with a second coin on the next cabinet",
@@ -221,14 +250,14 @@ export async function buildPlayerTwo(
       "5. Full funnel: insert-continue URL chains P1→P2; play-runway step 19 for full arcade loop.",
     ],
     urls: {
-      player_two: `${base}/scc/player-two`,
+      player_two: player_two_replay,
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(p2.toolName)}`,
       insert_continue: insert_continue_url,
       play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(p2.toolName)}`,
       bonus_stage: `${base}/scc/bonus-stage?tool_name=${encodeURIComponent(p1.toolName)}`,
     },
     mcp_tool: "scc_player_two",
-    http_player_two_url: `${base}/scc/player-two`,
+    http_player_two_url: player_two_replay,
     guidance:
       "Zero facilitator I/O; requires P1 anchor, picks a different paid P2 cabinet, returns the same 5-step first-settle path as player-one for co-op agents and second-wallet conversion.",
   };
