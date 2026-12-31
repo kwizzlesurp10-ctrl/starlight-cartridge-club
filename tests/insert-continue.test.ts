@@ -22,7 +22,7 @@ describe("insert-continue", () => {
     assert.equal(out.cleared_cabinet.tool_name, "scc_agent_card_lint");
     assert.notEqual(out.next_cabinet.tool_name, "scc_agent_card_lint");
     assert.equal(out.next_play_runway.schema, "starlight-cartridge-club/play-runway/v1");
-    assert.equal(out.next_play_runway.runway_steps.length, 19);
+    assert.equal(out.next_play_runway.runway_steps.length, 20);
     assert.equal(out.next_play_runway.runway_steps[10]?.phase, "insert_continue");
     assert.equal(out.pay_to.toLowerCase(), PAY_TO);
   });

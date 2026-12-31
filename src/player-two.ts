@@ -247,7 +247,7 @@ export async function buildPlayerTwo(
       "2. Pin P2 cabinet: &next_tool_name=<paid_tool> or pick=explicit with next_* params.",
       "3. Budget path: pick=cheapest_other for lowest USDC second play.",
       "4. Lobby heat: pick=hottest_other for a different hot cabinet than P1.",
-      "5. Full funnel: insert-continue URL chains P1→P2; play-runway step 19 for full arcade loop.",
+      "5. Full funnel: insert-continue URL chains P1→P2; play-runway step 20 tag-team for dual mission in one call.",
     ],
     urls: {
       player_two: player_two_replay,

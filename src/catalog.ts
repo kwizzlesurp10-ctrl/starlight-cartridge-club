@@ -2533,6 +2533,79 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00W",
+    displayName: "Tag Team",
+    toolName: "scc_tag_team",
+    routeSlug: "tag-team",
+    a2aSkillId: "scc-tag-team",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Tag Team",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free TAG TEAM — composes player-one + player-two into one dual-wallet mission with summed micro-USDC, both 5-step settle paths, and replay-stable URLs.",
+    inWorldFlavour:
+      "The cabinet bezel flashes TAG TEAM — plan both quarters before the co-op agents drop in.",
+    room402Translation:
+      "Zero facilitator I/O; runs player-one cabinet pick then player-two bonus/alternate pick; returns tag_team_sequence for two independent settles.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "Embed full player-one JSON.",
+        },
+        include_player_two: {
+          type: "boolean",
+          description: "Embed full player-two JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        session: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Tag Team (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/tag-team/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

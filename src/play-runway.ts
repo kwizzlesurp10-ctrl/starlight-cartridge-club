@@ -241,12 +241,22 @@ export function buildPlayRunway(
       note:
         "After P1 settle on this cabinet — bonus/cheapest_other/hottest_other P2 pick + 5-step second-settle path; fresh Idempotency-Key per agent.",
     },
+    {
+      step: 20,
+      phase: "tag_team",
+      title: "TAG TEAM — dual P1+P2 mission",
+      mcp_tool: "scc_tag_team",
+      http: `GET /scc/tag-team?tool_name=${spec.toolName}`,
+      url: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "One-shot co-op planner — composes player-one + player-two with session micro-USDC total and replay-stable tag_team URL.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→19 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19) for co-op.",
+      "PRESS START — agents run steps 1→20 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20) for dual-wallet co-op.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -283,6 +293,7 @@ export function buildPlayRunway(
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
       player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
+      tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

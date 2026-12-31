@@ -772,6 +772,51 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/tag-team": {
+        get: {
+          operationId: "scc_tag_team",
+          summary: "Free TAG TEAM — dual P1+P2 co-op mission planner",
+          description:
+            "Composes player-one + player-two in one call: P1 cabinet pick, P2 bonus/alternate, summed session micro-USDC, both 5-step sequences. MCP tool scc_tag_team (play-runway step 20).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_player_one",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+            {
+              name: "include_player_two",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "tag-team v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+      },
       "/scc/player-two": {
         get: {
           operationId: "scc_player_two",

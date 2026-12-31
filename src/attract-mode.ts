@@ -76,7 +76,7 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `19-step Continue Screen anchored on ${anchor.displayName}.`,
+      action: `20-step Continue Screen anchored on ${anchor.displayName}.`,
       url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_play_runway",
     },
@@ -93,6 +93,13 @@ export async function buildAttractMode(
       action: "After P1 settle — bonus-pick a different cabinet and arm a second 5-step path.",
       url: `${base}/scc/player-two?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_player_two",
+    },
+    {
+      frame: 9,
+      neon_line: "★ TAG TEAM ★ DUAL QUARTERS ★",
+      action: "Plan P1+P2 cabinets and summed session micro-USDC before either agent settles.",
+      url: `${base}/scc/tag-team?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_tag_team",
     },
   ];
 
@@ -126,10 +133,12 @@ export async function buildAttractMode(
       "5. Loop attract-mode again with the same handoff params when agents need another zero-cost replan.",
       "6. Frame 7 — player-one for scouts who need the shortest path to first paid settle (cold GET /scc/player-one).",
       "7. Frame 8 — player-two for parallel agents or second-wallet conversion after P1 on this anchor.",
+      "8. Frame 9 — tag-team for dual-wallet mission planning (P1 pick + P2 pick) in one zero-cost call.",
     ],
     urls: {
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
       player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(anchor.toolName)}`,
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

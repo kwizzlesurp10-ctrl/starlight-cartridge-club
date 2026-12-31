@@ -195,6 +195,7 @@ export function buildCabinetMatch(
     attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     player_one_url: `${config.publicBaseUrl}/scc/player-one?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     player_two_url: `${config.publicBaseUrl}/scc/player-two?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    tag_team_url: `${config.publicBaseUrl}/scc/tag-team?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

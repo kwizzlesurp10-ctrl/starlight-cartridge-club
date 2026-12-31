@@ -14,6 +14,7 @@ import {
   executeAttractMode,
   executePlayerOne,
   executePlayerTwo,
+  executeTagTeam,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -294,7 +295,9 @@ export async function handleMcpRpc(
                           ? await executePlayerOne(args, config)
                           : spec.toolName === "scc_player_two"
                             ? await executePlayerTwo(args, config)
-                            : executeTool(spec, args, config);
+                            : spec.toolName === "scc_tag_team"
+                              ? await executeTagTeam(args, config)
+                              : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

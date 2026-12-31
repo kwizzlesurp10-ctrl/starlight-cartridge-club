@@ -75,5 +75,6 @@
     "Pass 26: free scc_victory_lap VICTORY LAP post-march session finale (play-runway step 16); blitz handoff URLs preserve queue_depth + budget_micro_usd; lobby LAP links; deploy:check covers victory-lap.",
     "Pass 27: free scc_attract_mode ATTRACT MODE post-victory-lap idle revenue loop (play-runway step 17); neon attract_frames preserve blitz handoff; lobby ATTRACT links; deploy:check covers attract-mode.",
     "Pass 28: glama.json lists scc_attract_mode + scc_player_one; free scc_player_one PLAYER 1 cold-start (5-step path to first settle); play-runway step 18; lobby live PLAYER 1 marquee; deploy:check covers player-one.",
-    "Pass 29: free scc_player_two PLAYER 2 co-op second coin after P1 settle; play-runway step 19; attract frame 8; lobby violet P2 links; deploy:check covers player-two."
+    "Pass 29: free scc_player_two PLAYER 2 co-op second coin after P1 settle; play-runway step 19; attract frame 8; lobby violet P2 links; deploy:check covers player-two.",
+    "Pass 30: free scc_tag_team TAG TEAM dual P1+P2 mission planner (summed session micro-USDC); play-runway step 20; attract frame 9; lobby gold TAG links; deploy:check covers tag-team."
   ]

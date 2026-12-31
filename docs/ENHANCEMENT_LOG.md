@@ -939,4 +939,35 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 30 — 2026-12-31
+
+### PR review verification
+
+- **PR #15 cursor[bot]:** Player-two replay URL fix (`buildPlayerTwoReplayUrl`) verified on pass-29 tip before pass 30 work; Codex completed with no unresolved findings.
+- **PR #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-29 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_tag_team` / `GET /scc/tag-team` — TAG TEAM composes player-one + player-two in one zero-cost call with summed session micro-USDC, dual 5-step sequences, and replay-stable `urls.tag_team`.
+2. **Discoverability:** Playbook `http_tag_team_url`; cabinet-match `tag_team_url`; play-runway 20-step Continue Screen (step 20 tag-team); attract-mode frame 9; funnel copy updated to 20 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 33.
+3. **Lobby:** Gold shimmer **TAG** row links and nav; `prefers-reduced-motion` disables tag-team shimmer animation.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match tag-team, play-runway 20 steps, attract frame 9 + `urls.tag_team`, and live tag-team JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 31+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–30 (tag-team through player-two stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 30).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*
