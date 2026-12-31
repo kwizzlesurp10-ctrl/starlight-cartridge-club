@@ -862,9 +862,167 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           operationId: "scc_split_quarter",
           summary: "Free SPLIT QUARTER — POST dual PaymentPayload preflight",
           description:
-            "Body may include p1_payment_payload and p2_payment_payload for offline lint per wallet.",
+            "Offline dual lint with exact authorization.value per cabinet. Query params select P1/P2 cabinets; body carries payloads and may override picks.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "p1_payment_base64", in: "query", schema: { type: "string" } },
+            { name: "p2_payment_base64", in: "query", schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    p1_payment_payload: {
+                      type: "object",
+                      description: "x402 v2 PaymentPayload for P1 wallet slot",
+                    },
+                    p2_payment_payload: {
+                      type: "object",
+                      description: "x402 v2 PaymentPayload for P2 wallet slot",
+                    },
+                    p1_payment_base64: { type: "string" },
+                    p2_payment_base64: { type: "string" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
           responses: {
             "200": { description: "split-quarter v1 JSON with preflight slots" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/sync-coin": {
+        get: {
+          operationId: "scc_sync_coin_get",
+          summary: "Free SYNC COIN — sequenced dual-wallet fire coach",
+          description:
+            "Composes split-quarter exact dual lint then returns sync_strike_rows (P1 fire then P2). MCP tool scc_sync_coin (play-runway step 23).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            {
+              name: "include_split_quarter",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full split-quarter JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "sync-coin v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_sync_coin",
+          summary: "Free SYNC COIN — POST with optional dual PaymentPayload lint",
+          description:
+            "Same handoff as split-quarter POST; returns sync_strike_rows for ordered co-op settles.",
+          parameters: [
+            { name: "include_split_quarter", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                    p1_payment_base64: { type: "string" },
+                    p2_payment_base64: { type: "string" },
+                    include_split_quarter: { type: "boolean" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "sync-coin v1 JSON" },
             "400": { description: "Invalid payload or cabinet resolution failed" },
           },
         },

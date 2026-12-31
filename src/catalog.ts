@@ -2763,6 +2763,90 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00Z",
+    displayName: "Sync Coin",
+    toolName: "scc_sync_coin",
+    routeSlug: "sync-coin",
+    a2aSkillId: "scc-sync-coin",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Slate (Stone)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Sync Coin",
+    tags: ["discovery", "free", "x402", "co-op", "agents"],
+    description:
+      "Free SYNC COIN — composes split-quarter exact dual lint then returns ordered P1→P2 fire_steps (shield through score-chalk) for two-wallet co-op settles.",
+    inWorldFlavour:
+      "The dual coin chute locks in sync — both quarters glow green, then PLAYER 1 drops before PLAYER 2 arms.",
+    room402Translation:
+      "Composes buildSplitQuarter() then zero-cost sync_strike_rows; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for tap-play / pay-gate URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_split_quarter: {
+          type: "boolean",
+          description: "When true, embed full split-quarter JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        sync_strike_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Sync Coin (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/sync-coin/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

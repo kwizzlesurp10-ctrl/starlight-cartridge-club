@@ -33,6 +33,7 @@ import {
 import { buildTagTeam, type TagTeamInput } from "../tag-team.ts";
 import { buildTeamClear, type TeamClearInput } from "../team-clear.ts";
 import { buildSplitQuarter, type SplitQuarterInput } from "../split-quarter.ts";
+import { buildSyncCoin, type SyncCoinInput } from "../sync-coin.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -165,7 +166,8 @@ export function validateToolInput(
   if (
     spec.toolName === "scc_tag_team" ||
     spec.toolName === "scc_team_clear" ||
-    spec.toolName === "scc_split_quarter"
+    spec.toolName === "scc_split_quarter" ||
+    spec.toolName === "scc_sync_coin"
   ) {
     if (args.p1_pick === "anchor" && !hasP1Anchor) {
       errors.push('p1_pick "anchor" requires tool_name or call_id.');
@@ -217,6 +219,7 @@ export async function executePlaybookFetch(
     http_tag_team_url: `${config.publicBaseUrl}/scc/tag-team`,
     http_team_clear_url: `${config.publicBaseUrl}/scc/team-clear`,
     http_split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter`,
+    http_sync_coin_url: `${config.publicBaseUrl}/scc/sync-coin`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -460,6 +463,38 @@ export async function executeSplitQuarter(
       typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
   };
   return buildSplitQuarter(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeSyncCoin(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const input: SyncCoinInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+    include_split_quarter: args.include_split_quarter === true,
+  };
+  return buildSyncCoin(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -732,6 +767,8 @@ export function executeTool(
       throw new Error("Use executeTeamClear for scc_team_clear (async team clear).");
     case "scc_split_quarter":
       throw new Error("Use executeSplitQuarter for scc_split_quarter (async dual lint).");
+    case "scc_sync_coin":
+      throw new Error("Use executeSyncCoin for scc_sync_coin (async sync strike).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

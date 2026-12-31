@@ -76,7 +76,7 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `22-step Continue Screen anchored on ${anchor.displayName}.`,
+      action: `23-step Continue Screen anchored on ${anchor.displayName}.`,
       url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_play_runway",
     },
@@ -115,6 +115,13 @@ export async function buildAttractMode(
       url: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_split_quarter",
     },
+    {
+      frame: 12,
+      neon_line: "★ SYNC COIN ★ P1→P2 FIRE ★",
+      action: "After dual lint ready — sequenced sync_strike_rows for two-wallet co-op POSTs.",
+      url: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_sync_coin",
+    },
   ];
 
   const out: Record<string, unknown> = {
@@ -150,6 +157,7 @@ export async function buildAttractMode(
       "8. Frame 9 — tag-team for dual-wallet mission planning (P1 pick + P2 pick) in one zero-cost call.",
       "9. Frame 10 — team-clear expands tag-team with lap-style settle_checklists for each co-op cabinet.",
       "10. Frame 11 — split-quarter dual PaymentPayload lint before co-op POSTs (runway step 22).",
+      "11. Frame 12 — sync-coin ordered P1→P2 fire after split-quarter ready (runway step 23).",
     ],
     urls: {
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
@@ -157,6 +165,7 @@ export async function buildAttractMode(
       tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(anchor.toolName)}`,
       team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(anchor.toolName)}`,
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(anchor.toolName)}`,
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

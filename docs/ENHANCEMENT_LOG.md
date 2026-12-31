@@ -1038,4 +1038,37 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 33 — 2026-12-31
+
+### PR review verification
+
+- **PR #18 cursor[bot]:** POST `p1_pick` / `p2_pick` from JSON body — verified fixed on pass-32 tip before pass 33 work.
+- **PR #18 Codex P2:** Fixed — `preflightPaymentPayload` supports `amountPolicy: "exact"`; split-quarter marks `EXCESS_PAYMENT_AMOUNT` when `authorization.value` exceeds the cabinet quote (no false `ready: true` on overpay).
+- **PR #18 Codex P2:** Fixed — OpenAPI `POST /scc/split-quarter` documents query parameters and JSON `requestBody` for dual payloads and cabinet handoff fields.
+
+### Changes made
+
+1. **Review fixes:** Exact amount lint for split-quarter; OpenAPI POST schema for split-quarter.
+2. **Agent revenue UX:** Free `scc_sync_coin` / `GET|POST /scc/sync-coin` — SYNC COIN composes split-quarter and expands `sync_strike_rows` with ordered P1→P2 fire_steps (shield through score-chalk) after dual lint.
+3. **Discoverability:** Playbook `http_sync_coin_url`; cabinet-match `sync_coin_url`; play-runway 23-step Continue Screen (step 23 sync-coin); attract-mode frame 12; funnel copy updated to 23 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 36.
+4. **Lobby:** Silver sheen **SYNC** row links and nav; `prefers-reduced-motion` disables sync-coin sheen.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match sync-coin, play-runway 23 steps, attract frame 12 + `urls.sync_coin`, and live sync-coin JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 34+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–33 (sync-coin through split-quarter stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 33).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

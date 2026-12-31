@@ -78,5 +78,6 @@
     "Pass 29: free scc_player_two PLAYER 2 co-op second coin after P1 settle; play-runway step 19; attract frame 8; lobby violet P2 links; deploy:check covers player-two.",
     "Pass 30: free scc_tag_team TAG TEAM dual P1+P2 mission planner (summed session micro-USDC); play-runway step 20; attract frame 9; lobby gold TAG links; deploy:check covers tag-team.",
     "Pass 31: free scc_team_clear TEAM CLEAR dual settle checklists after tag-team; play-runway step 21; attract frame 10; A2A validates P1 anchor on scc_player_two; lobby teal CLEAR links; deploy:check covers team-clear.",
-    "Pass 32: free scc_split_quarter SPLIT QUARTER dual-wallet PaymentPayload preflight (play-runway step 22); attract frame 11; lobby cobalt SPLIT links; deploy:check covers split-quarter."
+    "Pass 32: free scc_split_quarter SPLIT QUARTER dual-wallet PaymentPayload preflight (play-runway step 22); attract frame 11; lobby cobalt SPLIT links; deploy:check covers split-quarter.",
+    "Pass 33: split-quarter exact µUSD preflight (EXCESS_PAYMENT_AMOUNT); OpenAPI POST body for split-quarter; free scc_sync_coin SYNC COIN sequenced dual fire (play-runway step 23); attract frame 12; lobby silver SYNC links; deploy:check covers sync-coin."
   ]

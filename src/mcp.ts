@@ -17,6 +17,7 @@ import {
   executeTagTeam,
   executeTeamClear,
   executeSplitQuarter,
+  executeSyncCoin,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -303,7 +304,9 @@ export async function handleMcpRpc(
                                 ? await executeTeamClear(args, config)
                                 : spec.toolName === "scc_split_quarter"
                                   ? await executeSplitQuarter(args, config)
-                                  : executeTool(spec, args, config);
+                                  : spec.toolName === "scc_sync_coin"
+                                    ? await executeSyncCoin(args, config)
+                                    : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

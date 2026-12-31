@@ -40,6 +40,31 @@ describe("split-quarter", () => {
     assert.match(out.urls.split_quarter, /split-quarter/);
     assert.match(out.urls.split_quarter, /p1_pick=cheapest/);
   });
+
+  it("rejects overfunded authorization.value in preflight (exact amount policy)", async () => {
+    const config = getConfig();
+    const out = (await buildSplitQuarter(config, {
+      p1_pick: "cheapest",
+      p2_pick: "bonus",
+      transport: "http",
+      p1_payment_payload: {
+        payload: {
+          authorization: {
+            to: PAY_TO,
+            value: "999999",
+          },
+        },
+      },
+    })) as {
+      authorization_slots: Array<{ slot: number; ready: boolean; checks: Array<{ code?: string }> }>;
+      ready: boolean;
+    };
+    assert.equal(out.authorization_slots[0]?.ready, false);
+    assert.equal(out.authorization_slots[1]?.ready, null);
+    assert.equal(out.ready, false);
+    const excess = out.authorization_slots[0]?.checks.find((c) => c.code === "EXCESS_PAYMENT_AMOUNT");
+    assert.ok(excess);
+  });
 });
 
 describe("validateToolInput split_quarter", () => {

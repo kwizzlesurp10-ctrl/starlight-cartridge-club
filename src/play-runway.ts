@@ -271,12 +271,22 @@ export function buildPlayRunway(
       note:
         "Before either co-op POST — offline-lint separate PaymentPayloads for P1 and P2 wallets (payTo + amount).",
     },
+    {
+      step: 23,
+      phase: "sync_coin",
+      title: "SYNC COIN — sequenced dual fire",
+      mcp_tool: "scc_sync_coin",
+      http: `GET /scc/sync-coin?tool_name=${spec.toolName}`,
+      url: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After split-quarter ready — ordered P1→P2 fire_steps (shield through score-chalk) for two-wallet settles.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→22 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22) for dual-wallet co-op lint + checklists.",
+      "PRESS START — agents run steps 1→23 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23) for dual-wallet co-op lint + sequenced fire.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -316,6 +326,7 @@ export function buildPlayRunway(
       tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
       team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(spec.toolName)}`,
+      sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,
