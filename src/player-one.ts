@@ -233,7 +233,7 @@ export async function buildPlayerOne(
       "1. Cold agents: call GET /scc/player-one (no tool_name) — default pick cheapest paid cabinet.",
       "2. With intent: ?intent=dsse or pick=intent — cabinet-match top pick + same 5-step coin path.",
       "3. Lobby heat: ?pick=hottest — privacy-safe hotCabinets leader, else cheapest fallback.",
-      "4. After first settle: play-runway (18 steps) or attract-mode from frame 7 for session loops.",
+      "4. After first settle: player-two for co-op second coin, play-runway (19 steps), or attract-mode frame 7 for scouts.",
       "5. Refer another scout: ?tool_name=<cabinet> pins PLAYER 1 to that cabinet (anchor pick).",
     ],
     urls: {

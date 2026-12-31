@@ -72,7 +72,7 @@ describe("credits-blitz", () => {
       queue: Array<{ embedded_play_runway?: { runway_steps: unknown[] } }>;
     };
     const runway = out.queue[0]?.embedded_play_runway;
-    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 18);
+    assert.ok(runway?.runway_steps && runway.runway_steps.length >= 19);
   });
 
   it("skips over-budget bonus picks and queues later affordable cabinets", () => {

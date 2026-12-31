@@ -25,6 +25,11 @@ import {
   parsePlayerOnePick,
   type PlayerOneInput,
 } from "../player-one.ts";
+import {
+  buildPlayerTwo,
+  parsePlayerTwoPick,
+  type PlayerTwoInput,
+} from "../player-two.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -162,6 +167,7 @@ export async function executePlaybookFetch(
     http_victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap`,
     http_attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode`,
     http_player_one_url: `${config.publicBaseUrl}/scc/player-one`,
+    http_player_two_url: `${config.publicBaseUrl}/scc/player-two`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -314,6 +320,23 @@ export async function executePlayerOne(
     pick,
   };
   return buildPlayerOne(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executePlayerTwo(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const pick = parsePlayerTwoPick(args.pick);
+  const input: PlayerTwoInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    pick,
+    include_player_one: args.include_player_one === true,
+  };
+  return buildPlayerTwo(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -578,6 +601,8 @@ export function executeTool(
       throw new Error("Use executeAttractMode for scc_attract_mode (async attract loop).");
     case "scc_player_one":
       throw new Error("Use executePlayerOne for scc_player_one (async cold start).");
+    case "scc_player_two":
+      throw new Error("Use executePlayerTwo for scc_player_two (async P2 join).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

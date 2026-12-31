@@ -31,6 +31,7 @@
     "victoryLap": "https://starlight-cartridge-club.vercel.app/scc/victory-lap",
     "attractMode": "https://starlight-cartridge-club.vercel.app/scc/attract-mode",
     "playerOne": "https://starlight-cartridge-club.vercel.app/scc/player-one",
+    "playerTwo": "https://starlight-cartridge-club.vercel.app/scc/player-two",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -54,6 +55,7 @@
     "scc_victory_lap",
     "scc_attract_mode",
     "scc_player_one",
+    "scc_player_two",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

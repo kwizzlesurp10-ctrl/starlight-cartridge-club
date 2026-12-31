@@ -16,6 +16,7 @@ import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildAgentQuickstart } from "./agent-quickstart.ts";
 import { parsePlayerOnePick } from "./player-one.ts";
+import { parsePlayerTwoPick } from "./player-two.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
@@ -35,6 +36,7 @@ import {
   executeVictoryLap,
   executeAttractMode,
   executePlayerOne,
+  executePlayerTwo,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -368,6 +370,7 @@ export async function handleRequest(
       "/scc/victory-lap",
       "/scc/attract-mode",
       "/scc/player-one",
+      "/scc/player-two",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1124,6 +1127,43 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "PLAYER_ONE_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid player-one request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/player-two" && (method === "GET" || method === "POST")) {
+    const pickParam = url.searchParams.get("pick");
+    let pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      pick = pickParam === null ? undefined : parsePlayerTwoPick(pickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_TWO_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const includeP1 =
+      url.searchParams.get("include_player_one") === "1" ||
+      url.searchParams.get("include_player_one") === "true";
+    try {
+      const out = await executePlayerTwo(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          pick,
+          include_player_one: includeP1 ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_TWO_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid player-two request.",
       });
     }
     return;

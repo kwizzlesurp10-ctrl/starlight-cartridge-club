@@ -231,12 +231,22 @@ export function buildPlayRunway(
       note:
         "Share shortest 5-step first-settle path for another agent; no tool_name = auto-pick cheapest or ?intent= / ?pick=hottest.",
     },
+    {
+      step: 19,
+      phase: "player_two",
+      title: "PLAYER 2 — co-op second coin",
+      mcp_tool: "scc_player_two",
+      http: `GET /scc/player-two?tool_name=${spec.toolName}`,
+      url: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After P1 settle on this cabinet — bonus/cheapest_other/hottest_other P2 pick + 5-step second-settle path; fresh Idempotency-Key per agent.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→18 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18) for scouts.",
+      "PRESS START — agents run steps 1→19 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19) for co-op.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -272,6 +282,7 @@ export function buildPlayRunway(
       victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
+      player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

@@ -13,6 +13,7 @@ import {
   executeVictoryLap,
   executeAttractMode,
   executePlayerOne,
+  executePlayerTwo,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -291,7 +292,9 @@ export async function handleMcpRpc(
                         ? await executeAttractMode(args, config)
                         : spec.toolName === "scc_player_one"
                           ? await executePlayerOne(args, config)
-                          : executeTool(spec, args, config);
+                          : spec.toolName === "scc_player_two"
+                            ? await executePlayerTwo(args, config)
+                            : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

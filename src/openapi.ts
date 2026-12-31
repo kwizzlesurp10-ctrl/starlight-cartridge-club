@@ -772,6 +772,37 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/player-two": {
+        get: {
+          operationId: "scc_player_two",
+          summary: "Free PLAYER 2 — co-op second coin after P1 clears a cabinet",
+          description:
+            "Requires P1 tool_name/call_id; picks a different paid cabinet (bonus, cheapest_other, hottest_other, or explicit next_tool_name) and returns the 5-step second-settle sequence. MCP tool scc_player_two (play-runway step 19).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_player_one",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "player-two v1 JSON" },
+            "400": { description: "Missing P1 anchor or invalid pick" },
+          },
+        },
+      },
       "/scc/player-one": {
         get: {
           operationId: "scc_player_one",

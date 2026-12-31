@@ -908,4 +908,35 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 29 — 2026-12-31
+
+### PR review verification
+
+- **PR #14 cursor[bot] / Codex P2:** Player-one unknown anchors, invalid pick typos, marquee-march `prefer_hot` handoff, reduced-motion marquee fetch, and tokenless intent — fixed on pass-28 tip (`32db588`); re-verified in tree before pass 29 work.
+- **PR #13 / #12 / #11 / #10:** No additional unresolved high-severity threads requiring changes beyond pass-28 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_player_two` / `GET /scc/player-two` — PLAYER 2 co-op coach after P1 clears a cabinet; picks a different paid P2 cabinet (`bonus`, `cheapest_other`, `hottest_other`, or `next_tool_name`) and returns the 5-step second-settle path plus insert-continue handoff.
+2. **Discoverability:** Playbook `http_player_two_url`; cabinet-match `player_two_url`; play-runway 19-step Continue Screen (step 19 player-two); attract-mode frame 8; funnel copy updated to 19 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 32.
+3. **Lobby:** Violet neon **P2** row links and nav; `prefers-reduced-motion` disables P2 glow animation.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match player-two, play-runway 19 steps, attract frame 8 + `urls.player_two`, and live player-two JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 30+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–29 (player-two through player-one stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 29).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

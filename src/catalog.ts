@@ -2464,6 +2464,75 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00V",
+    displayName: "Player Two",
+    toolName: "scc_player_two",
+    routeSlug: "player-two",
+    a2aSkillId: "scc-player-two",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Player Two",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free PLAYER 2 — after P1 clears a cabinet, pick a different paid cabinet (bonus, cheapest_other, hottest_other, or explicit) and return the 5-step second-settle path for parallel agents.",
+    inWorldFlavour:
+      "The side panel lights PLAYER 2 — drop another quarter on the cabinet your co-op partner queues up.",
+    room402Translation:
+      "Zero facilitator I/O; anchors on P1 tool_name/call_id, resolves P2 via bonus-stage or alternates, reuses player-one coin sequence.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool P1 just cleared (required unless call_id set).",
+        },
+        call_id: { type: "string", description: "P1 cabinet call id (e.g. SCC-01)." },
+        next_tool_name: {
+          type: "string",
+          description: "Pin P2 paid cabinet (forces explicit selection).",
+        },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "When true, embed full player-one JSON for the P2 cabinet.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        second_coin_sequence: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Player Two (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/player-two/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [
