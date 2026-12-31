@@ -49,6 +49,61 @@ function buildStrikeFireSteps(
   ];
 }
 
+interface QuarterAuthSlot {
+  slot: number;
+  ready: boolean | null;
+  mode?: string;
+}
+
+function readAuthSlots(quarterPlan: Record<string, unknown>): QuarterAuthSlot[] {
+  const raw = quarterPlan.authorization_slots;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (row): row is QuarterAuthSlot =>
+      !!row &&
+      typeof row === "object" &&
+      typeof (row as QuarterAuthSlot).slot === "number" &&
+      ("ready" in row
+        ? (row as QuarterAuthSlot).ready === null ||
+          typeof (row as QuarterAuthSlot).ready === "boolean"
+        : true),
+  );
+}
+
+function slotReady(slots: QuarterAuthSlot[], slot: 1 | 2): boolean | null {
+  return slots.find((s) => s.slot === slot)?.ready ?? null;
+}
+
+function buildSlotOnePrerequisite(mode: string, slots: QuarterAuthSlot[]): string {
+  if (mode !== "preflight") {
+    return "Run POST /scc/split-quarter with both PaymentPayloads (exact µUSD) before dual FIRE.";
+  }
+  const p1 = slotReady(slots, 1);
+  if (p1 === true) return "Slot 1 preflight ready — proceed to fire_steps.";
+  if (p1 === false) {
+    return "Fix split-quarter slot 1 preflight (exact amount + payTo) before FIRE.";
+  }
+  return "POST split-quarter with p1_payment_payload for slot 1 offline lint before FIRE.";
+}
+
+function buildSlotTwoPrerequisite(mode: string, slots: QuarterAuthSlot[]): string {
+  if (mode !== "preflight") {
+    return "Run POST /scc/split-quarter with both PaymentPayloads (exact µUSD) before arming slot 2 FIRE.";
+  }
+  const p1 = slotReady(slots, 1);
+  const p2 = slotReady(slots, 2);
+  if (p2 === false) {
+    return "Fix split-quarter slot 2 preflight (exact amount + payTo) — then complete P1 live-settle before slot 2 FIRE.";
+  }
+  if (p2 !== true) {
+    return "POST split-quarter with p2_payment_payload for slot 2 offline lint — then P1 live-settle before slot 2 FIRE.";
+  }
+  if (p1 !== true) {
+    return "Slot 2 lint is ready — fix split-quarter slot 1 preflight and complete P1 live-settle before slot 2 FIRE.";
+  }
+  return "P1 live-settle completed — slot 2 preflight ready; mint Idempotency-Key B independent from slot 1.";
+}
+
 /** Stable replay URL — same handoff params as tag-team on /scc/sync-coin. */
 export function buildSyncCoinReplayUrl(
   base: string,
@@ -92,8 +147,8 @@ export async function buildSyncCoin(
   const sync_coin_replay = buildSyncCoinReplayUrl(base, input, p1Spec, p2Spec);
   const split_quarter_replay = buildSplitQuarterReplayUrl(base, input, p1Spec, p2Spec);
 
-  const quarterReady = quarterPlan.ready === true;
-  const quarterPreflight = quarterPlan.mode === "preflight";
+  const quarterMode = typeof quarterPlan.mode === "string" ? quarterPlan.mode : "checklist";
+  const authSlots = readAuthSlots(quarterPlan);
 
   const sync_strike_rows = [
     {
@@ -106,12 +161,7 @@ export async function buildSyncCoin(
       amount_micro_usd: p1Cabinet.amount_micro_usd,
       usd: p1Cabinet.usd,
       wallet_hint: "Wallet A — complete slot 1 settle (or idempotent replay) before arming slot 2.",
-      prerequisite:
-        quarterPreflight && !quarterReady
-          ? "Fix split-quarter slot 1 preflight (exact amount + payTo) before FIRE."
-          : quarterPreflight
-            ? "Slot 1 preflight ready — proceed to fire_steps."
-            : "Run POST /scc/split-quarter with both PaymentPayloads (exact µUSD) before dual FIRE.",
+      prerequisite: buildSlotOnePrerequisite(quarterMode, authSlots),
       fire_steps: buildStrikeFireSteps(base, p1Spec, transport),
       sync_banner: "STRIKE 1 — drop the first synced quarter.",
     },
@@ -125,7 +175,7 @@ export async function buildSyncCoin(
       amount_micro_usd: p2Cabinet.amount_micro_usd,
       usd: p2Cabinet.usd,
       wallet_hint: "Wallet B — arm only after P1 PAYMENT-RESPONSE is durable or idempotent replay returns output.",
-      prerequisite: "P1 live-settle completed — mint Idempotency-Key B independent from slot 1.",
+      prerequisite: buildSlotTwoPrerequisite(quarterMode, authSlots),
       fire_steps: buildStrikeFireSteps(base, p2Spec, transport),
       sync_banner: "STRIKE 2 — second wallet follows the first beat.",
     },

@@ -30,6 +30,26 @@ describe("sync-coin", () => {
     assert.match(out.urls.sync_coin, /sync-coin/);
     assert.match(out.urls.split_quarter, /split-quarter/);
   });
+
+  it("uses per-slot prerequisites when only slot 2 preflight fails", async () => {
+    const config = getConfig();
+    const out = (await buildSyncCoin(config, {
+      p1_pick: "cheapest",
+      p2_pick: "bonus",
+      transport: "http",
+      p1_payment_payload: {
+        payload: { authorization: { to: PAY_TO, value: "2000" } },
+      },
+      p2_payment_payload: {
+        payload: { authorization: { to: PAY_TO, value: "999999" } },
+      },
+    })) as {
+      sync_strike_rows: Array<{ prerequisite: string }>;
+    };
+    assert.match(out.sync_strike_rows[0]?.prerequisite, /Slot 1 preflight ready/i);
+    assert.match(out.sync_strike_rows[1]?.prerequisite, /slot 2 preflight/i);
+    assert.doesNotMatch(out.sync_strike_rows[1]?.prerequisite, /P1 live-settle completed/i);
+  });
 });
 
 describe("validateToolInput sync_coin", () => {
