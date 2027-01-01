@@ -301,12 +301,22 @@ export function buildPlayRunway(
       note:
         "After dual-prize twin victory — encore_frames to credits-blitz, attract-mode, and tag-team rematch with blitz handoff.",
     },
+    {
+      step: 26,
+      phase: "all_nighter",
+      title: "ALL NIGHTER — sustained shift planner",
+      mcp_tool: "scc_all_nighter",
+      http: `GET /scc/all-nighter?tool_name=${spec.toolName}`,
+      url: `${base}/scc/all-nighter?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After twin-encore — night_shift_frames for scouts, co-op briefings, and overnight blitz stacks with handoff preserved.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→25 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24), twin-encore (25) for dual-wallet co-op lint, fire, retention, and encore loop-back.",
+      "PRESS START — agents run steps 1→26 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24), twin-encore (25), all-nighter (26) for dual-wallet co-op lint, fire, retention, encore, and overnight shift planning.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -349,6 +359,7 @@ export function buildPlayRunway(
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
       dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
       twin_encore: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(spec.toolName)}`,
+      all_nighter: `${base}/scc/all-nighter?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

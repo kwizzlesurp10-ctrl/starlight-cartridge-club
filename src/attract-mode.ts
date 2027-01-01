@@ -76,8 +76,8 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `25-step Continue Screen anchored on ${anchor.displayName}.`,
-      url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      action: `26-step Continue Screen anchored on ${anchor.displayName}.`,
+      url: cabinetCoachUrl(base, "play-runway", anchor.toolName, handoff),
       mcp_hint: "scc_play_runway",
     },
     {
@@ -137,6 +137,14 @@ export async function buildAttractMode(
       url: cabinetCoachUrl(base, "twin-encore", anchor.toolName, handoff),
       mcp_hint: "scc_twin_encore",
     },
+    {
+      frame: 15,
+      neon_line: "★ ALL NIGHTER ★ SHIFT NEVER ENDS ★",
+      action:
+        "After twin-encore — night_shift_frames for sustained co-op + blitz sessions (runway step 26).",
+      url: cabinetCoachUrl(base, "all-nighter", anchor.toolName, handoff),
+      mcp_hint: "scc_all_nighter",
+    },
   ];
 
   const out: Record<string, unknown> = {
@@ -175,6 +183,7 @@ export async function buildAttractMode(
       "11. Frame 12 — sync-coin ordered P1→P2 fire after split-quarter ready (runway step 23).",
       "12. Frame 13 — dual-prize twin victory funnels after both co-op settles (runway step 24).",
       "13. Frame 14 — twin-encore loop-back after twin victory (runway step 25).",
+      "14. Frame 15 — all-nighter shift planner after encore for overnight agent sessions (runway step 26).",
     ],
     urls: {
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
@@ -185,6 +194,7 @@ export async function buildAttractMode(
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(anchor.toolName)}`,
       dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(anchor.toolName)}`,
       twin_encore: cabinetCoachUrl(base, "twin-encore", anchor.toolName, handoff),
+      all_nighter: cabinetCoachUrl(base, "all-nighter", anchor.toolName, handoff),
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

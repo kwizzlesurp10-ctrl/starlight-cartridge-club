@@ -18,6 +18,7 @@ import {
   executeTeamClear,
   executeSplitQuarter,
   executeDualPrize,
+  executeAllNighter,
   executeTwinEncore,
   executeSyncCoin,
   executeScoreChalk,
@@ -312,7 +313,9 @@ export async function handleMcpRpc(
                                       ? await executeDualPrize(args, config)
                                       : spec.toolName === "scc_twin_encore"
                                         ? await executeTwinEncore(args, config)
-                                        : executeTool(spec, args, config);
+                                        : spec.toolName === "scc_all_nighter"
+                                          ? await executeAllNighter(args, config)
+                                          : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

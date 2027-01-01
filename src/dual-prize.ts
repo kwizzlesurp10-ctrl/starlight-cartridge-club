@@ -149,6 +149,7 @@ export async function buildDualPrize(
     urls: {
       ...syncUrls,
       twin_encore: dual_prize_replay.replace("/scc/dual-prize?", "/scc/twin-encore?"),
+      all_nighter: dual_prize_replay.replace("/scc/dual-prize?", "/scc/all-nighter?"),
       dual_prize: dual_prize_replay,
       sync_coin:
         typeof syncUrls.sync_coin === "string"

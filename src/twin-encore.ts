@@ -122,8 +122,8 @@ export async function buildTwinEncore(
     {
       frame: 6,
       neon_line: "★ PRESS START ★ 25-STEP RUNWAY ★",
-      action: "Full Continue Screen including twin-encore step 25.",
-      url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchorTool)}`,
+      action: "Full Continue Screen including twin-encore step 25 (and step 26 all-nighter).",
+      url: cabinetCoachUrl(base, "play-runway", anchorTool, handoff),
       mcp_hint: "scc_play_runway",
     },
   ];
@@ -169,7 +169,8 @@ export async function buildTwinEncore(
       marquee_march: marchUrl,
       attract_mode: attractUrl,
       tag_team_rematch: tagTeamNext,
-      play_runway: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchorTool)}`,
+      play_runway: cabinetCoachUrl(base, "play-runway", anchorTool, handoff),
+      all_nighter: encore_replay.replace("/scc/twin-encore?", "/scc/all-nighter?"),
     },
     mcp_tool: "scc_twin_encore",
     http_twin_encore_url: encore_replay,

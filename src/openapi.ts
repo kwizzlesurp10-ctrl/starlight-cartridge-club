@@ -1211,6 +1211,100 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/all-nighter": {
+        get: {
+          operationId: "scc_all_nighter_get",
+          summary: "Free ALL NIGHTER — sustained shift after twin-encore",
+          description:
+            "Composes twin-encore then returns night_shift_frames for scouts, co-op briefings, and overnight blitz stacks. MCP tool scc_all_nighter (play-runway step 26).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "queue_depth", in: "query", schema: { type: "integer" } },
+            { name: "budget_micro_usd", in: "query", schema: { type: "string" } },
+            {
+              name: "include_twin_encore",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full twin-encore JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "all-nighter v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_all_nighter",
+          summary: "Free ALL NIGHTER — POST with co-op handoff",
+          description:
+            "Same co-op handoff as twin-encore POST; returns night_shift_frames with optional queue_depth and budget_micro_usd.",
+          parameters: [
+            { name: "include_twin_encore", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    queue_depth: { type: "integer" },
+                    budget_micro_usd: { type: "string" },
+                    include_twin_encore: { type: "boolean" },
+                    include_dual_prize: { type: "boolean" },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "all-nighter v1 JSON" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
       "/scc/team-clear": {
         get: {
           operationId: "scc_team_clear",

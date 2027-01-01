@@ -215,6 +215,7 @@ export async function buildSyncCoin(
       sync_coin: sync_coin_replay,
       dual_prize: sync_coin_replay.replace("/scc/sync-coin?", "/scc/dual-prize?"),
       twin_encore: sync_coin_replay.replace("/scc/sync-coin?", "/scc/twin-encore?"),
+      all_nighter: sync_coin_replay.replace("/scc/sync-coin?", "/scc/all-nighter?"),
       split_quarter: split_quarter_replay,
       team_clear: quarterPlan.urls && typeof (quarterPlan.urls as { team_clear?: string }).team_clear === "string"
         ? (quarterPlan.urls as { team_clear: string }).team_clear

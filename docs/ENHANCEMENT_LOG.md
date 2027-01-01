@@ -1136,4 +1136,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 36 — 2027-01-01
+
+### PR review verification
+
+- **PR #21 Bugbot (Medium/Low):** Attract-mode `twin_encore` blitz handoff and `GET /scc/tag-team` `transport` forwarding — verified fixed on pass-35 tip (`b73086c`); no new unresolved high-severity threads on #21.
+- **PR #20 / #10–#19:** No additional unresolved high-severity review items requiring code changes beyond pass-35 baseline.
+
+### Changes made
+
+1. **Review polish:** Twin-encore encore frame 6 and `urls.play_runway` use `cabinetCoachUrl` with blitz handoff; attract-mode frame 6 play-runway matches.
+2. **Agent revenue UX:** Free `scc_all_nighter` / `GET|POST /scc/all-nighter` — ALL NIGHTER composes twin-encore and expands `night_shift_frames` (player-one scout, tag-team brief, twin encore recap, credits-blitz, marquee-march, attract loop, 26-step runway).
+3. **Discoverability:** Playbook `http_all_nighter_url`; cabinet-match `all_nighter_url`; play-runway 26-step Continue Screen (step 26 all-nighter); attract-mode frame 15; dual-prize/sync-coin/twin-encore `urls.all_nighter`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 39.
+4. **Lobby:** Violet **NIGHT** row links and nav; `prefers-reduced-motion` disables all-nighter glow.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match all-nighter, play-runway 26 steps, attract frame 15 + `urls.all_nighter`, twin-encore `urls.all_nighter`, and live all-nighter JSON with transport handoff.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 37+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–36 (all-nighter through twin-encore stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 36).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

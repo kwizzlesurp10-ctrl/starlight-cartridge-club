@@ -41,6 +41,7 @@ import {
   executeTeamClear,
   executeSplitQuarter,
   executeDualPrize,
+  executeAllNighter,
   executeTwinEncore,
   executeSyncCoin,
   executePlaybookFetch,
@@ -383,6 +384,7 @@ export async function handleRequest(
       "/scc/sync-coin",
       "/scc/dual-prize",
       "/scc/twin-encore",
+      "/scc/all-nighter",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1385,16 +1387,20 @@ export async function handleRequest(
   if (
     (pathname === "/scc/sync-coin" ||
       pathname === "/scc/dual-prize" ||
-      pathname === "/scc/twin-encore") &&
+      pathname === "/scc/twin-encore" ||
+      pathname === "/scc/all-nighter") &&
     (method === "GET" || method === "POST")
   ) {
+    const isAllNighter = pathname === "/scc/all-nighter";
     const isTwinEncore = pathname === "/scc/twin-encore";
     const isDualPrize = pathname === "/scc/dual-prize";
-    const badRequestCode = isTwinEncore
-      ? "TWIN_ENCORE_BAD_REQUEST"
-      : isDualPrize
-        ? "DUAL_PRIZE_BAD_REQUEST"
-        : "SYNC_COIN_BAD_REQUEST";
+    const badRequestCode = isAllNighter
+      ? "ALL_NIGHTER_BAD_REQUEST"
+      : isTwinEncore
+        ? "TWIN_ENCORE_BAD_REQUEST"
+        : isDualPrize
+          ? "DUAL_PRIZE_BAD_REQUEST"
+          : "SYNC_COIN_BAD_REQUEST";
     let bodyData: Record<string, unknown> = {};
     if (method === "POST") {
       const parsed = await readJsonBody(req);
@@ -1445,6 +1451,10 @@ export async function handleRequest(
       bodyData.include_dual_prize === true ||
       url.searchParams.get("include_dual_prize") === "1" ||
       url.searchParams.get("include_dual_prize") === "true";
+    const includeTwinEncore =
+      bodyData.include_twin_encore === true ||
+      url.searchParams.get("include_twin_encore") === "1" ||
+      url.searchParams.get("include_twin_encore") === "true";
     const queueDepthParam =
       bodyData.queue_depth ?? url.searchParams.get("queue_depth");
     const queue_depth =
@@ -1513,30 +1523,39 @@ export async function handleRequest(
       include_split_quarter: includeSplit ? true : undefined,
       ...(isDualPrize && includeSyncCoin ? { include_sync_coin: true } : {}),
       ...(isTwinEncore && includeDualPrize ? { include_dual_prize: true } : {}),
+      ...(isAllNighter && includeTwinEncore ? { include_twin_encore: true } : {}),
+      ...(isAllNighter && includeDualPrize ? { include_dual_prize: true } : {}),
       ...(isTwinEncore && includeSyncCoin ? { include_sync_coin: true } : {}),
-      ...(isTwinEncore && queue_depth !== undefined && !Number.isNaN(queue_depth)
+      ...(isAllNighter && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...((isTwinEncore || isAllNighter) &&
+      queue_depth !== undefined &&
+      !Number.isNaN(queue_depth)
         ? { queue_depth }
         : {}),
-      ...(isTwinEncore && budget_micro_usd ? { budget_micro_usd } : {}),
-      ...(isTwinEncore && prefer_hot === false ? { prefer_hot: false } : {}),
+      ...((isTwinEncore || isAllNighter) && budget_micro_usd ? { budget_micro_usd } : {}),
+      ...((isTwinEncore || isAllNighter) && prefer_hot === false ? { prefer_hot: false } : {}),
     };
     try {
-      const out = isTwinEncore
-        ? await executeTwinEncore(coOpArgs, config)
-        : isDualPrize
-          ? await executeDualPrize(coOpArgs, config)
-          : await executeSyncCoin(coOpArgs, config);
+      const out = isAllNighter
+        ? await executeAllNighter(coOpArgs, config)
+        : isTwinEncore
+          ? await executeTwinEncore(coOpArgs, config)
+          : isDualPrize
+            ? await executeDualPrize(coOpArgs, config)
+            : await executeSyncCoin(coOpArgs, config);
       sendJson(res, 200, out);
     } catch (err) {
       sendJson(res, 400, {
         error: badRequestCode,
         message: err instanceof Error
           ? err.message
-          : isTwinEncore
-            ? "Invalid twin-encore request."
-            : isDualPrize
-              ? "Invalid dual-prize request."
-              : "Invalid sync-coin request.",
+          : isAllNighter
+            ? "Invalid all-nighter request."
+            : isTwinEncore
+              ? "Invalid twin-encore request."
+              : isDualPrize
+                ? "Invalid dual-prize request."
+                : "Invalid sync-coin request.",
       });
     }
     return;

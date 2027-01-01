@@ -38,6 +38,7 @@
     "syncCoin": "https://starlight-cartridge-club.vercel.app/scc/sync-coin",
     "dualPrize": "https://starlight-cartridge-club.vercel.app/scc/dual-prize",
     "twinEncore": "https://starlight-cartridge-club.vercel.app/scc/twin-encore",
+    "allNighter": "https://starlight-cartridge-club.vercel.app/scc/all-nighter",
     "highScoreBoard": "https://starlight-cartridge-club.vercel.app/scc/high-score-board",
     "highScoreStream": "https://starlight-cartridge-club.vercel.app/scc/high-score-board/stream"
   },
@@ -68,6 +69,7 @@
     "scc_sync_coin",
     "scc_dual_prize",
     "scc_twin_encore",
+    "scc_all_nighter",
     "scc_clubhouse_directory",
     "scc_free_demo"
   ],

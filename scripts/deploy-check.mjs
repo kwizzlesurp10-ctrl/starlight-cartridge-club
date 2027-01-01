@@ -83,6 +83,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_sync_coin")) return "missing scc_sync_coin in freeTools";
   if (!q.freeTools?.includes("scc_dual_prize")) return "missing scc_dual_prize in freeTools";
   if (!q.freeTools?.includes("scc_twin_encore")) return "missing scc_twin_encore in freeTools";
+  if (!q.freeTools?.includes("scc_all_nighter")) return "missing scc_all_nighter in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -107,6 +108,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.syncCoin) return "missing discovery.syncCoin";
   if (!q.discovery?.dualPrize) return "missing discovery.dualPrize";
   if (!q.discovery?.twinEncore) return "missing discovery.twinEncore";
+  if (!q.discovery?.allNighter) return "missing discovery.allNighter";
   return null;
 });
 
@@ -142,6 +144,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_sync_coin_url) return "playbook missing http_sync_coin_url";
   if (!p.http_dual_prize_url) return "playbook missing http_dual_prize_url";
   if (!p.http_twin_encore_url) return "playbook missing http_twin_encore_url";
+  if (!p.http_all_nighter_url) return "playbook missing http_all_nighter_url";
   return null;
 });
 
@@ -171,6 +174,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.sync_coin_url) return "match missing sync_coin_url";
   if (!c.matches[0]?.dual_prize_url) return "match missing dual_prize_url";
   if (!c.matches[0]?.twin_encore_url) return "match missing twin_encore_url";
+  if (!c.matches[0]?.all_nighter_url) return "match missing all_nighter_url";
   return null;
 });
 
@@ -202,6 +206,7 @@ await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=
   if (r.runway_steps[22]?.phase !== "sync_coin") return "missing sync_coin step";
   if (r.runway_steps[23]?.phase !== "dual_prize") return "missing dual_prize step";
   if (r.runway_steps[24]?.phase !== "twin_encore") return "missing twin_encore step";
+  if (r.runway_steps[25]?.phase !== "all_nighter") return "missing all_nighter step";
   return null;
 });
 
@@ -326,7 +331,7 @@ await checkJson("/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2", 
 await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2", (am) => {
   if (am.schema !== "starlight-cartridge-club/attract-mode/v1") return "bad attract-mode schema";
   if (String(am.pay_to || "").toLowerCase() !== PAY_TO) return "attract-mode pay_to mismatch";
-  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 14) return "missing attract_frames";
+  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 15) return "missing attract_frames";
   if (!am.urls?.credits_blitz) return "missing urls.credits_blitz";
   if (!am.urls?.attract_mode) return "missing urls.attract_mode";
   if (!am.urls?.player_one) return "missing urls.player_one";
@@ -345,6 +350,11 @@ await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2",
   if (am.attract_frames[11]?.mcp_hint !== "scc_sync_coin") return "attract frame 12 missing sync-coin";
   if (am.attract_frames[12]?.mcp_hint !== "scc_dual_prize") return "attract frame 13 missing dual-prize";
   if (am.attract_frames[13]?.mcp_hint !== "scc_twin_encore") return "attract frame 14 missing twin-encore";
+  if (am.attract_frames[14]?.mcp_hint !== "scc_all_nighter") return "attract frame 15 missing all-nighter";
+  if (!am.urls?.all_nighter) return "missing urls.all_nighter";
+  if (!String(am.urls.all_nighter).includes("queue_depth=2")) {
+    return "attract all_nighter missing queue_depth handoff";
+  }
   return null;
 });
 
@@ -466,6 +476,7 @@ await checkJson("/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus&transport=a2a", 
   const settle = dp.prize_rows?.[0]?.sync_fire_steps?.find((s) => s?.step === "live-settle");
   if (!settle || settle.transport !== "a2a") return "dual-prize fire missing a2a live-settle";
   if (!dp.urls?.twin_encore) return "dual-prize missing urls.twin_encore";
+  if (!dp.urls?.all_nighter) return "dual-prize missing urls.all_nighter";
   return null;
 });
 
@@ -479,6 +490,7 @@ await checkJson("/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&queue_depth=2",
   if (!replay.includes("queue_depth=2")) return "replay missing queue_depth handoff";
   if (!te.urls?.dual_prize) return "missing urls.dual_prize on twin-encore";
   if (!te.urls?.credits_blitz) return "missing urls.credits_blitz on twin-encore";
+  if (!te.urls?.all_nighter) return "missing urls.all_nighter on twin-encore";
   return null;
 });
 
@@ -486,6 +498,29 @@ await checkJson("/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&transport=mcp",
   const replay = te.urls?.twin_encore;
   if (typeof replay !== "string" || !replay.includes("transport=mcp")) {
     return "twin_encore replay missing transport=mcp handoff";
+  }
+  return null;
+});
+
+await checkJson("/scc/all-nighter?p1_pick=cheapest&p2_pick=bonus&queue_depth=2", (an) => {
+  if (an.schema !== "starlight-cartridge-club/all-nighter/v1") return "bad all-nighter schema";
+  if (String(an.pay_to || "").toLowerCase() !== PAY_TO) return "all-nighter pay_to mismatch";
+  if (!Array.isArray(an.night_shift_frames) || an.night_shift_frames.length < 7) {
+    return "missing night_shift_frames";
+  }
+  const replay = an.urls?.all_nighter;
+  if (typeof replay !== "string") return "missing urls.all_nighter";
+  if (!replay.includes("all-nighter")) return "replay not all-nighter path";
+  if (!replay.includes("queue_depth=2")) return "replay missing queue_depth handoff";
+  if (!an.urls?.twin_encore) return "missing urls.twin_encore on all-nighter";
+  if (!an.urls?.credits_blitz) return "missing urls.credits_blitz on all-nighter";
+  return null;
+});
+
+await checkJson("/scc/all-nighter?p1_pick=cheapest&p2_pick=bonus&transport=mcp", (an) => {
+  const replay = an.urls?.all_nighter;
+  if (typeof replay !== "string" || !replay.includes("transport=mcp")) {
+    return "all_nighter replay missing transport=mcp handoff";
   }
   return null;
 });
