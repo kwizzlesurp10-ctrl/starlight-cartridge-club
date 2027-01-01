@@ -337,6 +337,9 @@ await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2",
   if (!am.urls?.sync_coin) return "missing urls.sync_coin";
   if (!am.urls?.dual_prize) return "missing urls.dual_prize";
   if (!am.urls?.twin_encore) return "missing urls.twin_encore";
+  if (!String(am.urls.twin_encore).includes("queue_depth=2")) {
+    return "attract twin_encore missing queue_depth handoff";
+  }
   if (am.attract_frames[9]?.mcp_hint !== "scc_team_clear") return "attract frame 10 missing team-clear";
   if (am.attract_frames[10]?.mcp_hint !== "scc_split_quarter") return "attract frame 11 missing split-quarter";
   if (am.attract_frames[11]?.mcp_hint !== "scc_sync_coin") return "attract frame 12 missing sync-coin";

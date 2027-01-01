@@ -37,6 +37,16 @@ describe("tag-team", () => {
     assert.doesNotMatch(out.urls.tag_team, /tag-team$/);
   });
 
+  it("preserves transport on replay URL", async () => {
+    const config = getConfig();
+    const out = (await buildTagTeam(config, {
+      p1_pick: "cheapest",
+      p2_pick: "bonus",
+      transport: "mcp",
+    })) as { urls: { tag_team: string } };
+    assert.match(out.urls.tag_team, /transport=mcp/);
+  });
+
   it("anchors P1 with tool_name and preserves replay params", async () => {
     const config = getConfig();
     const out = (await buildTagTeam(config, {

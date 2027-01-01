@@ -1109,6 +1109,7 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 - **PR #20 Bugbot:** Replay URL `transport` handoff, A2A live-settle input/payment/body, dual-prize P2 victory ordering — verified fixed on pass-34 tip (`144a9fb`) before pass 35 work.
 - **PR #20 Codex P2:** Fixed — A2A `message_template` now documents `message.taskId` alongside `params.taskId` for idempotent `message/send` retries (`live-settle-step.test.ts`).
+- **PR #21 Bugbot:** Fixed — attract-mode `twin_encore` frame/URL uses `cabinetCoachUrl` blitz handoff; `GET /scc/tag-team` forwards `?transport=` to `executeTagTeam`.
 
 ### Changes made
 

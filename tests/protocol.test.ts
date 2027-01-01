@@ -507,8 +507,10 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
-  it("serves GET /scc/tag-team dual mission", async () => {
-    const res = await fetch(`${baseUrl}/scc/tag-team?p1_pick=cheapest&p2_pick=bonus`);
+  it("serves GET /scc/tag-team dual mission with transport handoff", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/tag-team?p1_pick=cheapest&p2_pick=bonus&transport=a2a`,
+    );
     assert.equal(res.status, 200);
     const doc = (await res.json()) as {
       schema: string;
@@ -516,6 +518,7 @@ describe("Agent playbook (Pass 5)", () => {
       session: { session_total_micro_usd: string };
       player_one_cabinet: { tool_name: string; amount_micro_usd: string };
       player_two_cabinet: { tool_name: string; amount_micro_usd: string };
+      urls: { tag_team: string };
     };
     assert.equal(doc.schema, "starlight-cartridge-club/tag-team/v1");
     assert.notEqual(doc.player_one_cabinet.tool_name, doc.player_two_cabinet.tool_name);
@@ -526,6 +529,7 @@ describe("Agent playbook (Pass 5)", () => {
           BigInt(doc.player_two_cabinet.amount_micro_usd),
       ),
     );
+    assert.match(doc.urls.tag_team, /transport=a2a/);
     assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 

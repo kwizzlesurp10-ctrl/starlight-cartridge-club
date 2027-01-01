@@ -134,7 +134,7 @@ export async function buildAttractMode(
       neon_line: "★ TWIN ENCORE ★ LOOP THE FLOOR ★",
       action:
         "After dual-prize victory — encore_frames for credits-blitz, attract, and tag-team rematch (runway step 25).",
-      url: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      url: cabinetCoachUrl(base, "twin-encore", anchor.toolName, handoff),
       mcp_hint: "scc_twin_encore",
     },
   ];
@@ -184,7 +184,7 @@ export async function buildAttractMode(
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(anchor.toolName)}`,
       dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(anchor.toolName)}`,
-      twin_encore: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      twin_encore: cabinetCoachUrl(base, "twin-encore", anchor.toolName, handoff),
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

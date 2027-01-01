@@ -403,6 +403,11 @@ export async function executeTagTeam(
 ): Promise<Record<string, unknown>> {
   const p1_pick = parsePlayerOnePick(args.p1_pick);
   const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
   const input: TagTeamInput = {
     tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
     call_id: typeof args.call_id === "string" ? args.call_id : undefined,
@@ -414,6 +419,7 @@ export async function executeTagTeam(
     p2_pick,
     include_player_one: args.include_player_one === true,
     include_player_two: args.include_player_two === true,
+    transport,
   };
   return buildTagTeam(runtimeConfig ?? getConfig(), input);
 }

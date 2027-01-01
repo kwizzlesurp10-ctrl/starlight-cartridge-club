@@ -1202,6 +1202,11 @@ export async function handleRequest(
     const includeP2 =
       url.searchParams.get("include_player_two") === "1" ||
       url.searchParams.get("include_player_two") === "true";
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
     try {
       const out = await executeTagTeam(
         {
@@ -1214,6 +1219,7 @@ export async function handleRequest(
           p2_pick,
           include_player_one: includeP1 ? true : undefined,
           include_player_two: includeP2 ? true : undefined,
+          transport,
         },
         config,
       );
