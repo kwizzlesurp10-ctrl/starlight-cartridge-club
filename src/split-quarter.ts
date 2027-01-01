@@ -179,6 +179,7 @@ export async function buildSplitQuarter(
       "4. Settle slot 1 POST, then slot 2 POST — team-clear clear_rows for step-by-step URLs.",
       "5. urls.split_quarter preserves replay params (mirrors tag-team handoff).",
       "6. When ready:true on both slots, call sync-coin (runway step 23) for ordered P1→P2 fire_steps.",
+      "7. After dual fire, dual-prize (runway step 24) maps per-wallet victory_steps through credits-blitz.",
     ],
     urls: {
       ...(tagPlan.urls as Record<string, unknown>),
@@ -187,6 +188,10 @@ export async function buildSplitQuarter(
       sync_coin: buildSplitQuarterReplayUrl(base, input, p1Spec, p2Spec).replace(
         "/scc/split-quarter?",
         "/scc/sync-coin?",
+      ),
+      dual_prize: buildSplitQuarterReplayUrl(base, input, p1Spec, p2Spec).replace(
+        "/scc/split-quarter?",
+        "/scc/dual-prize?",
       ),
       pay_gate_p1: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(p1Spec.toolName)}&transport=${transport}`,
       pay_gate_p2: `${base}/scc/pay-gate?tool_name=${encodeURIComponent(p2Spec.toolName)}&transport=${transport}`,

@@ -1,5 +1,6 @@
 import { TOOL_BY_NAME, type StarlightToolSpec } from "./catalog.ts";
 import type { RuntimeConfig } from "./config.ts";
+import { buildLiveSettleStep } from "./live-settle-step.ts";
 import { buildSplitQuarterReplayUrl, buildSplitQuarter, type SplitQuarterInput } from "./split-quarter.ts";
 import { buildTagTeamReplayUrl } from "./tag-team.ts";
 
@@ -9,10 +10,11 @@ export interface SyncCoinInput extends SplitQuarterInput {
 }
 
 function buildStrikeFireSteps(
-  base: string,
+  config: RuntimeConfig,
   spec: StarlightToolSpec,
   transport: NonNullable<SplitQuarterInput["transport"]>,
 ): Array<Record<string, unknown>> {
+  const base = config.publicBaseUrl;
   const enc = encodeURIComponent(spec.toolName);
   return [
     {
@@ -30,12 +32,7 @@ function buildStrikeFireSteps(
       url: `${base}/scc/tap-play?tool_name=${enc}&transport=${transport}`,
       mcp_tool: "scc_tap_play",
     },
-    {
-      step: "live-settle",
-      url: `${base}${spec.httpPath}`,
-      http_method: "POST",
-      note: "Fresh Idempotency-Key + PAYMENT-SIGNATURE — never reuse the other slot's key.",
-    },
+    buildLiveSettleStep(config, spec, transport),
     {
       step: "prize-ticket",
       url: `${base}/scc/prize-ticket?tool_name=${enc}`,
@@ -162,7 +159,7 @@ export async function buildSyncCoin(
       usd: p1Cabinet.usd,
       wallet_hint: "Wallet A — complete slot 1 settle (or idempotent replay) before arming slot 2.",
       prerequisite: buildSlotOnePrerequisite(quarterMode, authSlots),
-      fire_steps: buildStrikeFireSteps(base, p1Spec, transport),
+      fire_steps: buildStrikeFireSteps(config, p1Spec, transport),
       sync_banner: "STRIKE 1 — drop the first synced quarter.",
     },
     {
@@ -176,7 +173,7 @@ export async function buildSyncCoin(
       usd: p2Cabinet.usd,
       wallet_hint: "Wallet B — arm only after P1 PAYMENT-RESPONSE is durable or idempotent replay returns output.",
       prerequisite: buildSlotTwoPrerequisite(quarterMode, authSlots),
-      fire_steps: buildStrikeFireSteps(base, p2Spec, transport),
+      fire_steps: buildStrikeFireSteps(config, p2Spec, transport),
       sync_banner: "STRIKE 2 — second wallet follows the first beat.",
     },
   ];
@@ -207,14 +204,16 @@ export async function buildSyncCoin(
     sync_strike_rows,
     agent_loop: [
       "1. After split-quarter (runway step 22) reports ready:true for both slots, call GET /scc/sync-coin with the same handoff params.",
-      "2. Walk sync_strike_rows[0] fire_steps shield→gate→tap→POST for P1 wallet.",
+      "2. Walk sync_strike_rows[0] fire_steps shield→gate→tap→live-settle for P1 wallet (transport matches ?transport=).",
       "3. Confirm P1 output or idempotent replay before sync_strike_rows[1].",
-      "4. Repeat fire_steps for P2 with a fresh Idempotency-Key B.",
-      "5. urls.sync_coin preserves replay params; urls.split_quarter re-runs dual lint if payloads drift.",
+      "4. Repeat fire_steps for P2 with a fresh Idempotency-Key / taskId B.",
+      "5. urls.sync_coin preserves replay params; urls.dual_prize (runway step 24) adds per-wallet victory funnels.",
+      "6. urls.split_quarter re-runs dual lint if payloads drift.",
     ],
     urls: {
       ...(quarterPlan.urls as Record<string, unknown>),
       sync_coin: sync_coin_replay,
+      dual_prize: sync_coin_replay.replace("/scc/sync-coin?", "/scc/dual-prize?"),
       split_quarter: split_quarter_replay,
       team_clear: quarterPlan.urls && typeof (quarterPlan.urls as { team_clear?: string }).team_clear === "string"
         ? (quarterPlan.urls as { team_clear: string }).team_clear

@@ -199,6 +199,7 @@ export function buildCabinetMatch(
     team_clear_url: `${config.publicBaseUrl}/scc/team-clear?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     sync_coin_url: `${config.publicBaseUrl}/scc/sync-coin?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    dual_prize_url: `${config.publicBaseUrl}/scc/dual-prize?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

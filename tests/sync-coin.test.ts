@@ -50,6 +50,21 @@ describe("sync-coin", () => {
     assert.match(out.sync_strike_rows[1]?.prerequisite, /slot 2 preflight/i);
     assert.doesNotMatch(out.sync_strike_rows[1]?.prerequisite, /P1 live-settle completed/i);
   });
+
+  it("uses transport-specific live-settle for MCP", async () => {
+    const config = getConfig();
+    const out = (await buildSyncCoin(config, {
+      p1_pick: "cheapest",
+      p2_pick: "bonus",
+      transport: "mcp",
+    })) as {
+      sync_strike_rows: Array<{ fire_steps: Array<Record<string, unknown>> }>;
+    };
+    const settle = out.sync_strike_rows[0]?.fire_steps.find((s) => s.step === "live-settle");
+    assert.equal(settle?.transport, "mcp");
+    assert.equal(settle?.mcp_method, "tools/call");
+    assert.ok(settle?.endpoint);
+  });
 });
 
 describe("validateToolInput sync_coin", () => {

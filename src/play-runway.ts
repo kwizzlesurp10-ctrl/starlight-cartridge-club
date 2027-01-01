@@ -281,12 +281,22 @@ export function buildPlayRunway(
       note:
         "After split-quarter ready — ordered P1→P2 fire_steps (shield through score-chalk) for two-wallet settles.",
     },
+    {
+      step: 24,
+      phase: "dual_prize",
+      title: "DUAL PRIZE — twin victory funnels",
+      mcp_tool: "scc_dual_prize",
+      http: `GET /scc/dual-prize?tool_name=${spec.toolName}`,
+      url: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After sync-coin dual fire — per-wallet victory_steps from prize-ticket through credits-blitz.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→23 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23) for dual-wallet co-op lint + sequenced fire.",
+      "PRESS START — agents run steps 1→24 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24) for dual-wallet co-op lint, fire, and retention.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -327,6 +337,7 @@ export function buildPlayRunway(
       team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(spec.toolName)}`,
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
+      dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

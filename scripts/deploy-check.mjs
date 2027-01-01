@@ -81,6 +81,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_team_clear")) return "missing scc_team_clear in freeTools";
   if (!q.freeTools?.includes("scc_split_quarter")) return "missing scc_split_quarter in freeTools";
   if (!q.freeTools?.includes("scc_sync_coin")) return "missing scc_sync_coin in freeTools";
+  if (!q.freeTools?.includes("scc_dual_prize")) return "missing scc_dual_prize in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -103,6 +104,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.teamClear) return "missing discovery.teamClear";
   if (!q.discovery?.splitQuarter) return "missing discovery.splitQuarter";
   if (!q.discovery?.syncCoin) return "missing discovery.syncCoin";
+  if (!q.discovery?.dualPrize) return "missing discovery.dualPrize";
   return null;
 });
 
@@ -136,6 +138,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_team_clear_url) return "playbook missing http_team_clear_url";
   if (!p.http_split_quarter_url) return "playbook missing http_split_quarter_url";
   if (!p.http_sync_coin_url) return "playbook missing http_sync_coin_url";
+  if (!p.http_dual_prize_url) return "playbook missing http_dual_prize_url";
   return null;
 });
 
@@ -163,6 +166,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.team_clear_url) return "match missing team_clear_url";
   if (!c.matches[0]?.split_quarter_url) return "match missing split_quarter_url";
   if (!c.matches[0]?.sync_coin_url) return "match missing sync_coin_url";
+  if (!c.matches[0]?.dual_prize_url) return "match missing dual_prize_url";
   return null;
 });
 
@@ -176,7 +180,7 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 23) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 24) return "missing runway_steps";
   if (r.runway_steps[5]?.phase !== "replay_shield") return "missing replay_shield step";
   if (r.runway_steps[9]?.phase !== "bonus_stage") return "missing bonus_stage step";
   if (r.runway_steps[10]?.phase !== "insert_continue") return "missing insert_continue step";
@@ -192,6 +196,7 @@ await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=
   if (r.runway_steps[20]?.phase !== "team_clear") return "missing team_clear step";
   if (r.runway_steps[21]?.phase !== "split_quarter") return "missing split_quarter step";
   if (r.runway_steps[22]?.phase !== "sync_coin") return "missing sync_coin step";
+  if (r.runway_steps[23]?.phase !== "dual_prize") return "missing dual_prize step";
   return null;
 });
 
@@ -316,7 +321,7 @@ await checkJson("/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2", 
 await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2", (am) => {
   if (am.schema !== "starlight-cartridge-club/attract-mode/v1") return "bad attract-mode schema";
   if (String(am.pay_to || "").toLowerCase() !== PAY_TO) return "attract-mode pay_to mismatch";
-  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 12) return "missing attract_frames";
+  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 13) return "missing attract_frames";
   if (!am.urls?.credits_blitz) return "missing urls.credits_blitz";
   if (!am.urls?.attract_mode) return "missing urls.attract_mode";
   if (!am.urls?.player_one) return "missing urls.player_one";
@@ -325,9 +330,11 @@ await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2",
   if (!am.urls?.team_clear) return "missing urls.team_clear";
   if (!am.urls?.split_quarter) return "missing urls.split_quarter";
   if (!am.urls?.sync_coin) return "missing urls.sync_coin";
+  if (!am.urls?.dual_prize) return "missing urls.dual_prize";
   if (am.attract_frames[9]?.mcp_hint !== "scc_team_clear") return "attract frame 10 missing team-clear";
   if (am.attract_frames[10]?.mcp_hint !== "scc_split_quarter") return "attract frame 11 missing split-quarter";
   if (am.attract_frames[11]?.mcp_hint !== "scc_sync_coin") return "attract frame 12 missing sync-coin";
+  if (am.attract_frames[12]?.mcp_hint !== "scc_dual_prize") return "attract frame 13 missing dual-prize";
   return null;
 });
 
@@ -396,6 +403,7 @@ await checkJson("/scc/split-quarter?p1_pick=cheapest&p2_pick=bonus", (sq) => {
   if (typeof replay !== "string") return "missing urls.split_quarter";
   if (!replay.includes("split-quarter")) return "replay not split-quarter path";
   if (!sq.urls?.sync_coin) return "missing urls.sync_coin on split-quarter";
+  if (!sq.urls?.dual_prize) return "missing urls.dual_prize on split-quarter";
   return null;
 });
 
@@ -412,6 +420,31 @@ await checkJson("/scc/sync-coin?p1_pick=cheapest&p2_pick=bonus", (sc) => {
   const replay = sc.urls?.sync_coin;
   if (typeof replay !== "string") return "missing urls.sync_coin";
   if (!replay.includes("sync-coin")) return "replay not sync-coin path";
+  return null;
+});
+
+await checkJson("/scc/sync-coin?p1_pick=cheapest&p2_pick=bonus&transport=mcp", (sc) => {
+  const fire = sc.sync_strike_rows?.[0]?.fire_steps;
+  const settle = Array.isArray(fire)
+    ? fire.find((s) => s && typeof s === "object" && s.step === "live-settle")
+    : undefined;
+  if (!settle || settle.transport !== "mcp") {
+    return "sync-coin live-settle must use mcp when transport=mcp";
+  }
+  if (!settle.mcp_method) return "missing mcp live-settle method";
+  return null;
+});
+
+await checkJson("/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus", (dp) => {
+  if (dp.schema !== "starlight-cartridge-club/dual-prize/v1") return "bad dual-prize schema";
+  if (String(dp.pay_to || "").toLowerCase() !== PAY_TO) return "dual-prize pay_to mismatch";
+  if (!Array.isArray(dp.prize_rows) || dp.prize_rows.length !== 2) return "missing prize_rows";
+  if (!dp.prize_rows[0]?.victory_steps?.length) return "missing P1 victory_steps";
+  if (!dp.prize_rows[1]?.victory_steps?.length) return "missing P2 victory_steps";
+  const replay = dp.urls?.dual_prize;
+  if (typeof replay !== "string") return "missing urls.dual_prize";
+  if (!replay.includes("dual-prize")) return "replay not dual-prize path";
+  if (!dp.urls?.sync_coin) return "missing urls.sync_coin on dual-prize";
   return null;
 });
 

@@ -100,7 +100,7 @@ export function buildInsertContinue(
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/insert-continue/v1",
     insert_continue:
-      "INSERT COIN TO CONTINUE — the high score saved; the next cabinet is armed with a full 23-step runway.",
+      "INSERT COIN TO CONTINUE — the high score saved; the next cabinet is armed with a full 24-step runway.",
     cleared_cabinet: cleared,
     next_cabinet: {
       call_id: nextSpec.callId,

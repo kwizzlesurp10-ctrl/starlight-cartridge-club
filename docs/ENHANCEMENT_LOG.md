@@ -1071,4 +1071,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 34 — 2026-12-31
+
+### PR review verification
+
+- **PR #19 Bugbot (Medium):** Sync coin per-slot prerequisites — verified fixed on pass-33 tip (`buildSlotOnePrerequisite` / `buildSlotTwoPrerequisite` + `sync-coin.test.ts`).
+- **PR #19 Codex P2:** Fixed — `src/live-settle-step.ts` emits transport-specific `live-settle` steps (`tools/call` / `message/send` / HTTP POST) in `sync-coin` `fire_steps` when `?transport=mcp|a2a`.
+
+### Changes made
+
+1. **Review fix:** Shared `buildLiveSettleStep()`; sync-coin fire_steps no longer always advertise HTTP POST for non-HTTP transports.
+2. **Agent revenue UX:** Free `scc_dual_prize` / `GET|POST /scc/dual-prize` — DUAL PRIZE composes sync-coin and expands `prize_rows` with per-wallet `victory_steps` (prize-ticket through credits-blitz) after dual co-op fire.
+3. **Discoverability:** Playbook `http_dual_prize_url`; cabinet-match `dual_prize_url`; play-runway 24-step Continue Screen (step 24 dual-prize); attract-mode frame 13; funnel copy updated to 24 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 37.
+4. **Lobby:** Violet **PRIZE×2** row links and nav; `prefers-reduced-motion` disables dual-prize pulse.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match dual-prize, play-runway 24 steps, attract frame 13 + `urls.dual_prize`, sync-coin MCP live-settle, and live dual-prize JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 35+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–34 (dual-prize through sync-coin stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 34).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

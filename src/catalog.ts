@@ -2847,6 +2847,94 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-010",
+    displayName: "Dual Prize",
+    toolName: "scc_dual_prize",
+    routeSlug: "dual-prize",
+    a2aSkillId: "scc-dual-prize",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Dual Prize",
+    tags: ["discovery", "free", "x402", "co-op", "retention"],
+    description:
+      "Free DUAL PRIZE — composes sync-coin sequenced fire then expands prize_rows with per-wallet victory_steps (prize-ticket through credits-blitz) after dual co-op settles.",
+    inWorldFlavour:
+      "Both ticket windows flash violet — redeem marquees only after the synced coin drop echoes twice.",
+    room402Translation:
+      "Composes buildSyncCoin() then zero-cost prize_rows victory funnels; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for fire and victory URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_split_quarter: {
+          type: "boolean",
+          description: "When true, embedded sync-coin may include split-quarter (via sync-coin).",
+        },
+        include_sync_coin: {
+          type: "boolean",
+          description: "When true, embed full sync-coin JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        prize_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Dual Prize (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/dual-prize/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

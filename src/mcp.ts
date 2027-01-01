@@ -17,6 +17,7 @@ import {
   executeTagTeam,
   executeTeamClear,
   executeSplitQuarter,
+  executeDualPrize,
   executeSyncCoin,
   executeScoreChalk,
   executeTool,
@@ -306,7 +307,9 @@ export async function handleMcpRpc(
                                   ? await executeSplitQuarter(args, config)
                                   : spec.toolName === "scc_sync_coin"
                                     ? await executeSyncCoin(args, config)
-                                    : executeTool(spec, args, config);
+                                    : spec.toolName === "scc_dual_prize"
+                                      ? await executeDualPrize(args, config)
+                                      : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

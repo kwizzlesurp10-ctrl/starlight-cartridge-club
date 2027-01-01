@@ -40,6 +40,7 @@ import {
   executeTagTeam,
   executeTeamClear,
   executeSplitQuarter,
+  executeDualPrize,
   executeSyncCoin,
   executePlaybookFetch,
   executeScoreChalk,
@@ -379,6 +380,7 @@ export async function handleRequest(
       "/scc/team-clear",
       "/scc/split-quarter",
       "/scc/sync-coin",
+      "/scc/dual-prize",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1372,13 +1374,18 @@ export async function handleRequest(
     return;
   }
 
-  if (pathname === "/scc/sync-coin" && (method === "GET" || method === "POST")) {
+  if (
+    (pathname === "/scc/sync-coin" || pathname === "/scc/dual-prize") &&
+    (method === "GET" || method === "POST")
+  ) {
+    const isDualPrize = pathname === "/scc/dual-prize";
+    const badRequestCode = isDualPrize ? "DUAL_PRIZE_BAD_REQUEST" : "SYNC_COIN_BAD_REQUEST";
     let bodyData: Record<string, unknown> = {};
     if (method === "POST") {
       const parsed = await readJsonBody(req);
       if (!parsed.ok) {
         sendJson(res, 400, {
-          error: "SYNC_COIN_BAD_REQUEST",
+          error: badRequestCode,
           message: parsed.error,
         });
         return;
@@ -1401,7 +1408,7 @@ export async function handleRequest(
       p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
     } catch (err) {
       sendJson(res, 400, {
-        error: "SYNC_COIN_BAD_REQUEST",
+        error: badRequestCode,
         message: err instanceof Error ? err.message : "Invalid pick.",
       });
       return;
@@ -1415,9 +1422,11 @@ export async function handleRequest(
       bodyData.include_split_quarter === true ||
       url.searchParams.get("include_split_quarter") === "1" ||
       url.searchParams.get("include_split_quarter") === "true";
-    try {
-      const out = await executeSyncCoin(
-        {
+    const includeSyncCoin =
+      bodyData.include_sync_coin === true ||
+      url.searchParams.get("include_sync_coin") === "1" ||
+      url.searchParams.get("include_sync_coin") === "true";
+    const coOpArgs = {
           tool_name:
             (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
             url.searchParams.get("tool_name") ||
@@ -1462,15 +1471,22 @@ export async function handleRequest(
               : undefined) ||
             url.searchParams.get("p2_payment_base64") ||
             undefined,
-          include_split_quarter: includeSplit ? true : undefined,
-        },
-        config,
-      );
+      include_split_quarter: includeSplit ? true : undefined,
+      ...(isDualPrize && includeSyncCoin ? { include_sync_coin: true } : {}),
+    };
+    try {
+      const out = isDualPrize
+        ? await executeDualPrize(coOpArgs, config)
+        : await executeSyncCoin(coOpArgs, config);
       sendJson(res, 200, out);
     } catch (err) {
       sendJson(res, 400, {
-        error: "SYNC_COIN_BAD_REQUEST",
-        message: err instanceof Error ? err.message : "Invalid sync-coin request.",
+        error: badRequestCode,
+        message: err instanceof Error
+          ? err.message
+          : isDualPrize
+            ? "Invalid dual-prize request."
+            : "Invalid sync-coin request.",
       });
     }
     return;

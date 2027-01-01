@@ -148,6 +148,7 @@ export async function buildTeamClear(
       "5. Attract-mode frame 10 loops team-clear after dual mission planning.",
       "6. Runway step 22 split-quarter — POST both PaymentPayloads for offline dual lint before settles.",
       "7. Runway step 23 sync-coin — after split-quarter ready, walk sync_strike_rows P1 fire then P2 fire.",
+      "8. Runway step 24 dual-prize — after both co-op settles, walk prize_rows victory_steps per wallet.",
     ],
     urls: {
       ...(tagPlan.urls as Record<string, unknown>),
@@ -155,6 +156,7 @@ export async function buildTeamClear(
       tag_team: tagReplay,
       split_quarter: team_clear_replay.replace("/scc/team-clear?", "/scc/split-quarter?"),
       sync_coin: team_clear_replay.replace("/scc/team-clear?", "/scc/sync-coin?"),
+      dual_prize: team_clear_replay.replace("/scc/team-clear?", "/scc/dual-prize?"),
       attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(p1Cabinet.tool_name)}`,
     },
     mcp_tool: "scc_team_clear",
