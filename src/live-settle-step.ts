@@ -49,16 +49,27 @@ export function buildLiveSettleStep(
         id: 1,
         method: "message/send",
         params: {
+          taskId: "<stable-uuid — Idempotency-Key for retries>",
           message: {
             role: "user",
-            parts: [{ type: "text", text: JSON.stringify(spec.inputExample) }],
-          },
-          metadata: {
-            skillId: spec.a2aSkillId,
-            taskId: "<stable-uuid — Idempotency-Key for retries>",
+            parts: [
+              {
+                type: "text",
+                text: JSON.stringify({ input: spec.inputExample }),
+              },
+            ],
+            metadata: {
+              skillId: spec.a2aSkillId,
+              "x402.payment.payload":
+                "<PaymentPayload object — attach after payment-required on first message/send>",
+            },
           },
         },
       },
+      pre_settle: [
+        `message/send ${spec.a2aSkillId} without x402.payment.payload → payment-required in task metadata`,
+        "Retry the same taskId with metadata[\"x402.payment.payload\"] set",
+      ],
       success: "task completed with paid skill output; x402.idempotent-replay on ledger cache hit",
     };
   }
@@ -73,5 +84,6 @@ export function buildLiveSettleStep(
       "PAYMENT-SIGNATURE": "<base64-encoded x402 v2 PaymentPayload>",
       "Idempotency-Key": "<uuid-v4>",
     },
+    body: spec.inputExample,
   };
 }

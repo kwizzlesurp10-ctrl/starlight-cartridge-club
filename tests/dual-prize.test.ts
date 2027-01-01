@@ -32,6 +32,16 @@ describe("dual-prize", () => {
     assert.match(out.urls.dual_prize, /dual-prize/);
     assert.match(out.urls.sync_coin, /sync-coin/);
   });
+
+  it("agent_loop requires P2 fire before P2 victory", async () => {
+    const config = getConfig();
+    const out = (await buildDualPrize(config, {
+      p1_pick: "cheapest",
+      p2_pick: "bonus",
+    })) as { agent_loop: string[]; prize_rows: Array<{ victory_prerequisite: string }> };
+    assert.match(out.agent_loop.join(" "), /before any prize_rows\[1\] victory_steps/i);
+    assert.match(out.prize_rows[1]?.victory_prerequisite, /BOTH sync_strike_rows/i);
+  });
 });
 
 describe("validateToolInput dual_prize", () => {

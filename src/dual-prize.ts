@@ -138,10 +138,11 @@ export async function buildDualPrize(
       "marquee-march → victory-lap → attract-mode loops the arcade for the next dual-wallet mission.",
     ],
     agent_loop: [
-      "1. After sync-coin (runway step 23) dual fire completes, GET /scc/dual-prize with the same handoff params.",
-      "2. For each prize_rows entry: confirm fire_prerequisite, then walk victory_steps prize-ticket → credits-blitz.",
-      "3. Do not start prize_rows[1] victory_steps until prize_rows[0] live-settle output or idempotent replay is durable.",
-      "4. urls.dual_prize preserves replay params; urls.sync_coin re-runs the sequenced fire plan.",
+      "1. After sync-coin (runway step 23) dual fire completes, GET /scc/dual-prize with the same handoff params (including transport).",
+      "2. Walk prize_rows[0] victory_steps only after sync_strike_rows[0] live-settle output is durable (see victory_prerequisite + fire_prerequisite).",
+      "3. Complete sync_strike_rows[1] live-settle before any prize_rows[1] victory_steps — do not redeem P2 tickets early.",
+      "4. Walk prize_rows[1] victory_steps prize-ticket → credits-blitz only after P2 PAYMENT-RESPONSE.",
+      "5. urls.dual_prize preserves replay params; urls.sync_coin re-runs the sequenced fire plan.",
     ],
     urls: {
       ...syncUrls,

@@ -9,6 +9,7 @@ import {
   type PlayerTwoPick,
 } from "./player-two.ts";
 import type { StarlightToolSpec } from "./catalog.ts";
+import type { PayGateTransport } from "./pay-gate.ts";
 import { appendCabinetAnchorReplay } from "./replay-url.ts";
 
 export interface TagTeamInput {
@@ -23,6 +24,8 @@ export interface TagTeamInput {
   p2_pick?: PlayerTwoPick;
   include_player_one?: boolean;
   include_player_two?: boolean;
+  /** Preserved on co-op replay URLs (split-quarter / sync-coin / dual-prize). */
+  transport?: PayGateTransport;
 }
 
 function sumMicroUsd(a: string, b: string): string {
@@ -65,6 +68,9 @@ export function buildTagTeamReplayUrl(
     );
   } else {
     params.set("p2_pick", input.p2_pick ?? "bonus");
+  }
+  if (input.transport === "http" || input.transport === "mcp" || input.transport === "a2a") {
+    params.set("transport", input.transport);
   }
   return `${base}/scc/tag-team?${params.toString()}`;
 }

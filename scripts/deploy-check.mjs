@@ -448,4 +448,14 @@ await checkJson("/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus", (dp) => {
   return null;
 });
 
+await checkJson("/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus&transport=a2a", (dp) => {
+  const replay = dp.urls?.dual_prize;
+  if (typeof replay !== "string" || !replay.includes("transport=a2a")) {
+    return "dual_prize replay missing transport=a2a handoff";
+  }
+  const settle = dp.prize_rows?.[0]?.sync_fire_steps?.find((s) => s?.step === "live-settle");
+  if (!settle || settle.transport !== "a2a") return "dual-prize fire missing a2a live-settle";
+  return null;
+});
+
 if (failed) process.exit(1);
