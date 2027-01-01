@@ -2935,6 +2935,106 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-011",
+    displayName: "Twin Encore",
+    toolName: "scc_twin_encore",
+    routeSlug: "twin-encore",
+    a2aSkillId: "scc-twin-encore",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Twin Encore",
+    tags: ["discovery", "free", "x402", "co-op", "retention"],
+    description:
+      "Free TWIN ENCORE — composes dual-prize twin victory then returns encore_frames looping credits-blitz, attract-mode, and tag-team rematch with blitz handoff preserved.",
+    inWorldFlavour:
+      "The twin marquees dim — then the whole floor lights up again: encore credits roll, attract loops, rematch horns blare.",
+    room402Translation:
+      "Composes buildDualPrize() then zero-cost encore_frames; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for co-op URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_sync_coin: {
+          type: "boolean",
+          description: "When true, embedded dual-prize may include sync-coin.",
+        },
+        include_dual_prize: {
+          type: "boolean",
+          description: "When true, embed full dual-prize JSON.",
+        },
+        queue_depth: {
+          type: "integer",
+          description: "Credits-blitz queue depth for encore handoff (default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional micro-USD budget cap on encore blitz stack.",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "When false, marquee-march URLs include prefer_hot=0.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        encore_frames: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Twin Encore (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/twin-encore/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

@@ -51,6 +51,7 @@ export function buildLiveSettleStep(
         params: {
           taskId: "<stable-uuid — Idempotency-Key for retries>",
           message: {
+            taskId: "<same stable-uuid — handleA2aRpc reads message.taskId or params.taskId>",
             role: "user",
             parts: [
               {

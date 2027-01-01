@@ -41,6 +41,7 @@ import {
   executeTeamClear,
   executeSplitQuarter,
   executeDualPrize,
+  executeTwinEncore,
   executeSyncCoin,
   executePlaybookFetch,
   executeScoreChalk,
@@ -381,6 +382,7 @@ export async function handleRequest(
       "/scc/split-quarter",
       "/scc/sync-coin",
       "/scc/dual-prize",
+      "/scc/twin-encore",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -1375,11 +1377,18 @@ export async function handleRequest(
   }
 
   if (
-    (pathname === "/scc/sync-coin" || pathname === "/scc/dual-prize") &&
+    (pathname === "/scc/sync-coin" ||
+      pathname === "/scc/dual-prize" ||
+      pathname === "/scc/twin-encore") &&
     (method === "GET" || method === "POST")
   ) {
+    const isTwinEncore = pathname === "/scc/twin-encore";
     const isDualPrize = pathname === "/scc/dual-prize";
-    const badRequestCode = isDualPrize ? "DUAL_PRIZE_BAD_REQUEST" : "SYNC_COIN_BAD_REQUEST";
+    const badRequestCode = isTwinEncore
+      ? "TWIN_ENCORE_BAD_REQUEST"
+      : isDualPrize
+        ? "DUAL_PRIZE_BAD_REQUEST"
+        : "SYNC_COIN_BAD_REQUEST";
     let bodyData: Record<string, unknown> = {};
     if (method === "POST") {
       const parsed = await readJsonBody(req);
@@ -1426,6 +1435,30 @@ export async function handleRequest(
       bodyData.include_sync_coin === true ||
       url.searchParams.get("include_sync_coin") === "1" ||
       url.searchParams.get("include_sync_coin") === "true";
+    const includeDualPrize =
+      bodyData.include_dual_prize === true ||
+      url.searchParams.get("include_dual_prize") === "1" ||
+      url.searchParams.get("include_dual_prize") === "true";
+    const queueDepthParam =
+      bodyData.queue_depth ?? url.searchParams.get("queue_depth");
+    const queue_depth =
+      typeof queueDepthParam === "number" && Number.isFinite(queueDepthParam)
+        ? Math.trunc(queueDepthParam)
+        : typeof queueDepthParam === "string" && queueDepthParam.trim()
+          ? Math.trunc(Number(queueDepthParam))
+          : undefined;
+    const budget_micro_usd =
+      (typeof bodyData.budget_micro_usd === "string"
+        ? bodyData.budget_micro_usd
+        : undefined) ||
+      url.searchParams.get("budget_micro_usd") ||
+      undefined;
+    const prefer_hot =
+      bodyData.prefer_hot === false ||
+      url.searchParams.get("prefer_hot") === "0" ||
+      url.searchParams.get("prefer_hot") === "false"
+        ? false
+        : undefined;
     const coOpArgs = {
           tool_name:
             (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
@@ -1473,20 +1506,31 @@ export async function handleRequest(
             undefined,
       include_split_quarter: includeSplit ? true : undefined,
       ...(isDualPrize && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...(isTwinEncore && includeDualPrize ? { include_dual_prize: true } : {}),
+      ...(isTwinEncore && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...(isTwinEncore && queue_depth !== undefined && !Number.isNaN(queue_depth)
+        ? { queue_depth }
+        : {}),
+      ...(isTwinEncore && budget_micro_usd ? { budget_micro_usd } : {}),
+      ...(isTwinEncore && prefer_hot === false ? { prefer_hot: false } : {}),
     };
     try {
-      const out = isDualPrize
-        ? await executeDualPrize(coOpArgs, config)
-        : await executeSyncCoin(coOpArgs, config);
+      const out = isTwinEncore
+        ? await executeTwinEncore(coOpArgs, config)
+        : isDualPrize
+          ? await executeDualPrize(coOpArgs, config)
+          : await executeSyncCoin(coOpArgs, config);
       sendJson(res, 200, out);
     } catch (err) {
       sendJson(res, 400, {
         error: badRequestCode,
         message: err instanceof Error
           ? err.message
-          : isDualPrize
-            ? "Invalid dual-prize request."
-            : "Invalid sync-coin request.",
+          : isTwinEncore
+            ? "Invalid twin-encore request."
+            : isDualPrize
+              ? "Invalid dual-prize request."
+              : "Invalid sync-coin request.",
       });
     }
     return;

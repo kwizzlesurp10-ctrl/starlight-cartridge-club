@@ -82,6 +82,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.freeTools?.includes("scc_split_quarter")) return "missing scc_split_quarter in freeTools";
   if (!q.freeTools?.includes("scc_sync_coin")) return "missing scc_sync_coin in freeTools";
   if (!q.freeTools?.includes("scc_dual_prize")) return "missing scc_dual_prize in freeTools";
+  if (!q.freeTools?.includes("scc_twin_encore")) return "missing scc_twin_encore in freeTools";
   if (!q.discovery?.cabinetMatch) return "missing discovery.cabinetMatch";
   if (!q.discovery?.coinSlot) return "missing discovery.coinSlot";
   if (!q.discovery?.playRunway) return "missing discovery.playRunway";
@@ -105,6 +106,7 @@ await checkJson("/.well-known/agent-quickstart.json", (q) => {
   if (!q.discovery?.splitQuarter) return "missing discovery.splitQuarter";
   if (!q.discovery?.syncCoin) return "missing discovery.syncCoin";
   if (!q.discovery?.dualPrize) return "missing discovery.dualPrize";
+  if (!q.discovery?.twinEncore) return "missing discovery.twinEncore";
   return null;
 });
 
@@ -139,6 +141,7 @@ await checkJson("/scc/playbook", (p) => {
   if (!p.http_split_quarter_url) return "playbook missing http_split_quarter_url";
   if (!p.http_sync_coin_url) return "playbook missing http_sync_coin_url";
   if (!p.http_dual_prize_url) return "playbook missing http_dual_prize_url";
+  if (!p.http_twin_encore_url) return "playbook missing http_twin_encore_url";
   return null;
 });
 
@@ -167,6 +170,7 @@ await checkJson("/scc/cabinet-match?intent=dsse&max_results=1", (c) => {
   if (!c.matches[0]?.split_quarter_url) return "match missing split_quarter_url";
   if (!c.matches[0]?.sync_coin_url) return "match missing sync_coin_url";
   if (!c.matches[0]?.dual_prize_url) return "match missing dual_prize_url";
+  if (!c.matches[0]?.twin_encore_url) return "match missing twin_encore_url";
   return null;
 });
 
@@ -180,7 +184,7 @@ await checkJson("/scc/coin-slot?tool_name=scc_dsse_attestation_wrap&transport=ht
 await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=0", (r) => {
   if (r.schema !== "starlight-cartridge-club/play-runway/v1") return "bad play-runway schema";
   if (String(r.pay_to || "").toLowerCase() !== PAY_TO) return "play-runway pay_to mismatch";
-  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 24) return "missing runway_steps";
+  if (!Array.isArray(r.runway_steps) || r.runway_steps.length < 25) return "missing runway_steps";
   if (r.runway_steps[5]?.phase !== "replay_shield") return "missing replay_shield step";
   if (r.runway_steps[9]?.phase !== "bonus_stage") return "missing bonus_stage step";
   if (r.runway_steps[10]?.phase !== "insert_continue") return "missing insert_continue step";
@@ -197,6 +201,7 @@ await checkJson("/scc/play-runway?tool_name=scc_agent_card_lint&include_recipes=
   if (r.runway_steps[21]?.phase !== "split_quarter") return "missing split_quarter step";
   if (r.runway_steps[22]?.phase !== "sync_coin") return "missing sync_coin step";
   if (r.runway_steps[23]?.phase !== "dual_prize") return "missing dual_prize step";
+  if (r.runway_steps[24]?.phase !== "twin_encore") return "missing twin_encore step";
   return null;
 });
 
@@ -321,7 +326,7 @@ await checkJson("/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2", 
 await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2", (am) => {
   if (am.schema !== "starlight-cartridge-club/attract-mode/v1") return "bad attract-mode schema";
   if (String(am.pay_to || "").toLowerCase() !== PAY_TO) return "attract-mode pay_to mismatch";
-  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 13) return "missing attract_frames";
+  if (!Array.isArray(am.attract_frames) || am.attract_frames.length < 14) return "missing attract_frames";
   if (!am.urls?.credits_blitz) return "missing urls.credits_blitz";
   if (!am.urls?.attract_mode) return "missing urls.attract_mode";
   if (!am.urls?.player_one) return "missing urls.player_one";
@@ -331,10 +336,12 @@ await checkJson("/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2",
   if (!am.urls?.split_quarter) return "missing urls.split_quarter";
   if (!am.urls?.sync_coin) return "missing urls.sync_coin";
   if (!am.urls?.dual_prize) return "missing urls.dual_prize";
+  if (!am.urls?.twin_encore) return "missing urls.twin_encore";
   if (am.attract_frames[9]?.mcp_hint !== "scc_team_clear") return "attract frame 10 missing team-clear";
   if (am.attract_frames[10]?.mcp_hint !== "scc_split_quarter") return "attract frame 11 missing split-quarter";
   if (am.attract_frames[11]?.mcp_hint !== "scc_sync_coin") return "attract frame 12 missing sync-coin";
   if (am.attract_frames[12]?.mcp_hint !== "scc_dual_prize") return "attract frame 13 missing dual-prize";
+  if (am.attract_frames[13]?.mcp_hint !== "scc_twin_encore") return "attract frame 14 missing twin-encore";
   return null;
 });
 
@@ -455,6 +462,28 @@ await checkJson("/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus&transport=a2a", 
   }
   const settle = dp.prize_rows?.[0]?.sync_fire_steps?.find((s) => s?.step === "live-settle");
   if (!settle || settle.transport !== "a2a") return "dual-prize fire missing a2a live-settle";
+  if (!dp.urls?.twin_encore) return "dual-prize missing urls.twin_encore";
+  return null;
+});
+
+await checkJson("/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&queue_depth=2", (te) => {
+  if (te.schema !== "starlight-cartridge-club/twin-encore/v1") return "bad twin-encore schema";
+  if (String(te.pay_to || "").toLowerCase() !== PAY_TO) return "twin-encore pay_to mismatch";
+  if (!Array.isArray(te.encore_frames) || te.encore_frames.length < 6) return "missing encore_frames";
+  const replay = te.urls?.twin_encore;
+  if (typeof replay !== "string") return "missing urls.twin_encore";
+  if (!replay.includes("twin-encore")) return "replay not twin-encore path";
+  if (!replay.includes("queue_depth=2")) return "replay missing queue_depth handoff";
+  if (!te.urls?.dual_prize) return "missing urls.dual_prize on twin-encore";
+  if (!te.urls?.credits_blitz) return "missing urls.credits_blitz on twin-encore";
+  return null;
+});
+
+await checkJson("/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&transport=mcp", (te) => {
+  const replay = te.urls?.twin_encore;
+  if (typeof replay !== "string" || !replay.includes("transport=mcp")) {
+    return "twin_encore replay missing transport=mcp handoff";
+  }
   return null;
 });
 

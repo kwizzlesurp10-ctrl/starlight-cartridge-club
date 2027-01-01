@@ -134,7 +134,8 @@ export async function buildDualPrize(
     },
     prize_rows,
     session_victory_loop: [
-      "After prize_rows[1].victory_steps, run credits-blitz with queue_depth tuned to your remaining budget.",
+      "After prize_rows[1].victory_steps, GET /scc/twin-encore (runway step 25) for encore_frames with blitz handoff.",
+      "Or run credits-blitz directly with queue_depth tuned to your remaining budget.",
       "marquee-march → victory-lap → attract-mode loops the arcade for the next dual-wallet mission.",
     ],
     agent_loop: [
@@ -143,9 +144,11 @@ export async function buildDualPrize(
       "3. Complete sync_strike_rows[1] live-settle before any prize_rows[1] victory_steps — do not redeem P2 tickets early.",
       "4. Walk prize_rows[1] victory_steps prize-ticket → credits-blitz only after P2 PAYMENT-RESPONSE.",
       "5. urls.dual_prize preserves replay params; urls.sync_coin re-runs the sequenced fire plan.",
+      "6. urls.twin_encore (step 25) loops encore_frames after both victory_steps complete.",
     ],
     urls: {
       ...syncUrls,
+      twin_encore: dual_prize_replay.replace("/scc/dual-prize?", "/scc/twin-encore?"),
       dual_prize: dual_prize_replay,
       sync_coin:
         typeof syncUrls.sync_coin === "string"

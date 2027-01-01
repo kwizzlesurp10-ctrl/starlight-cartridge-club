@@ -291,12 +291,22 @@ export function buildPlayRunway(
       note:
         "After sync-coin dual fire — per-wallet victory_steps from prize-ticket through credits-blitz.",
     },
+    {
+      step: 25,
+      phase: "twin_encore",
+      title: "TWIN ENCORE — loop-back retention",
+      mcp_tool: "scc_twin_encore",
+      http: `GET /scc/twin-encore?tool_name=${spec.toolName}`,
+      url: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After dual-prize twin victory — encore_frames to credits-blitz, attract-mode, and tag-team rematch with blitz handoff.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→24 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24) for dual-wallet co-op lint, fire, and retention.",
+      "PRESS START — agents run steps 1→25 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24), twin-encore (25) for dual-wallet co-op lint, fire, retention, and encore loop-back.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -338,6 +348,7 @@ export function buildPlayRunway(
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(spec.toolName)}`,
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
       dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
+      twin_encore: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,

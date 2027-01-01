@@ -1103,4 +1103,36 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 35 — 2027-01-01 (America/Chicago)
+
+### PR review verification
+
+- **PR #20 Bugbot:** Replay URL `transport` handoff, A2A live-settle input/payment/body, dual-prize P2 victory ordering — verified fixed on pass-34 tip (`144a9fb`) before pass 35 work.
+- **PR #20 Codex P2:** Fixed — A2A `message_template` now documents `message.taskId` alongside `params.taskId` for idempotent `message/send` retries (`live-settle-step.test.ts`).
+
+### Changes made
+
+1. **Review fix:** A2A live-settle template includes `message.taskId` mirroring `params.taskId`.
+2. **Agent revenue UX:** Free `scc_twin_encore` / `GET|POST /scc/twin-encore` — TWIN ENCORE composes dual-prize and expands `encore_frames` (credits-blitz, marquee-march, attract-mode, tag-team rematch) with `queue_depth` / `budget_micro_usd` handoff and preserved `transport` on replay URLs.
+3. **Discoverability:** Playbook `http_twin_encore_url`; cabinet-match `twin_encore_url`; play-runway 25-step Continue Screen (step 25 twin-encore); attract-mode frame 14; dual-prize/sync-coin `urls.twin_encore`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 38.
+4. **Lobby:** Gold shimmer **ENCORE** row links and nav; `prefers-reduced-motion` disables twin-encore shimmer.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match twin-encore, play-runway 25 steps, attract frame 14 + `urls.twin_encore`, transport handoff, and live twin-encore JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 36+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–35 (twin-encore through dual-prize stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 35).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

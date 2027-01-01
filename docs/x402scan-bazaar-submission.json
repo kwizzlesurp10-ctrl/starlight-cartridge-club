@@ -80,5 +80,6 @@
     "Pass 31: free scc_team_clear TEAM CLEAR dual settle checklists after tag-team; play-runway step 21; attract frame 10; A2A validates P1 anchor on scc_player_two; lobby teal CLEAR links; deploy:check covers team-clear.",
     "Pass 32: free scc_split_quarter SPLIT QUARTER dual-wallet PaymentPayload preflight (play-runway step 22); attract frame 11; lobby cobalt SPLIT links; deploy:check covers split-quarter.",
     "Pass 33: split-quarter exact µUSD preflight (EXCESS_PAYMENT_AMOUNT); OpenAPI POST body for split-quarter; free scc_sync_coin SYNC COIN sequenced dual fire (play-runway step 23); attract frame 12; lobby silver SYNC links; deploy:check covers sync-coin.",
-    "Pass 34: sync-coin live-settle respects MCP/A2A transport (Codex P2); free scc_dual_prize DUAL PRIZE twin victory funnels after sync-coin (play-runway step 24); attract frame 13; lobby violet PRIZE×2 links; deploy:check covers dual-prize + transport settle."
+    "Pass 34: sync-coin live-settle respects MCP/A2A transport (Codex P2); free scc_dual_prize DUAL PRIZE twin victory funnels after sync-coin (play-runway step 24); attract frame 13; lobby violet PRIZE×2 links; deploy:check covers dual-prize + transport settle.",
+    "Pass 35: PR #20 review verified (live-settle A2A taskId on message + params); free scc_twin_encore TWIN ENCORE post dual-prize encore_frames with blitz handoff (play-runway step 25); attract frame 14; lobby gold ENCORE links; deploy:check covers twin-encore + transport handoff."
   ]

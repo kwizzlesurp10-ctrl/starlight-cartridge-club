@@ -21,12 +21,14 @@ describe("live-settle-step", () => {
       params: {
         taskId: string;
         message: {
+          taskId: string;
           parts: Array<{ text: string }>;
           metadata: Record<string, unknown>;
         };
       };
     };
     assert.ok(tpl.params.taskId);
+    assert.ok(tpl.params.message.taskId);
     const parsed = JSON.parse(tpl.params.message.parts[0]!.text) as { input: unknown };
     assert.deepEqual(parsed.input, spec.inputExample);
     assert.equal(tpl.params.message.metadata.skillId, spec.a2aSkillId);

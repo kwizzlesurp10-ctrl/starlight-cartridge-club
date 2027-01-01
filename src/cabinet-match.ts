@@ -200,6 +200,7 @@ export function buildCabinetMatch(
     split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     sync_coin_url: `${config.publicBaseUrl}/scc/sync-coin?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     dual_prize_url: `${config.publicBaseUrl}/scc/dual-prize?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    twin_encore_url: `${config.publicBaseUrl}/scc/twin-encore?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

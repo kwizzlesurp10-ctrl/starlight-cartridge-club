@@ -76,7 +76,7 @@ export async function buildAttractMode(
     {
       frame: 6,
       neon_line: "★ PRESS START ★",
-      action: `24-step Continue Screen anchored on ${anchor.displayName}.`,
+      action: `25-step Continue Screen anchored on ${anchor.displayName}.`,
       url: `${base}/scc/play-runway?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_play_runway",
     },
@@ -129,6 +129,14 @@ export async function buildAttractMode(
       url: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(anchor.toolName)}`,
       mcp_hint: "scc_dual_prize",
     },
+    {
+      frame: 14,
+      neon_line: "★ TWIN ENCORE ★ LOOP THE FLOOR ★",
+      action:
+        "After dual-prize victory — encore_frames for credits-blitz, attract, and tag-team rematch (runway step 25).",
+      url: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      mcp_hint: "scc_twin_encore",
+    },
   ];
 
   const out: Record<string, unknown> = {
@@ -166,6 +174,7 @@ export async function buildAttractMode(
       "10. Frame 11 — split-quarter dual PaymentPayload lint before co-op POSTs (runway step 22).",
       "11. Frame 12 — sync-coin ordered P1→P2 fire after split-quarter ready (runway step 23).",
       "12. Frame 13 — dual-prize twin victory funnels after both co-op settles (runway step 24).",
+      "13. Frame 14 — twin-encore loop-back after twin victory (runway step 25).",
     ],
     urls: {
       player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(anchor.toolName)}`,
@@ -175,6 +184,7 @@ export async function buildAttractMode(
       split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(anchor.toolName)}`,
       sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(anchor.toolName)}`,
       dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(anchor.toolName)}`,
+      twin_encore: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(anchor.toolName)}`,
       attract_mode: cabinetCoachUrl(base, "attract-mode", anchor.toolName, handoff),
       victory_lap: replayLap,
       credits_blitz: replayBlitz,

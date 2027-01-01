@@ -20,6 +20,7 @@ import {
   executeSplitQuarter,
   executeSyncCoin,
   executeDualPrize,
+  executeTwinEncore,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -225,6 +226,8 @@ async function executeA2aTool(
       return await executeSyncCoin(args, config);
     case "scc_dual_prize":
       return await executeDualPrize(args, config);
+    case "scc_twin_encore":
+      return await executeTwinEncore(args, config);
     default:
       return executeTool(spec, args, config);
   }
