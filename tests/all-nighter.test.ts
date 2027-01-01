@@ -17,9 +17,11 @@ describe("all-nighter", () => {
       transport: "a2a",
     })) as {
       schema: string;
-      night_shift_frames: unknown[];
+      night_shift_frames: Array<{ url: string; mcp_hint: string }>;
       pay_to: string;
-      urls: { all_nighter: string; twin_encore: string };
+      player_one_cabinet: { tool_name: string };
+      player_two_cabinet: { tool_name: string };
+      urls: { all_nighter: string; twin_encore: string; player_one: string; tag_team: string };
     };
     assert.equal(out.schema, "starlight-cartridge-club/all-nighter/v1");
     assert.ok(out.night_shift_frames.length >= 7);
@@ -28,6 +30,16 @@ describe("all-nighter", () => {
     assert.match(out.urls.all_nighter, /transport=a2a/);
     assert.match(out.urls.all_nighter, /queue_depth=2/);
     assert.match(out.urls.twin_encore, /twin-encore/);
+    assert.match(out.urls.player_one, /pick=cheapest/);
+    assert.doesNotMatch(out.urls.player_one, /p1_pick|transport=/);
+    assert.match(
+      out.urls.tag_team,
+      new RegExp(`tool_name=${encodeURIComponent(out.player_two_cabinet.tool_name)}`),
+    );
+    assert.doesNotMatch(
+      out.urls.tag_team,
+      new RegExp(`tool_name=${encodeURIComponent(out.player_one_cabinet.tool_name)}(?:&|$)`),
+    );
   });
 
   it("agent_loop references shift prerequisite", async () => {

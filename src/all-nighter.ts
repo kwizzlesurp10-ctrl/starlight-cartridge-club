@@ -57,19 +57,16 @@ export async function buildAllNighter(
 
   const anchorTool = p2Spec.toolName;
   const transport = encorePlan.transport as TwinEncoreInput["transport"];
-  const playerOneUrl =
-    `${base}/scc/player-one?p1_pick=cheapest` +
-    (transport ? `&transport=${transport}` : "");
+  const playerOneUrl = `${base}/scc/player-one?pick=cheapest`;
   const tagTeamUrl = buildTagTeamReplayUrl(
     base,
     {
       tool_name: p2Spec.toolName,
-      p1_pick: "anchor",
       p2_pick: "bonus",
       transport,
     },
-    p1Spec,
     p2Spec,
+    p1Spec,
   );
   const twinEncoreUrl =
     typeof encoreUrls.twin_encore === "string"
