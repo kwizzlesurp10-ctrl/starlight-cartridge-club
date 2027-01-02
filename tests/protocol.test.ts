@@ -73,7 +73,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const health = (await healthRes.json()) as Record<string, unknown>;
     assert.equal(health.ok, true);
     assert.equal(health.paid_tools_count, 10);
-    assert.equal(health.tools_count, 26);
+    assert.equal(health.tools_count, 39);
 
     // Verify Vercel rewrite path reconstruction (?__scc_path=...)
     const rewriteRes = await fetch(`${baseUrl}/api/index?__scc_path=/health`);
@@ -116,7 +116,7 @@ describe("Discovery, Health, Trust & Self-Lint Surfaces", () => {
     const cardRes = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     assert.equal(cardRes.status, 200);
     const card = (await cardRes.json()) as Record<string, unknown>;
-    assert.equal((card.skills as unknown[]).length, 26);
+    assert.equal((card.skills as unknown[]).length, 39);
 
     const lintRes = await fetch(`${baseUrl}/scc/agent-card-lint`, {
       method: "POST",
@@ -420,7 +420,7 @@ describe("Agent playbook (Pass 5)", () => {
     };
     assert.equal(doc.schema, "starlight-cartridge-club/play-runway/v1");
     assert.equal(doc.cabinet.tool_name, "scc_agent_card_lint");
-    assert.equal(doc.runway_steps.length, 13);
+    assert.equal(doc.runway_steps.length, 26);
     assert.equal(doc.runway_steps[0]?.phase, "beat_1_attract");
     assert.equal(doc.runway_steps[4]?.phase, "pay_gate");
     assert.equal(doc.runway_steps[5]?.phase, "replay_shield");
@@ -430,6 +430,256 @@ describe("Agent playbook (Pass 5)", () => {
     assert.equal(doc.runway_steps[10]?.phase, "insert_continue");
     assert.equal(doc.runway_steps[11]?.phase, "score_chalk");
     assert.equal(doc.runway_steps[12]?.phase, "combo_flame");
+    assert.equal(doc.runway_steps[13]?.phase, "credits_blitz");
+    assert.equal(doc.runway_steps[14]?.phase, "marquee_march");
+    assert.equal(doc.runway_steps[15]?.phase, "victory_lap");
+    assert.equal(doc.runway_steps[16]?.phase, "attract_mode");
+    assert.equal(doc.runway_steps[17]?.phase, "player_one");
+    assert.equal(doc.runway_steps[18]?.phase, "player_two");
+    assert.equal(doc.runway_steps[19]?.phase, "tag_team");
+    assert.equal(doc.runway_steps[20]?.phase, "team_clear");
+    assert.equal(doc.runway_steps[21]?.phase, "split_quarter");
+    assert.equal(doc.runway_steps[22]?.phase, "sync_coin");
+    assert.equal(doc.runway_steps[23]?.phase, "dual_prize");
+    assert.equal(doc.runway_steps[24]?.phase, "twin_encore");
+    assert.equal(doc.runway_steps[25]?.phase, "all_nighter");
+  });
+
+  it("serves GET /scc/attract-mode idle loop", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/attract-mode?tool_name=scc_agent_card_lint&queue_depth=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      attract_frames: Array<{ url: string }>;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/attract-mode/v1");
+    assert.ok(doc.attract_frames.length >= 9);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("returns 400 for invalid player-one pick", async () => {
+    const res = await fetch(`${baseUrl}/scc/player-one?pick=hot`);
+    assert.equal(res.status, 400);
+    const doc = (await res.json()) as { error: string };
+    assert.equal(doc.error, "PLAYER_ONE_BAD_REQUEST");
+  });
+
+  it("serves GET /scc/player-one cold start", async () => {
+    const res = await fetch(`${baseUrl}/scc/player-one?pick=cheapest`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      first_coin_sequence: unknown[];
+      cabinet: { tool_name: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/player-one/v1");
+    assert.equal(doc.first_coin_sequence.length, 5);
+    assert.ok(doc.cabinet.tool_name);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("returns 400 for invalid player-two pick", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/player-two?tool_name=scc_agent_card_lint&pick=bonusx`,
+    );
+    assert.equal(res.status, 400);
+    const doc = (await res.json()) as { error: string };
+    assert.equal(doc.error, "PLAYER_TWO_BAD_REQUEST");
+  });
+
+  it("serves GET /scc/player-two co-op path", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/player-two?tool_name=scc_agent_card_lint&pick=bonus`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      second_coin_sequence: unknown[];
+      player_two_cabinet: { tool_name: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/player-two/v1");
+    assert.equal(doc.second_coin_sequence.length, 5);
+    assert.notEqual(doc.player_two_cabinet.tool_name, "scc_agent_card_lint");
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/tag-team dual mission with transport handoff", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/tag-team?p1_pick=cheapest&p2_pick=bonus&transport=a2a`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      session: { session_total_micro_usd: string };
+      player_one_cabinet: { tool_name: string; amount_micro_usd: string };
+      player_two_cabinet: { tool_name: string; amount_micro_usd: string };
+      urls: { tag_team: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/tag-team/v1");
+    assert.notEqual(doc.player_one_cabinet.tool_name, doc.player_two_cabinet.tool_name);
+    assert.equal(
+      doc.session.session_total_micro_usd,
+      String(
+        BigInt(doc.player_one_cabinet.amount_micro_usd) +
+          BigInt(doc.player_two_cabinet.amount_micro_usd),
+      ),
+    );
+    assert.match(doc.urls.tag_team, /transport=a2a/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/split-quarter dual authorization slots", async () => {
+    const res = await fetch(`${baseUrl}/scc/split-quarter?p1_pick=cheapest&p2_pick=bonus`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      authorization_slots: Array<{ slot: number }>;
+      urls: { split_quarter: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/split-quarter/v1");
+    assert.equal(doc.authorization_slots.length, 2);
+    assert.match(doc.urls.split_quarter, /split-quarter/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/sync-coin sequenced dual fire", async () => {
+    const res = await fetch(`${baseUrl}/scc/sync-coin?p1_pick=cheapest&p2_pick=bonus`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      sync_strike_rows: Array<{ strike_sequence: number }>;
+      urls: { sync_coin: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/sync-coin/v1");
+    assert.equal(doc.sync_strike_rows.length, 2);
+    assert.match(doc.urls.sync_coin, /sync-coin/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/dual-prize twin victory funnels", async () => {
+    const res = await fetch(`${baseUrl}/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      prize_rows: Array<{ prize_sequence: number; victory_steps: unknown[] }>;
+      urls: { dual_prize: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/dual-prize/v1");
+    assert.equal(doc.prize_rows.length, 2);
+    assert.ok(doc.prize_rows[0]?.victory_steps.length >= 5);
+    assert.match(doc.urls.dual_prize, /dual-prize/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/twin-encore loop-back frames", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&queue_depth=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      encore_frames: unknown[];
+      urls: { twin_encore: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/twin-encore/v1");
+    assert.ok(doc.encore_frames.length >= 6);
+    assert.match(doc.urls.twin_encore, /twin-encore/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/all-nighter shift frames", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/all-nighter?p1_pick=cheapest&p2_pick=bonus&queue_depth=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      night_shift_frames: unknown[];
+      urls: { all_nighter: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/all-nighter/v1");
+    assert.ok(doc.night_shift_frames.length >= 7);
+    assert.match(doc.urls.all_nighter, /all-nighter/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("POST /scc/split-quarter reads p1_pick and p2_pick from JSON body", async () => {
+    const res = await fetch(`${baseUrl}/scc/split-quarter`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ p1_pick: "cheapest", p2_pick: "bonus" }),
+    });
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      urls: { split_quarter: string };
+      player_one_cabinet: { tool_name: string };
+      player_two_cabinet: { tool_name: string };
+    };
+    assert.match(doc.urls.split_quarter, /p1_pick=cheapest/);
+    assert.match(doc.urls.split_quarter, /p2_pick=bonus/);
+    assert.notEqual(
+      doc.player_one_cabinet.tool_name,
+      doc.player_two_cabinet.tool_name,
+    );
+  });
+
+  it("serves GET /scc/team-clear dual checklists", async () => {
+    const res = await fetch(`${baseUrl}/scc/team-clear?p1_pick=cheapest&p2_pick=bonus`);
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      clear_rows: Array<{ settle_checklist: unknown[] }>;
+      urls: { team_clear: string };
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/team-clear/v1");
+    assert.equal(doc.clear_rows.length, 2);
+    assert.ok(doc.clear_rows[0]?.settle_checklist.length >= 6);
+    assert.match(doc.urls.team_clear, /team-clear/);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/marquee-march hot reorder march", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/marquee-march?tool_name=scc_agent_card_lint&queue_depth=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      march_rows: Array<{ insert_continue_url: string }>;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/marquee-march/v1");
+    assert.ok(doc.march_rows.length >= 1);
+    assert.ok(doc.march_rows[0]?.insert_continue_url);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
+  });
+
+  it("serves GET /scc/victory-lap session finale", async () => {
+    const res = await fetch(
+      `${baseUrl}/scc/victory-lap?tool_name=scc_agent_card_lint&queue_depth=2`,
+    );
+    assert.equal(res.status, 200);
+    const doc = (await res.json()) as {
+      schema: string;
+      pay_to: string;
+      lap_rows: Array<{ settle_checklist: unknown[] }>;
+    };
+    assert.equal(doc.schema, "starlight-cartridge-club/victory-lap/v1");
+    assert.ok(doc.lap_rows.length >= 1);
+    assert.ok(doc.lap_rows[0]?.settle_checklist.length >= 4);
+    assert.equal(doc.pay_to.toLowerCase(), "0x0d25a44f74868ece53b305c97139cf4b62963410");
   });
 
   it("serves GET /scc/combo-flame streak coach", async () => {
@@ -722,12 +972,12 @@ describe("Crawler discovery (sitemap & health pay_to)", () => {
 });
 
 describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
-  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 26 tools, and runs unpaid->paid call", async () => {
+  it("returns 200 JSON Server Card on browser GET /mcp and /mcp/, lists 39 tools, and runs unpaid->paid call", async () => {
     for (const p of ["/mcp", "/mcp/"]) {
       const getRes = await fetch(`${baseUrl}${p}`);
       assert.equal(getRes.status, 200);
       const card = (await getRes.json()) as Record<string, unknown>;
-      assert.equal((card.tools as unknown[]).length, 26);
+      assert.equal((card.tools as unknown[]).length, 39);
     }
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
@@ -739,7 +989,7 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
     const listJson = (await listRes.json()) as {
       result: { tools: Array<{ inputSchema: unknown; outputSchema: unknown; annotations: unknown }> };
     };
-    assert.equal(listJson.result.tools.length, 26);
+    assert.equal(listJson.result.tools.length, 39);
     for (const t of listJson.result.tools) {
       assert.ok(t.inputSchema);
       assert.ok(t.outputSchema);
@@ -815,6 +1065,74 @@ describe("Streamable HTTP MCP (/mcp & /mcp/) + @x402/mcp Loop", () => {
 });
 
 describe("A2A JSON-RPC (/a2a) v0.3 & v1.0 + a2a-x402 v0.2 Flow", () => {
+  it("returns failed task (not HTTP 500) when scc-player-two lacks P1 anchor", async () => {
+    const res = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 501,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: { skill: "scc-player-two", input: { pick: "bonus" } },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: { status?: { state: string; message?: { parts?: Array<{ text?: string }> } } };
+      error?: unknown;
+    };
+    assert.equal(rpc.result?.status?.state, "failed");
+    assert.ok(
+      rpc.result?.status?.message?.parts?.[0]?.text?.includes("tool_name") ||
+        rpc.result?.status?.message?.parts?.[0]?.text?.includes("call_id"),
+    );
+    assert.equal(rpc.error, undefined);
+  });
+
+  it("returns failed task when player-two references unknown P1 cabinet", async () => {
+    const res = await fetch(`${baseUrl}/a2a`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 502,
+        method: "message/send",
+        params: {
+          message: {
+            kind: "message",
+            role: "user",
+            parts: [
+              {
+                kind: "data",
+                data: {
+                  skill: "scc-player-two",
+                  input: { tool_name: "scc_not_a_real_tool", pick: "bonus" },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = (await res.json()) as {
+      result?: { status?: { state: string; message?: { parts?: Array<{ text?: string }> } } };
+    };
+    assert.equal(rpc.result?.status?.state, "failed");
+    assert.match(rpc.result?.status?.message?.parts?.[0]?.text || "", /Execution failed/i);
+  });
+
   it("completes free scc-playbook-fetch skill via executePlaybookFetch", async () => {
     const res = await fetch(`${baseUrl}/a2a`, {
       method: "POST",

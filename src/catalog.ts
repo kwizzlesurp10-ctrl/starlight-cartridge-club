@@ -2110,6 +2110,1035 @@ export const FREE_DISCOVERY_TOOLS: StarlightToolSpec[] = [
       pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
     },
   }),
+
+  makeSpec({
+    callId: "SCC-00Q",
+    displayName: "Credits Blitz",
+    toolName: "scc_credits_blitz",
+    routeSlug: "credits-blitz",
+    a2aSkillId: "scc-credits-blitz",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Credits Blitz",
+    tags: ["discovery", "free", "x402", "agents", "combo", "budget"],
+    description:
+      "Free CREDITS BLITZ — multi-cabinet session planner: queue 1–3 bonus picks, sum micro-USDC, optional budget cap, chained insert-continue URLs.",
+    inWorldFlavour:
+      "The credit counter spins — neon digits stack how many quarters you need to clear the bonus row.",
+    room402Translation:
+      "Zero facilitator I/O; composes bonus-stage picks into an ordered paid-play queue for autonomous spenders.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool you just combo-flamed (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "How many bonus cabinets to queue (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD — queue stops when exceeded.",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description:
+            "Forward prefer_hot=0 on replay URLs to march/lap/attract when hot reorder is disabled (default true).",
+        },
+        include_runways: {
+          type: "boolean",
+          description: "Embed full play-runway per queued cabinet (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        queue: { type: "array" },
+        totals: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Credits Blitz (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/credits-blitz/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00R",
+    displayName: "Marquee March",
+    toolName: "scc_marquee_march",
+    routeSlug: "marquee-march",
+    a2aSkillId: "scc-marquee-march",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Marquee March",
+    tags: ["discovery", "free", "x402", "agents", "combo", "lobby"],
+    description:
+      "Free MARQUEE MARCH — reorder credits-blitz queue by lobby hot-cabinet rank and march execution checklist with chained insert-continue URLs.",
+    inWorldFlavour:
+      "The scrolling marquee points left and right — you parade bonus cabinets in neon heat order before dropping quarters.",
+    room402Translation:
+      "Zero facilitator I/O; merges settlement-feed hotCabinets with credits-blitz queue ordering for autonomous multi-settle walks.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the blitz (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth passed to credits-blitz (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded to credits-blitz).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank (default true).",
+        },
+        include_blitz: {
+          type: "boolean",
+          description: "Embed full credits-blitz JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        march_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Marquee March (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2, prefer_hot: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/marquee-march/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00S",
+    displayName: "Victory Lap",
+    toolName: "scc_victory_lap",
+    routeSlug: "victory-lap",
+    a2aSkillId: "scc-victory-lap",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Victory Lap",
+    tags: ["discovery", "free", "x402", "agents", "combo", "session"],
+    description:
+      "Free VICTORY LAP — post-marquee session finale with per-cabinet settle checklists (replay-shield through score-chalk) for the blitz queue.",
+    inWorldFlavour:
+      "The crowd leans in as your initials scroll twice — one victory lap per cabinet before you pocket the high score.",
+    room402Translation:
+      "Zero facilitator I/O; composes marquee-march and expands march_rows into autonomous multi-settle walkthroughs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the session (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth passed to marquee-march / credits-blitz (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded through the blitz handoff).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank before the lap (default true).",
+        },
+        include_march: {
+          type: "boolean",
+          description: "Embed full marquee-march JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        lap_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Victory Lap (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2, prefer_hot: true },
+    outputExample: {
+      schema: "starlight-cartridge-club/victory-lap/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00T",
+    displayName: "Attract Mode",
+    toolName: "scc_attract_mode",
+    routeSlug: "attract-mode",
+    a2aSkillId: "scc-attract-mode",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Attract Mode",
+    tags: ["discovery", "free", "x402", "agents", "lobby", "session"],
+    description:
+      "Free ATTRACT MODE — post-victory-lap idle loop with neon frames that loop agents back into credits-blitz, march, and cabinet-match (preserves blitz handoff).",
+    inWorldFlavour:
+      "The cabinet dims to attract mode — scrolling neon beggars another quarter while the high-score initials still glow.",
+    room402Translation:
+      "Zero facilitator I/O; composes victory-lap then returns attract_frames with handoff-preserved replay URLs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool anchoring the session (e.g. scc_agent_card_lint).",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        queue_depth: {
+          type: "integer",
+          description: "Blitz depth forwarded through victory-lap (1–3, default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional spend cap in micro-USD (forwarded through the blitz handoff).",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "Reorder queue by lobby hot rank (default true).",
+        },
+        include_march: {
+          type: "boolean",
+          description: "Pass through to embedded victory-lap / march compose (default false).",
+        },
+        include_lap: {
+          type: "boolean",
+          description: "Embed full victory-lap JSON (default false).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        attract_frames: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Attract Mode (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/attract-mode/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00U",
+    displayName: "Player One",
+    toolName: "scc_player_one",
+    routeSlug: "player-one",
+    a2aSkillId: "scc-player-one",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cyan (Prism)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Player One",
+    tags: ["discovery", "free", "x402", "agents", "onboarding"],
+    description:
+      "Free PLAYER 1 — cold-start coach that picks a paid cabinet (cheapest, hottest lobby, intent match, or anchor) and returns the shortest 5-step path to first settle.",
+    inWorldFlavour:
+      "The marquee blinks PLAYER 1 — drop your first quarter on the cabinet the club picks for you.",
+    room402Translation:
+      "Zero facilitator I/O; resolves cabinet via match/feed/cheapest then returns sample → quote → shield → tap → POST sequence.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Optional paid MCP tool to pin as anchor cabinet.",
+        },
+        call_id: { type: "string", description: "Cabinet call id (e.g. SCC-01)." },
+        intent: {
+          type: "string",
+          description: "Natural-language intent when pick is intent (or auto when pick unset).",
+        },
+        pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "Cabinet selection strategy when tool_name/call_id unset (default cheapest).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        first_coin_sequence: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Player One (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { pick: "cheapest" },
+    outputExample: {
+      schema: "starlight-cartridge-club/player-one/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00V",
+    displayName: "Player Two",
+    toolName: "scc_player_two",
+    routeSlug: "player-two",
+    a2aSkillId: "scc-player-two",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Player Two",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free PLAYER 2 — after P1 clears a cabinet, pick a different paid cabinet (bonus, cheapest_other, hottest_other, or explicit) and return the 5-step second-settle path for parallel agents.",
+    inWorldFlavour:
+      "The side panel lights PLAYER 2 — drop another quarter on the cabinet your co-op partner queues up.",
+    room402Translation:
+      "Zero facilitator I/O; anchors on P1 tool_name/call_id, resolves P2 via bonus-stage or alternates, reuses player-one coin sequence.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: {
+          type: "string",
+          description: "Paid MCP tool P1 just cleared (required unless call_id set).",
+        },
+        call_id: { type: "string", description: "P1 cabinet call id (e.g. SCC-01)." },
+        next_tool_name: {
+          type: "string",
+          description: "Pin P2 paid cabinet (forces explicit selection).",
+        },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "When true, embed full player-one JSON for the P2 cabinet.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        second_coin_sequence: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Player Two (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { tool_name: "scc_agent_card_lint", pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/player-two/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00W",
+    displayName: "Tag Team",
+    toolName: "scc_tag_team",
+    routeSlug: "tag-team",
+    a2aSkillId: "scc-tag-team",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Tag Team",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free TAG TEAM — composes player-one + player-two into one dual-wallet mission with summed micro-USDC, both 5-step settle paths, and replay-stable URLs.",
+    inWorldFlavour:
+      "The cabinet bezel flashes TAG TEAM — plan both quarters before the co-op agents drop in.",
+    room402Translation:
+      "Zero facilitator I/O; runs player-one cabinet pick then player-two bonus/alternate pick; returns tag_team_sequence for two independent settles.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "Embed full player-one JSON.",
+        },
+        include_player_two: {
+          type: "boolean",
+          description: "Embed full player-two JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        session: { type: "object" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Tag Team (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/tag-team/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00X",
+    displayName: "Team Clear",
+    toolName: "scc_team_clear",
+    routeSlug: "team-clear",
+    a2aSkillId: "scc-team-clear",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Team Clear",
+    tags: ["discovery", "free", "x402", "agents", "co-op"],
+    description:
+      "Free TEAM CLEAR — composes tag-team and expands clear_rows with per-cabinet settle checklists for dual-wallet co-op missions.",
+    inWorldFlavour:
+      "The marquee flashes TEAM CLEAR — both high scores demand their own shield, gate, tap, and coin drop.",
+    room402Translation:
+      "Zero facilitator I/O; runs tag-team then returns lap-style settle_checklist rows for P1 and P2 cabinets.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        include_player_one: {
+          type: "boolean",
+          description: "Forwarded to embedded tag-team.",
+        },
+        include_player_two: {
+          type: "boolean",
+          description: "Forwarded to embedded tag-team.",
+        },
+        include_tag_team: {
+          type: "boolean",
+          description: "When true, embed full tag-team JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        clear_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Team Clear (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus" },
+    outputExample: {
+      schema: "starlight-cartridge-club/team-clear/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00Y",
+    displayName: "Split Quarter",
+    toolName: "scc_split_quarter",
+    routeSlug: "split-quarter",
+    a2aSkillId: "scc-split-quarter",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Cobalt (Wave)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Split Quarter",
+    tags: ["discovery", "free", "x402", "lint", "co-op"],
+    description:
+      "Free SPLIT QUARTER — resolves tag-team cabinets then offline-lints separate x402 v2 PaymentPayloads for P1 and P2 wallets before dual facilitator settles.",
+    inWorldFlavour:
+      "The change machine splits your stack — each quarter gets its own blacklight inspection before either drops.",
+    room402Translation:
+      "Dual preflightPaymentPayload() against P1/P2 quotes; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport to lint against (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Candidate P1 x402 v2 PaymentPayload.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Candidate P2 x402 v2 PaymentPayload.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        authorization_slots: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Split Quarter (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/split-quarter/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-00Z",
+    displayName: "Sync Coin",
+    toolName: "scc_sync_coin",
+    routeSlug: "sync-coin",
+    a2aSkillId: "scc-sync-coin",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Slate (Stone)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Sync Coin",
+    tags: ["discovery", "free", "x402", "co-op", "agents"],
+    description:
+      "Free SYNC COIN — composes split-quarter exact dual lint then returns ordered P1→P2 fire_steps (shield through score-chalk) for two-wallet co-op settles.",
+    inWorldFlavour:
+      "The dual coin chute locks in sync — both quarters glow green, then PLAYER 1 drops before PLAYER 2 arms.",
+    room402Translation:
+      "Composes buildSplitQuarter() then zero-cost sync_strike_rows; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for tap-play / pay-gate URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_split_quarter: {
+          type: "boolean",
+          description: "When true, embed full split-quarter JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        sync_strike_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Sync Coin (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/sync-coin/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-010",
+    displayName: "Dual Prize",
+    toolName: "scc_dual_prize",
+    routeSlug: "dual-prize",
+    a2aSkillId: "scc-dual-prize",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Dual Prize",
+    tags: ["discovery", "free", "x402", "co-op", "retention"],
+    description:
+      "Free DUAL PRIZE — composes sync-coin sequenced fire then expands prize_rows with per-wallet victory_steps (prize-ticket through credits-blitz) after dual co-op settles.",
+    inWorldFlavour:
+      "Both ticket windows flash violet — redeem marquees only after the synced coin drop echoes twice.",
+    room402Translation:
+      "Composes buildSyncCoin() then zero-cost prize_rows victory funnels; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for fire and victory URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_split_quarter: {
+          type: "boolean",
+          description: "When true, embedded sync-coin may include split-quarter (via sync-coin).",
+        },
+        include_sync_coin: {
+          type: "boolean",
+          description: "When true, embed full sync-coin JSON.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        prize_rows: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Dual Prize (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", transport: "http" },
+    outputExample: {
+      schema: "starlight-cartridge-club/dual-prize/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-011",
+    displayName: "Twin Encore",
+    toolName: "scc_twin_encore",
+    routeSlug: "twin-encore",
+    a2aSkillId: "scc-twin-encore",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Amber (Spark)",
+    timing: "Snap",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight Twin Encore",
+    tags: ["discovery", "free", "x402", "co-op", "retention"],
+    description:
+      "Free TWIN ENCORE — composes dual-prize twin victory then returns encore_frames looping credits-blitz, attract-mode, and tag-team rematch with blitz handoff preserved.",
+    inWorldFlavour:
+      "The twin marquees dim — then the whole floor lights up again: encore credits roll, attract loops, rematch horns blare.",
+    room402Translation:
+      "Composes buildDualPrize() then zero-cost encore_frames; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for co-op URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_sync_coin: {
+          type: "boolean",
+          description: "When true, embedded dual-prize may include sync-coin.",
+        },
+        include_dual_prize: {
+          type: "boolean",
+          description: "When true, embed full dual-prize JSON.",
+        },
+        queue_depth: {
+          type: "integer",
+          description: "Credits-blitz queue depth for encore handoff (default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional micro-USD budget cap on encore blitz stack.",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "When false, marquee-march URLs include prefer_hot=0.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        encore_frames: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "Twin Encore (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/twin-encore/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
+
+  makeSpec({
+    callId: "SCC-012",
+    displayName: "All Nighter",
+    toolName: "scc_all_nighter",
+    routeSlug: "all-nighter",
+    a2aSkillId: "scc-all-nighter",
+    a2aCategory: "Free Discovery",
+    paid: false,
+    sparks: 0,
+    zone: "Zone 1: Velvet Rope & Neon Lobby",
+    affinity: "Violet (Shadow)",
+    timing: "Ritual",
+    minRankTier: "Tier 0: Walk-In Visitor",
+    serviceName: "Starlight All Nighter",
+    tags: ["discovery", "free", "x402", "co-op", "retention"],
+    description:
+      "Free ALL NIGHTER — composes twin-encore then returns night_shift_frames for sustained co-op + blitz agent sessions with blitz handoff preserved.",
+    inWorldFlavour:
+      "The neon never sleeps — shift change at 2am: scout briefing, co-op horns, blitz stacks marching until the sun peeks through the grid.",
+    room402Translation:
+      "Composes buildTwinEncore() then zero-cost night_shift_frames; no facilitator or replay ledger I/O.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool_name: { type: "string", description: "Optional P1 paid tool anchor." },
+        call_id: { type: "string", description: "P1 cabinet call id." },
+        intent: { type: "string", description: "Cold-start intent for P1 when unset." },
+        p1_pick: {
+          type: "string",
+          enum: ["cheapest", "hottest", "intent", "anchor"],
+          description: "P1 cabinet strategy (default cheapest or intent when intent set).",
+        },
+        next_tool_name: { type: "string", description: "Pin P2 paid cabinet." },
+        next_call_id: { type: "string", description: "P2 cabinet call id." },
+        p2_pick: {
+          type: "string",
+          enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+          description: "P2 selection when next_tool_name unset (default bonus).",
+        },
+        transport: {
+          type: "string",
+          enum: ["http", "mcp", "a2a"],
+          description: "Transport for co-op URLs (default http).",
+        },
+        p1_payment_payload: {
+          type: "object",
+          description: "Optional P1 PaymentPayload for embedded split-quarter lint.",
+        },
+        p2_payment_payload: {
+          type: "object",
+          description: "Optional P2 PaymentPayload for embedded split-quarter lint.",
+        },
+        p1_payment_base64: { type: "string", description: "Base64 P1 PaymentPayload." },
+        p2_payment_base64: { type: "string", description: "Base64 P2 PaymentPayload." },
+        include_sync_coin: {
+          type: "boolean",
+          description: "When true, embedded dual-prize may include sync-coin.",
+        },
+        include_dual_prize: {
+          type: "boolean",
+          description: "When true, embedded twin-encore may include dual-prize.",
+        },
+        include_twin_encore: {
+          type: "boolean",
+          description: "When true, embed full twin-encore JSON.",
+        },
+        queue_depth: {
+          type: "integer",
+          description: "Credits-blitz queue depth for shift handoff (default 2).",
+        },
+        budget_micro_usd: {
+          type: "string",
+          description: "Optional micro-USD budget cap on overnight blitz stack.",
+        },
+        prefer_hot: {
+          type: "boolean",
+          description: "When false, marquee-march URLs include prefer_hot=0.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        schema: { type: "string" },
+        night_shift_frames: { type: "array" },
+        pay_to: { type: "string" },
+      },
+      required: ["schema", "pay_to"],
+    },
+    annotations: {
+      title: "All Nighter (Free)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputExample: { p1_pick: "cheapest", p2_pick: "bonus", queue_depth: 2 },
+    outputExample: {
+      schema: "starlight-cartridge-club/all-nighter/v1",
+      pay_to: "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+    },
+  }),
 ];
 
 export const ALL_TOOLS: StarlightToolSpec[] = [

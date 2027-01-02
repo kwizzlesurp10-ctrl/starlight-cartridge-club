@@ -8,6 +8,19 @@ import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executePlaybookFetch,
   executeComboFlame,
+  executeCreditsBlitz,
+  executeMarqueeMarch,
+  executeVictoryLap,
+  executeAttractMode,
+  executePlayerOne,
+  executePlayerTwo,
+  executeTagTeam,
+  executeTeamClear,
+  executeSplitQuarter,
+  executeDualPrize,
+  executeAllNighter,
+  executeTwinEncore,
+  executeSyncCoin,
   executeScoreChalk,
   executeTool,
   validateToolInput,
@@ -276,7 +289,33 @@ export async function handleMcpRpc(
               ? await executeScoreChalk(args, config)
               : spec.toolName === "scc_combo_flame"
                 ? await executeComboFlame(args, config)
-                : executeTool(spec, args, config);
+                : spec.toolName === "scc_credits_blitz"
+                  ? executeCreditsBlitz(args, config)
+                  : spec.toolName === "scc_marquee_march"
+                    ? await executeMarqueeMarch(args, config)
+                    : spec.toolName === "scc_victory_lap"
+                      ? await executeVictoryLap(args, config)
+                      : spec.toolName === "scc_attract_mode"
+                        ? await executeAttractMode(args, config)
+                        : spec.toolName === "scc_player_one"
+                          ? await executePlayerOne(args, config)
+                          : spec.toolName === "scc_player_two"
+                            ? await executePlayerTwo(args, config)
+                            : spec.toolName === "scc_tag_team"
+                              ? await executeTagTeam(args, config)
+                              : spec.toolName === "scc_team_clear"
+                                ? await executeTeamClear(args, config)
+                                : spec.toolName === "scc_split_quarter"
+                                  ? await executeSplitQuarter(args, config)
+                                  : spec.toolName === "scc_sync_coin"
+                                    ? await executeSyncCoin(args, config)
+                                    : spec.toolName === "scc_dual_prize"
+                                      ? await executeDualPrize(args, config)
+                                      : spec.toolName === "scc_twin_encore"
+                                        ? await executeTwinEncore(args, config)
+                                        : spec.toolName === "scc_all_nighter"
+                                          ? await executeAllNighter(args, config)
+                                          : executeTool(spec, args, config);
         if (fingerprint) {
           try {
             await cacheSettledOutput(fingerprint, output);

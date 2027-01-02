@@ -455,6 +455,27 @@ function assertSufficientPaymentAmount(
   return null;
 }
 
+function assertExcessPaymentAmount(
+  paymentObj: Record<string, unknown>,
+  requiredAmount: string,
+): PaymentCheckResult | null {
+  const valueStr = extractAuthorizationValue(paymentObj);
+  if (!valueStr) return null;
+  try {
+    if (BigInt(valueStr) > BigInt(requiredAmount)) {
+      return {
+        kind: "error",
+        httpStatus: 402,
+        code: "EXCESS_PAYMENT_AMOUNT",
+        message: `Authorized amount ${valueStr} µUSD exceeds required ${requiredAmount} µUSD — split-quarter expects an exact cabinet quote.`,
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function extractTargetPayTo(paymentObj: Record<string, unknown>): string | null {
   const auth = extractAuthorization(paymentObj);
   if (typeof auth.to === "string" && auth.to.trim()) return auth.to.trim();
@@ -486,8 +507,10 @@ export function preflightPaymentPayload(opts: {
   tool: StarlightToolSpec;
   payment: unknown;
   transport: "http" | "mcp" | "a2a";
+  /** When "exact", reject authorization.value above the cabinet quote (split-quarter dual lint). */
+  amountPolicy?: "minimum" | "exact";
 }): PaymentPreflightResult {
-  const { config, tool, payment, transport } = opts;
+  const { config, tool, payment, transport, amountPolicy = "minimum" } = opts;
   const requirement = buildPaymentRequired({ config, tool, transport }).accepts[0];
   const expectedPayTo = requirement.payTo.trim().toLowerCase();
   const checks: PaymentPreflightCheck[] = [];
@@ -549,6 +572,17 @@ export function preflightPaymentPayload(opts: {
     const insufficient = assertSufficientPaymentAmount(paymentObj, requirement.amount);
     if (insufficient?.kind === "error") {
       push("auth_value", false, insufficient.message, insufficient.code);
+    } else if (amountPolicy === "exact") {
+      const excess = assertExcessPaymentAmount(paymentObj, requirement.amount);
+      if (excess?.kind === "error") {
+        push("auth_value", false, excess.message, excess.code);
+      } else {
+        push(
+          "auth_value",
+          true,
+          `authorization.value ${valueStr} matches required ${requirement.amount} µUSD exactly.`,
+        );
+      }
     } else {
       push(
         "auth_value",

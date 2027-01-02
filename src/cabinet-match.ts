@@ -189,6 +189,19 @@ export function buildCabinetMatch(
     replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk?tool_name=${encodeURIComponent(s.spec.toolName)}`,
     combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    player_one_url: `${config.publicBaseUrl}/scc/player-one?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    player_two_url: `${config.publicBaseUrl}/scc/player-two?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    tag_team_url: `${config.publicBaseUrl}/scc/tag-team?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    team_clear_url: `${config.publicBaseUrl}/scc/team-clear?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    sync_coin_url: `${config.publicBaseUrl}/scc/sync-coin?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    dual_prize_url: `${config.publicBaseUrl}/scc/dual-prize?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    twin_encore_url: `${config.publicBaseUrl}/scc/twin-encore?tool_name=${encodeURIComponent(s.spec.toolName)}`,
+    all_nighter_url: `${config.publicBaseUrl}/scc/all-nighter?tool_name=${encodeURIComponent(s.spec.toolName)}`,
   }));
 
   return {

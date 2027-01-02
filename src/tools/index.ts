@@ -16,6 +16,27 @@ import { buildBonusStage, type BonusStageInput } from "../bonus-stage.ts";
 import { buildInsertContinue, type InsertContinueInput } from "../insert-continue.ts";
 import { buildReplayShield, type ReplayShieldInput } from "../replay-shield.ts";
 import { buildComboFlame, type ComboFlameInput } from "../combo-flame.ts";
+import { buildCreditsBlitz, type CreditsBlitzInput } from "../credits-blitz.ts";
+import { buildMarqueeMarch, type MarqueeMarchInput } from "../marquee-march.ts";
+import { buildVictoryLap, type VictoryLapInput } from "../victory-lap.ts";
+import { buildAttractMode, type AttractModeInput } from "../attract-mode.ts";
+import {
+  buildPlayerOne,
+  parsePlayerOnePick,
+  type PlayerOneInput,
+} from "../player-one.ts";
+import {
+  buildPlayerTwo,
+  parsePlayerTwoPick,
+  type PlayerTwoInput,
+} from "../player-two.ts";
+import { buildTagTeam, type TagTeamInput } from "../tag-team.ts";
+import { buildTeamClear, type TeamClearInput } from "../team-clear.ts";
+import { buildSplitQuarter, type SplitQuarterInput } from "../split-quarter.ts";
+import { buildDualPrize, type DualPrizeInput } from "../dual-prize.ts";
+import { buildAllNighter, type AllNighterInput } from "../all-nighter.ts";
+import { buildTwinEncore, type TwinEncoreInput } from "../twin-encore.ts";
+import { buildSyncCoin, type SyncCoinInput } from "../sync-coin.ts";
 import { buildScoreChalk, type ScoreChalkInput } from "../score-chalk.ts";
 import { buildQuoteLane, type QuoteLaneTransport } from "../quote-lane.ts";
 import { buildSparkMeter } from "../spark-meter.ts";
@@ -115,6 +136,53 @@ export function validateToolInput(
     }
   }
 
+  const toolAnchor = typeof args.tool_name === "string" ? args.tool_name.trim() : "";
+  const callAnchor = typeof args.call_id === "string" ? args.call_id.trim() : "";
+  const hasP1Anchor = !!(toolAnchor || callAnchor);
+  const nextToolAnchor =
+    typeof args.next_tool_name === "string" ? args.next_tool_name.trim() : "";
+  const nextCallAnchor =
+    typeof args.next_call_id === "string" ? args.next_call_id.trim() : "";
+  const hasP2Pin = !!(nextToolAnchor || nextCallAnchor);
+
+  if (spec.toolName === "scc_player_two") {
+    if (!hasP1Anchor) {
+      errors.push('Missing P1 anchor: provide "tool_name" or "call_id".');
+    }
+    if (args.pick === "explicit" && !hasP2Pin) {
+      errors.push('pick "explicit" requires next_tool_name or next_call_id.');
+    }
+  }
+
+  if (spec.toolName === "scc_player_one") {
+    if (args.pick === "anchor" && !hasP1Anchor) {
+      errors.push('pick "anchor" requires tool_name or call_id.');
+    }
+    if (
+      args.pick === "intent" &&
+      !(typeof args.intent === "string" && args.intent.trim())
+    ) {
+      errors.push('pick "intent" requires a non-empty intent string.');
+    }
+  }
+
+  if (
+    spec.toolName === "scc_tag_team" ||
+    spec.toolName === "scc_team_clear" ||
+    spec.toolName === "scc_split_quarter" ||
+    spec.toolName === "scc_sync_coin" ||
+    spec.toolName === "scc_dual_prize" ||
+    spec.toolName === "scc_twin_encore" ||
+    spec.toolName === "scc_all_nighter"
+  ) {
+    if (args.p1_pick === "anchor" && !hasP1Anchor) {
+      errors.push('p1_pick "anchor" requires tool_name or call_id.');
+    }
+    if (args.p2_pick === "explicit" && !hasP2Pin) {
+      errors.push('p2_pick "explicit" requires next_tool_name or next_call_id.');
+    }
+  }
+
   return { ok: errors.length === 0, errors };
 }
 
@@ -148,6 +216,19 @@ export async function executePlaybookFetch(
     http_replay_shield_url: `${config.publicBaseUrl}/scc/replay-shield`,
     http_score_chalk_url: `${config.publicBaseUrl}/scc/score-chalk`,
     http_combo_flame_url: `${config.publicBaseUrl}/scc/combo-flame`,
+    http_credits_blitz_url: `${config.publicBaseUrl}/scc/credits-blitz`,
+    http_marquee_march_url: `${config.publicBaseUrl}/scc/marquee-march`,
+    http_victory_lap_url: `${config.publicBaseUrl}/scc/victory-lap`,
+    http_attract_mode_url: `${config.publicBaseUrl}/scc/attract-mode`,
+    http_player_one_url: `${config.publicBaseUrl}/scc/player-one`,
+    http_player_two_url: `${config.publicBaseUrl}/scc/player-two`,
+    http_tag_team_url: `${config.publicBaseUrl}/scc/tag-team`,
+    http_team_clear_url: `${config.publicBaseUrl}/scc/team-clear`,
+    http_split_quarter_url: `${config.publicBaseUrl}/scc/split-quarter`,
+    http_sync_coin_url: `${config.publicBaseUrl}/scc/sync-coin`,
+    http_dual_prize_url: `${config.publicBaseUrl}/scc/dual-prize`,
+    http_twin_encore_url: `${config.publicBaseUrl}/scc/twin-encore`,
+    http_all_nighter_url: `${config.publicBaseUrl}/scc/all-nighter`,
     agent_quickstart_url: `${config.publicBaseUrl}/.well-known/agent-quickstart.json`,
     live_lobby: buildLiveLobbyHints(config),
   };
@@ -193,6 +274,362 @@ export async function executeComboFlame(
     bonus_rank: Number.isFinite(bonus_rank) ? bonus_rank : undefined,
   };
   return buildComboFlame(runtimeConfig ?? getConfig(), input);
+}
+
+export function executeCreditsBlitz(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Record<string, unknown> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: CreditsBlitzInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_runways: args.include_runways === true,
+  };
+  return buildCreditsBlitz(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeMarqueeMarch(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: MarqueeMarchInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_blitz: args.include_blitz === true,
+  };
+  return buildMarqueeMarch(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeVictoryLap(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: VictoryLapInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_march: args.include_march === true,
+  };
+  return buildVictoryLap(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeAttractMode(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const depthRaw = args.queue_depth;
+  const queue_depth =
+    typeof depthRaw === "number"
+      ? depthRaw
+      : typeof depthRaw === "string"
+        ? Number.parseInt(depthRaw, 10)
+        : undefined;
+  const input: AttractModeInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    queue_depth: Number.isFinite(queue_depth) ? queue_depth : undefined,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : args.prefer_hot === true ? true : undefined,
+    include_march: args.include_march === true,
+    include_lap: args.include_lap === true,
+  };
+  return buildAttractMode(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executePlayerOne(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const pick = parsePlayerOnePick(args.pick);
+  const input: PlayerOneInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    pick,
+  };
+  return buildPlayerOne(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executePlayerTwo(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const pick = parsePlayerTwoPick(args.pick);
+  const input: PlayerTwoInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    pick,
+    include_player_one: args.include_player_one === true,
+  };
+  return buildPlayerTwo(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeTagTeam(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const input: TagTeamInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    include_player_one: args.include_player_one === true,
+    include_player_two: args.include_player_two === true,
+    transport,
+  };
+  return buildTagTeam(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeTeamClear(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const input: TeamClearInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    include_player_one: args.include_player_one === true,
+    include_player_two: args.include_player_two === true,
+    include_tag_team: args.include_tag_team === true,
+  };
+  return buildTeamClear(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeSplitQuarter(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const input: SplitQuarterInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+  };
+  return buildSplitQuarter(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeSyncCoin(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const input: SyncCoinInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+    include_split_quarter: args.include_split_quarter === true,
+  };
+  return buildSyncCoin(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeDualPrize(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const input: DualPrizeInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+    include_split_quarter: args.include_split_quarter === true,
+    include_sync_coin: args.include_sync_coin === true,
+  };
+  return buildDualPrize(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeTwinEncore(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const queueDepthRaw = args.queue_depth;
+  const queue_depth =
+    typeof queueDepthRaw === "number" && Number.isFinite(queueDepthRaw)
+      ? Math.trunc(queueDepthRaw)
+      : undefined;
+  const input: TwinEncoreInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+    include_split_quarter: args.include_split_quarter === true,
+    include_sync_coin: args.include_sync_coin === true,
+    include_dual_prize: args.include_dual_prize === true,
+    queue_depth,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : undefined,
+  };
+  return buildTwinEncore(runtimeConfig ?? getConfig(), input);
+}
+
+export async function executeAllNighter(
+  args: Record<string, unknown>,
+  runtimeConfig?: RuntimeConfig,
+): Promise<Record<string, unknown>> {
+  const p1_pick = parsePlayerOnePick(args.p1_pick);
+  const p2_pick = parsePlayerTwoPick(args.p2_pick);
+  const transportRaw = args.transport;
+  const transport: PayGateTransport | undefined =
+    transportRaw === "http" || transportRaw === "mcp" || transportRaw === "a2a"
+      ? transportRaw
+      : undefined;
+  const queueDepthRaw = args.queue_depth;
+  const queue_depth =
+    typeof queueDepthRaw === "number" && Number.isFinite(queueDepthRaw)
+      ? Math.trunc(queueDepthRaw)
+      : undefined;
+  const input: AllNighterInput = {
+    tool_name: typeof args.tool_name === "string" ? args.tool_name : undefined,
+    call_id: typeof args.call_id === "string" ? args.call_id : undefined,
+    intent: typeof args.intent === "string" ? args.intent : undefined,
+    p1_pick,
+    next_tool_name:
+      typeof args.next_tool_name === "string" ? args.next_tool_name : undefined,
+    next_call_id: typeof args.next_call_id === "string" ? args.next_call_id : undefined,
+    p2_pick,
+    transport,
+    p1_payment_payload: args.p1_payment_payload,
+    p2_payment_payload: args.p2_payment_payload,
+    p1_payment_base64:
+      typeof args.p1_payment_base64 === "string" ? args.p1_payment_base64 : undefined,
+    p2_payment_base64:
+      typeof args.p2_payment_base64 === "string" ? args.p2_payment_base64 : undefined,
+    include_split_quarter: args.include_split_quarter === true,
+    include_sync_coin: args.include_sync_coin === true,
+    include_dual_prize: args.include_dual_prize === true,
+    include_twin_encore: args.include_twin_encore === true,
+    queue_depth,
+    budget_micro_usd:
+      typeof args.budget_micro_usd === "string" ? args.budget_micro_usd : undefined,
+    prefer_hot: args.prefer_hot === false ? false : undefined,
+  };
+  return buildAllNighter(runtimeConfig ?? getConfig(), input);
 }
 
 export function executeTool(
@@ -447,6 +884,32 @@ export function executeTool(
       throw new Error("Use executeScoreChalk for scc_score_chalk (async lobby snapshot).");
     case "scc_combo_flame":
       throw new Error("Use executeComboFlame for scc_combo_flame (async hot snapshot).");
+    case "scc_credits_blitz":
+      throw new Error("Use executeCreditsBlitz for scc_credits_blitz.");
+    case "scc_marquee_march":
+      throw new Error("Use executeMarqueeMarch for scc_marquee_march (async hot reorder).");
+    case "scc_victory_lap":
+      throw new Error("Use executeVictoryLap for scc_victory_lap (async session finale).");
+    case "scc_attract_mode":
+      throw new Error("Use executeAttractMode for scc_attract_mode (async attract loop).");
+    case "scc_player_one":
+      throw new Error("Use executePlayerOne for scc_player_one (async cold start).");
+    case "scc_player_two":
+      throw new Error("Use executePlayerTwo for scc_player_two (async P2 join).");
+    case "scc_tag_team":
+      throw new Error("Use executeTagTeam for scc_tag_team (async tag team).");
+    case "scc_team_clear":
+      throw new Error("Use executeTeamClear for scc_team_clear (async team clear).");
+    case "scc_split_quarter":
+      throw new Error("Use executeSplitQuarter for scc_split_quarter (async dual lint).");
+    case "scc_sync_coin":
+      throw new Error("Use executeSyncCoin for scc_sync_coin (async sync strike).");
+    case "scc_dual_prize":
+      throw new Error("Use executeDualPrize for scc_dual_prize (async dual victory).");
+    case "scc_twin_encore":
+      throw new Error("Use executeTwinEncore for scc_twin_encore (async twin encore).");
+    case "scc_all_nighter":
+      throw new Error("Use executeAllNighter for scc_all_nighter (async all nighter).");
     default:
       throw new Error(`Unsupported tool: ${spec.toolName}`);
   }

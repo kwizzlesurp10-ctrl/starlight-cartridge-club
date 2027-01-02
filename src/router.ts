@@ -15,6 +15,8 @@ import {
 import { getPersistedKey, room402KeysSource } from "./keystore.ts";
 import { renderLandingHtml } from "./landing.ts";
 import { buildAgentQuickstart } from "./agent-quickstart.ts";
+import { parsePlayerOnePick } from "./player-one.ts";
+import { parsePlayerTwoPick } from "./player-two.ts";
 import { buildMcpServerCard, handleMcpRpc } from "./mcp.ts";
 import { buildOpenApiDocument } from "./openapi.ts";
 import { checkPaidRouteRateLimit, rateLimitBackend } from "./ratelimit.ts";
@@ -29,6 +31,19 @@ import { getSettlementFeed } from "./settlement-feed.ts";
 import { canonicalJson, sha256Hex } from "./tools/canonical.ts";
 import {
   executeComboFlame,
+  executeCreditsBlitz,
+  executeMarqueeMarch,
+  executeVictoryLap,
+  executeAttractMode,
+  executePlayerOne,
+  executePlayerTwo,
+  executeTagTeam,
+  executeTeamClear,
+  executeSplitQuarter,
+  executeDualPrize,
+  executeAllNighter,
+  executeTwinEncore,
+  executeSyncCoin,
   executePlaybookFetch,
   executeScoreChalk,
   executeTool,
@@ -357,6 +372,19 @@ export async function handleRequest(
       "/scc/replay-shield",
       "/scc/score-chalk",
       "/scc/combo-flame",
+      "/scc/credits-blitz",
+      "/scc/marquee-march",
+      "/scc/victory-lap",
+      "/scc/attract-mode",
+      "/scc/player-one",
+      "/scc/player-two",
+      "/scc/tag-team",
+      "/scc/team-clear",
+      "/scc/split-quarter",
+      "/scc/sync-coin",
+      "/scc/dual-prize",
+      "/scc/twin-encore",
+      "/scc/all-nighter",
       "/scc/high-score-board",
     ];
     const toolUrls = PAID_STARTER_TOOLS.flatMap((t) => [
@@ -967,6 +995,567 @@ export async function handleRequest(
       sendJson(res, 400, {
         error: "COMBO_FLAME_BAD_REQUEST",
         message: err instanceof Error ? err.message : "Invalid combo-flame request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/credits-blitz" && (method === "GET" || method === "POST")) {
+    const runwaysParam = url.searchParams.get("include_runways");
+    const hotParam = url.searchParams.get("prefer_hot");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = executeCreditsBlitz(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_runways: runwaysParam === "1" || runwaysParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "CREDITS_BLITZ_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid credits-blitz request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/marquee-march" && (method === "GET" || method === "POST")) {
+    const hotParam = url.searchParams.get("prefer_hot");
+    const blitzParam = url.searchParams.get("include_blitz");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = await executeMarqueeMarch(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_blitz: blitzParam === "1" || blitzParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "MARQUEE_MARCH_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid marquee-march request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/victory-lap" && (method === "GET" || method === "POST")) {
+    const marchParam = url.searchParams.get("include_march");
+    const hotParam = url.searchParams.get("prefer_hot");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = await executeVictoryLap(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_march: marchParam === "1" || marchParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "VICTORY_LAP_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid victory-lap request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/attract-mode" && (method === "GET" || method === "POST")) {
+    const lapParam = url.searchParams.get("include_lap");
+    const marchParam = url.searchParams.get("include_march");
+    const hotParam = url.searchParams.get("prefer_hot");
+    const depthParam = url.searchParams.get("queue_depth");
+    const depthParsed = depthParam !== null ? Number.parseInt(depthParam, 10) : undefined;
+    try {
+      const out = await executeAttractMode(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          queue_depth: Number.isFinite(depthParsed) ? depthParsed : undefined,
+          budget_micro_usd: url.searchParams.get("budget_micro_usd") || undefined,
+          prefer_hot:
+            hotParam === "0" || hotParam === "false" ? false : hotParam === null ? undefined : true,
+          include_march: marchParam === "1" || marchParam === "true" ? true : undefined,
+          include_lap: lapParam === "1" || lapParam === "true" ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "ATTRACT_MODE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid attract-mode request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/player-one" && (method === "GET" || method === "POST")) {
+    const pickParam = url.searchParams.get("pick");
+    let pick: ReturnType<typeof parsePlayerOnePick>;
+    try {
+      pick = pickParam === null ? undefined : parsePlayerOnePick(pickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_ONE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    try {
+      const out = await executePlayerOne(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          pick,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_ONE_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid player-one request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/player-two" && (method === "GET" || method === "POST")) {
+    const pickParam = url.searchParams.get("pick");
+    let pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      pick = pickParam === null ? undefined : parsePlayerTwoPick(pickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_TWO_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const includeP1 =
+      url.searchParams.get("include_player_one") === "1" ||
+      url.searchParams.get("include_player_one") === "true";
+    try {
+      const out = await executePlayerTwo(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          pick,
+          include_player_one: includeP1 ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "PLAYER_TWO_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid player-two request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/tag-team" && (method === "GET" || method === "POST")) {
+    const p1PickParam = url.searchParams.get("p1_pick");
+    const p2PickParam = url.searchParams.get("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TAG_TEAM_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const includeP1 =
+      url.searchParams.get("include_player_one") === "1" ||
+      url.searchParams.get("include_player_one") === "true";
+    const includeP2 =
+      url.searchParams.get("include_player_two") === "1" ||
+      url.searchParams.get("include_player_two") === "true";
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    try {
+      const out = await executeTagTeam(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          p1_pick,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          p2_pick,
+          include_player_one: includeP1 ? true : undefined,
+          include_player_two: includeP2 ? true : undefined,
+          transport,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TAG_TEAM_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid tag-team request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/team-clear" && (method === "GET" || method === "POST")) {
+    const p1PickParam = url.searchParams.get("p1_pick");
+    const p2PickParam = url.searchParams.get("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TEAM_CLEAR_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const includeP1 =
+      url.searchParams.get("include_player_one") === "1" ||
+      url.searchParams.get("include_player_one") === "true";
+    const includeP2 =
+      url.searchParams.get("include_player_two") === "1" ||
+      url.searchParams.get("include_player_two") === "true";
+    const includeTagTeam =
+      url.searchParams.get("include_tag_team") === "1" ||
+      url.searchParams.get("include_tag_team") === "true";
+    try {
+      const out = await executeTeamClear(
+        {
+          tool_name: url.searchParams.get("tool_name") || undefined,
+          call_id: url.searchParams.get("call_id") || undefined,
+          intent: url.searchParams.get("intent") || undefined,
+          p1_pick,
+          next_tool_name: url.searchParams.get("next_tool_name") || undefined,
+          next_call_id: url.searchParams.get("next_call_id") || undefined,
+          p2_pick,
+          include_player_one: includeP1 ? true : undefined,
+          include_player_two: includeP2 ? true : undefined,
+          include_tag_team: includeTagTeam ? true : undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "TEAM_CLEAR_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid team-clear request.",
+      });
+    }
+    return;
+  }
+
+  if (pathname === "/scc/split-quarter" && (method === "GET" || method === "POST")) {
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: "SPLIT_QUARTER_BAD_REQUEST",
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    const pickFromBodyOrQuery = (key: "p1_pick" | "p2_pick"): string | null => {
+      const fromBody = bodyData[key];
+      if (typeof fromBody === "string" && fromBody.trim()) return fromBody.trim();
+      return url.searchParams.get(key);
+    };
+    const p1PickParam = pickFromBodyOrQuery("p1_pick");
+    const p2PickParam = pickFromBodyOrQuery("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SPLIT_QUARTER_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    try {
+      const out = await executeSplitQuarter(
+        {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          intent:
+            (typeof bodyData.intent === "string" ? bodyData.intent : undefined) ||
+            url.searchParams.get("intent") ||
+            undefined,
+          p1_pick,
+          next_tool_name:
+            (typeof bodyData.next_tool_name === "string"
+              ? bodyData.next_tool_name
+              : undefined) ||
+            url.searchParams.get("next_tool_name") ||
+            undefined,
+          next_call_id:
+            (typeof bodyData.next_call_id === "string" ? bodyData.next_call_id : undefined) ||
+            url.searchParams.get("next_call_id") ||
+            undefined,
+          p2_pick,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a"
+              ? bodyData.transport
+              : transport,
+          p1_payment_payload: bodyData.p1_payment_payload,
+          p2_payment_payload: bodyData.p2_payment_payload,
+          p1_payment_base64:
+            (typeof bodyData.p1_payment_base64 === "string"
+              ? bodyData.p1_payment_base64
+              : undefined) ||
+            url.searchParams.get("p1_payment_base64") ||
+            undefined,
+          p2_payment_base64:
+            (typeof bodyData.p2_payment_base64 === "string"
+              ? bodyData.p2_payment_base64
+              : undefined) ||
+            url.searchParams.get("p2_payment_base64") ||
+            undefined,
+        },
+        config,
+      );
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: "SPLIT_QUARTER_BAD_REQUEST",
+        message: err instanceof Error ? err.message : "Invalid split-quarter request.",
+      });
+    }
+    return;
+  }
+
+  if (
+    (pathname === "/scc/sync-coin" ||
+      pathname === "/scc/dual-prize" ||
+      pathname === "/scc/twin-encore" ||
+      pathname === "/scc/all-nighter") &&
+    (method === "GET" || method === "POST")
+  ) {
+    const isAllNighter = pathname === "/scc/all-nighter";
+    const isTwinEncore = pathname === "/scc/twin-encore";
+    const isDualPrize = pathname === "/scc/dual-prize";
+    const badRequestCode = isAllNighter
+      ? "ALL_NIGHTER_BAD_REQUEST"
+      : isTwinEncore
+        ? "TWIN_ENCORE_BAD_REQUEST"
+        : isDualPrize
+          ? "DUAL_PRIZE_BAD_REQUEST"
+          : "SYNC_COIN_BAD_REQUEST";
+    let bodyData: Record<string, unknown> = {};
+    if (method === "POST") {
+      const parsed = await readJsonBody(req);
+      if (!parsed.ok) {
+        sendJson(res, 400, {
+          error: badRequestCode,
+          message: parsed.error,
+        });
+        return;
+      }
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        bodyData = parsed.data as Record<string, unknown>;
+      }
+    }
+    const pickFromBodyOrQuery = (key: "p1_pick" | "p2_pick"): string | null => {
+      const fromBody = bodyData[key];
+      if (typeof fromBody === "string" && fromBody.trim()) return fromBody.trim();
+      return url.searchParams.get(key);
+    };
+    const p1PickParam = pickFromBodyOrQuery("p1_pick");
+    const p2PickParam = pickFromBodyOrQuery("p2_pick");
+    let p1_pick: ReturnType<typeof parsePlayerOnePick>;
+    let p2_pick: ReturnType<typeof parsePlayerTwoPick>;
+    try {
+      p1_pick = p1PickParam === null ? undefined : parsePlayerOnePick(p1PickParam);
+      p2_pick = p2PickParam === null ? undefined : parsePlayerTwoPick(p2PickParam);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: badRequestCode,
+        message: err instanceof Error ? err.message : "Invalid pick.",
+      });
+      return;
+    }
+    const transportParam = url.searchParams.get("transport");
+    const transport =
+      transportParam === "http" || transportParam === "mcp" || transportParam === "a2a"
+        ? transportParam
+        : undefined;
+    const includeSplit =
+      bodyData.include_split_quarter === true ||
+      url.searchParams.get("include_split_quarter") === "1" ||
+      url.searchParams.get("include_split_quarter") === "true";
+    const includeSyncCoin =
+      bodyData.include_sync_coin === true ||
+      url.searchParams.get("include_sync_coin") === "1" ||
+      url.searchParams.get("include_sync_coin") === "true";
+    const includeDualPrize =
+      bodyData.include_dual_prize === true ||
+      url.searchParams.get("include_dual_prize") === "1" ||
+      url.searchParams.get("include_dual_prize") === "true";
+    const includeTwinEncore =
+      bodyData.include_twin_encore === true ||
+      url.searchParams.get("include_twin_encore") === "1" ||
+      url.searchParams.get("include_twin_encore") === "true";
+    const queueDepthParam =
+      bodyData.queue_depth ?? url.searchParams.get("queue_depth");
+    const queue_depth =
+      typeof queueDepthParam === "number" && Number.isFinite(queueDepthParam)
+        ? Math.trunc(queueDepthParam)
+        : typeof queueDepthParam === "string" && queueDepthParam.trim()
+          ? Math.trunc(Number(queueDepthParam))
+          : undefined;
+    const budget_micro_usd =
+      (typeof bodyData.budget_micro_usd === "string"
+        ? bodyData.budget_micro_usd
+        : undefined) ||
+      url.searchParams.get("budget_micro_usd") ||
+      undefined;
+    const prefer_hot =
+      bodyData.prefer_hot === false ||
+      url.searchParams.get("prefer_hot") === "0" ||
+      url.searchParams.get("prefer_hot") === "false"
+        ? false
+        : undefined;
+    const coOpArgs = {
+          tool_name:
+            (typeof bodyData.tool_name === "string" ? bodyData.tool_name : undefined) ||
+            url.searchParams.get("tool_name") ||
+            undefined,
+          call_id:
+            (typeof bodyData.call_id === "string" ? bodyData.call_id : undefined) ||
+            url.searchParams.get("call_id") ||
+            undefined,
+          intent:
+            (typeof bodyData.intent === "string" ? bodyData.intent : undefined) ||
+            url.searchParams.get("intent") ||
+            undefined,
+          p1_pick,
+          next_tool_name:
+            (typeof bodyData.next_tool_name === "string"
+              ? bodyData.next_tool_name
+              : undefined) ||
+            url.searchParams.get("next_tool_name") ||
+            undefined,
+          next_call_id:
+            (typeof bodyData.next_call_id === "string" ? bodyData.next_call_id : undefined) ||
+            url.searchParams.get("next_call_id") ||
+            undefined,
+          p2_pick,
+          transport:
+            bodyData.transport === "http" ||
+            bodyData.transport === "mcp" ||
+            bodyData.transport === "a2a"
+              ? bodyData.transport
+              : transport,
+          p1_payment_payload: bodyData.p1_payment_payload,
+          p2_payment_payload: bodyData.p2_payment_payload,
+          p1_payment_base64:
+            (typeof bodyData.p1_payment_base64 === "string"
+              ? bodyData.p1_payment_base64
+              : undefined) ||
+            url.searchParams.get("p1_payment_base64") ||
+            undefined,
+          p2_payment_base64:
+            (typeof bodyData.p2_payment_base64 === "string"
+              ? bodyData.p2_payment_base64
+              : undefined) ||
+            url.searchParams.get("p2_payment_base64") ||
+            undefined,
+      include_split_quarter: includeSplit ? true : undefined,
+      ...(isDualPrize && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...(isTwinEncore && includeDualPrize ? { include_dual_prize: true } : {}),
+      ...(isAllNighter && includeTwinEncore ? { include_twin_encore: true } : {}),
+      ...(isAllNighter && includeDualPrize ? { include_dual_prize: true } : {}),
+      ...(isTwinEncore && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...(isAllNighter && includeSyncCoin ? { include_sync_coin: true } : {}),
+      ...((isTwinEncore || isAllNighter) &&
+      queue_depth !== undefined &&
+      !Number.isNaN(queue_depth)
+        ? { queue_depth }
+        : {}),
+      ...((isTwinEncore || isAllNighter) && budget_micro_usd ? { budget_micro_usd } : {}),
+      ...((isTwinEncore || isAllNighter) && prefer_hot === false ? { prefer_hot: false } : {}),
+    };
+    try {
+      const out = isAllNighter
+        ? await executeAllNighter(coOpArgs, config)
+        : isTwinEncore
+          ? await executeTwinEncore(coOpArgs, config)
+          : isDualPrize
+            ? await executeDualPrize(coOpArgs, config)
+            : await executeSyncCoin(coOpArgs, config);
+      sendJson(res, 200, out);
+    } catch (err) {
+      sendJson(res, 400, {
+        error: badRequestCode,
+        message: err instanceof Error
+          ? err.message
+          : isAllNighter
+            ? "Invalid all-nighter request."
+            : isTwinEncore
+              ? "Invalid twin-encore request."
+              : isDualPrize
+                ? "Invalid dual-prize request."
+                : "Invalid sync-coin request.",
       });
     }
     return;

@@ -653,6 +653,798 @@ export function buildOpenApiDocument(config: RuntimeConfig): Record<string, unkn
           },
         },
       },
+      "/scc/credits-blitz": {
+        get: {
+          operationId: "scc_credits_blitz",
+          summary: "Free CREDITS BLITZ — multi-cabinet paid session planner",
+          description:
+            "Queue 1–3 bonus picks with total micro-USDC, optional budget cap, chained insert-continue URLs. MCP tool scc_credits_blitz (play-runway step 14).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Bonus cabinets to queue (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+              description: "Optional spend cap in micro-USDC.",
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description:
+                "When false (prefer_hot=0), replay URLs to march/lap/attract disable hot reorder.",
+            },
+            {
+              name: "include_runways",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full play-runway per queued cabinet.",
+            },
+          ],
+          responses: {
+            "200": { description: "credits-blitz v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/marquee-march": {
+        get: {
+          operationId: "scc_marquee_march",
+          summary: "Free MARQUEE MARCH — hot-lobby blitz execution order",
+          description:
+            "Reorder credits-blitz queue by settlement-feed hot cabinets; march_rows with chained insert-continue URLs. MCP tool scc_marquee_march (play-runway step 15).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded to credits-blitz (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_blitz",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full credits-blitz JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "marquee-march v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/victory-lap": {
+        get: {
+          operationId: "scc_victory_lap",
+          summary: "Free VICTORY LAP — post-march session finale",
+          description:
+            "Composes marquee-march and expands lap_rows with per-cabinet settle checklists. MCP tool scc_victory_lap (play-runway step 16). Preserves queue_depth and budget_micro_usd handoff.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded to credits-blitz via marquee-march (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_march",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full marquee-march JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "victory-lap v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
+      "/scc/tag-team": {
+        get: {
+          operationId: "scc_tag_team",
+          summary: "Free TAG TEAM — dual P1+P2 co-op mission planner",
+          description:
+            "Composes player-one + player-two in one call: P1 cabinet pick, P2 bonus/alternate, summed session micro-USDC, both 5-step sequences. MCP tool scc_tag_team (play-runway step 20).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_player_one",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+            {
+              name: "include_player_two",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "tag-team v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/split-quarter": {
+        get: {
+          operationId: "scc_split_quarter_get",
+          summary: "Free SPLIT QUARTER — dual-wallet PaymentPayload lint",
+          description:
+            "Resolves tag-team cabinets then offline-lints separate x402 PaymentPayloads for P1 and P2. MCP tool scc_split_quarter (play-runway step 22).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "p1_payment_base64", in: "query", schema: { type: "string" } },
+            { name: "p2_payment_base64", in: "query", schema: { type: "string" } },
+          ],
+          responses: {
+            "200": { description: "split-quarter v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_split_quarter",
+          summary: "Free SPLIT QUARTER — POST dual PaymentPayload preflight",
+          description:
+            "Offline dual lint with exact authorization.value per cabinet. Query params select P1/P2 cabinets; body carries payloads and may override picks.",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "p1_payment_base64", in: "query", schema: { type: "string" } },
+            { name: "p2_payment_base64", in: "query", schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    p1_payment_payload: {
+                      type: "object",
+                      description: "x402 v2 PaymentPayload for P1 wallet slot",
+                    },
+                    p2_payment_payload: {
+                      type: "object",
+                      description: "x402 v2 PaymentPayload for P2 wallet slot",
+                    },
+                    p1_payment_base64: { type: "string" },
+                    p2_payment_base64: { type: "string" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "split-quarter v1 JSON with preflight slots" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/sync-coin": {
+        get: {
+          operationId: "scc_sync_coin_get",
+          summary: "Free SYNC COIN — sequenced dual-wallet fire coach",
+          description:
+            "Composes split-quarter exact dual lint then returns sync_strike_rows (P1 fire then P2). MCP tool scc_sync_coin (play-runway step 23).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            {
+              name: "include_split_quarter",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full split-quarter JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "sync-coin v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_sync_coin",
+          summary: "Free SYNC COIN — POST with optional dual PaymentPayload lint",
+          description:
+            "Same handoff as split-quarter POST; returns sync_strike_rows for ordered co-op settles.",
+          parameters: [
+            { name: "include_split_quarter", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                    p1_payment_base64: { type: "string" },
+                    p2_payment_base64: { type: "string" },
+                    include_split_quarter: { type: "boolean" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "sync-coin v1 JSON" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/dual-prize": {
+        get: {
+          operationId: "scc_dual_prize_get",
+          summary: "Free DUAL PRIZE — twin victory funnels after sync-coin",
+          description:
+            "Composes sync-coin then expands prize_rows with per-wallet victory_steps. MCP tool scc_dual_prize (play-runway step 24).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            {
+              name: "include_sync_coin",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full sync-coin JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "dual-prize v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_dual_prize",
+          summary: "Free DUAL PRIZE — POST with optional dual PaymentPayload lint",
+          description:
+            "Same co-op handoff as sync-coin POST; returns prize_rows victory funnels per P1/P2 wallet.",
+          parameters: [
+            { name: "include_sync_coin", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                    p1_payment_base64: { type: "string" },
+                    p2_payment_base64: { type: "string" },
+                    include_sync_coin: { type: "boolean" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "dual-prize v1 JSON" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/twin-encore": {
+        get: {
+          operationId: "scc_twin_encore_get",
+          summary: "Free TWIN ENCORE — loop-back after dual-prize",
+          description:
+            "Composes dual-prize then returns encore_frames for credits-blitz, attract-mode, and tag-team rematch. MCP tool scc_twin_encore (play-runway step 25).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "queue_depth", in: "query", schema: { type: "integer" } },
+            { name: "budget_micro_usd", in: "query", schema: { type: "string" } },
+            {
+              name: "include_dual_prize",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full dual-prize JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "twin-encore v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_twin_encore",
+          summary: "Free TWIN ENCORE — POST with co-op handoff and blitz caps",
+          description:
+            "Same co-op handoff as dual-prize POST; returns encore_frames with optional queue_depth and budget_micro_usd.",
+          parameters: [
+            { name: "include_dual_prize", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    queue_depth: { type: "integer" },
+                    budget_micro_usd: { type: "string" },
+                    include_dual_prize: { type: "boolean" },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "twin-encore v1 JSON" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/all-nighter": {
+        get: {
+          operationId: "scc_all_nighter_get",
+          summary: "Free ALL NIGHTER — sustained shift after twin-encore",
+          description:
+            "Composes twin-encore then returns night_shift_frames for scouts, co-op briefings, and overnight blitz stacks. MCP tool scc_all_nighter (play-runway step 26).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "transport",
+              in: "query",
+              schema: { type: "string", enum: ["http", "mcp", "a2a"] },
+            },
+            { name: "queue_depth", in: "query", schema: { type: "integer" } },
+            { name: "budget_micro_usd", in: "query", schema: { type: "string" } },
+            {
+              name: "include_twin_encore",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full twin-encore JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "all-nighter v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+        post: {
+          operationId: "scc_all_nighter",
+          summary: "Free ALL NIGHTER — POST with co-op handoff",
+          description:
+            "Same co-op handoff as twin-encore POST; returns night_shift_frames with optional queue_depth and budget_micro_usd.",
+          parameters: [
+            { name: "include_twin_encore", in: "query", schema: { type: "boolean" } },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tool_name: { type: "string" },
+                    call_id: { type: "string" },
+                    intent: { type: "string" },
+                    p1_pick: {
+                      type: "string",
+                      enum: ["cheapest", "hottest", "intent", "anchor"],
+                    },
+                    next_tool_name: { type: "string" },
+                    next_call_id: { type: "string" },
+                    p2_pick: {
+                      type: "string",
+                      enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+                    },
+                    transport: { type: "string", enum: ["http", "mcp", "a2a"] },
+                    queue_depth: { type: "integer" },
+                    budget_micro_usd: { type: "string" },
+                    include_twin_encore: { type: "boolean" },
+                    include_dual_prize: { type: "boolean" },
+                    p1_payment_payload: { type: "object" },
+                    p2_payment_payload: { type: "object" },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "all-nighter v1 JSON" },
+            "400": { description: "Invalid payload or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/team-clear": {
+        get: {
+          operationId: "scc_team_clear",
+          summary: "Free TEAM CLEAR — dual-cabinet settle checklists after tag-team",
+          description:
+            "Composes tag-team then expands clear_rows with per-cabinet settle_checklist (shield through score-chalk) for P1 and P2 wallets. MCP tool scc_team_clear (play-runway step 21).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "p1_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "p2_pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_tag_team",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "team-clear v1 JSON" },
+            "400": { description: "Invalid pick or cabinet resolution failed" },
+          },
+        },
+      },
+      "/scc/player-two": {
+        get: {
+          operationId: "scc_player_two",
+          summary: "Free PLAYER 2 — co-op second coin after P1 clears a cabinet",
+          description:
+            "Requires P1 tool_name/call_id; picks a different paid cabinet (bonus, cheapest_other, hottest_other, or explicit next_tool_name) and returns the 5-step second-settle sequence. MCP tool scc_player_two (play-runway step 19).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "next_tool_name", in: "query", schema: { type: "string" } },
+            { name: "next_call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["bonus", "cheapest_other", "hottest_other", "explicit"],
+              },
+            },
+            {
+              name: "include_player_one",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+          ],
+          responses: {
+            "200": { description: "player-two v1 JSON" },
+            "400": { description: "Missing P1 anchor or invalid pick" },
+          },
+        },
+      },
+      "/scc/player-one": {
+        get: {
+          operationId: "scc_player_one",
+          summary: "Free PLAYER 1 — cold-start shortest path to first paid settle",
+          description:
+            "Picks a paid cabinet (cheapest, hottest lobby, intent match, or anchor) and returns a 5-step sample→quote→shield→tap→POST sequence. MCP tool scc_player_one (play-runway step 18).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            { name: "intent", in: "query", schema: { type: "string" } },
+            {
+              name: "pick",
+              in: "query",
+              schema: {
+                type: "string",
+                enum: ["cheapest", "hottest", "intent", "anchor"],
+              },
+            },
+          ],
+          responses: {
+            "200": { description: "player-one v1 JSON" },
+            "400": { description: "Invalid pick or intent" },
+          },
+        },
+      },
+      "/scc/attract-mode": {
+        get: {
+          operationId: "scc_attract_mode",
+          summary: "Free ATTRACT MODE — post-victory-lap idle revenue loop",
+          description:
+            "Composes victory-lap snapshot and returns neon attract_frames that preserve blitz handoff. MCP tool scc_attract_mode (play-runway step 17).",
+          parameters: [
+            { name: "tool_name", in: "query", schema: { type: "string" } },
+            { name: "call_id", in: "query", schema: { type: "string" } },
+            {
+              name: "queue_depth",
+              in: "query",
+              schema: { type: "integer" },
+              description: "Forwarded through victory-lap / blitz handoff (1–3, default 2).",
+            },
+            {
+              name: "budget_micro_usd",
+              in: "query",
+              schema: { type: "string" },
+            },
+            {
+              name: "prefer_hot",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Reorder by lobby hot rank (default true).",
+            },
+            {
+              name: "include_march",
+              in: "query",
+              schema: { type: "boolean" },
+            },
+            {
+              name: "include_lap",
+              in: "query",
+              schema: { type: "boolean" },
+              description: "Embed full victory-lap JSON.",
+            },
+          ],
+          responses: {
+            "200": { description: "attract-mode v1 JSON" },
+            "400": { description: "Missing or unknown cabinet" },
+          },
+        },
+      },
       "/scc/replay-shield": {
         get: {
           operationId: "scc_replay_shield",

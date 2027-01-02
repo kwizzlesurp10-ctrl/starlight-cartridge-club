@@ -742,4 +742,430 @@ Ongoing pass-by-pass audit and improvement record. **Each new pass should read t
 
 ---
 
+## Pass 24 — 2026-12-30
+
+### PR review verification
+
+- Re-checked PR #9 Bugbot/Codex threads (stale idempotency key, Lua cjson output corruption, mismatch memory refresh, MCP `_meta.idempotencyKey`). Fixes from Pass 23 merge remain on `main`; no new unresolved high-severity findings.
+- PR #8 follow-ups (idempotency bind memory poison, insert-continue runway step copy, score-chalk `matches_requested_cabinet`) were already merged via Pass 22–23.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_credits_blitz` / `GET /scc/credits-blitz` — CREDITS BLITZ multi-cabinet session planner (queue 1–3 bonus picks, summed micro-USDC, optional `budget_micro_usd`, chained `insert-continue` URLs, optional `include_runways`).
+2. **Discoverability:** Playbook `http_credits_blitz_url`; cabinet-match `credits_blitz_url`; play-runway 14-step Continue Screen (step 14 credits-blitz); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 27.
+3. **Lobby:** Magenta **BLITZ** links on cabinet rows; marquee + nav; `prefers-reduced-motion` disables blitz pulse.
+4. **Copy fixes:** `insert-continue` and `combo-flame` agent guidance updated for 14-step runway.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_credits_blitz`, playbook `http_credits_blitz_url`, cabinet-match `credits_blitz_url`, play-runway 14 steps, and live credits-blitz JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 25+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–24 (credits-blitz through combo-flame stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 24).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 25 — 2026-12-30
+
+### PR review verification
+
+- PR #10 Codex review completed with no unresolved findings on latest commit; PR #9 Bugbot threads (stale idempotency key, Lua bind memory poison, mismatch refresh) remain fixed in tree via `idempotencyKeyAllowsReplay` + Redis bind without pre-poisoning memory.
+- No new high-severity open review items on PR #8–#10 requiring code changes beyond pass 24 baseline.
+- **PR #11 Bugbot:** credits-blitz budget cap now skips over-budget bonus picks instead of stopping scan; insert-continue `agent_loop` extended through steps 14–15.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_marquee_march` / `GET /scc/marquee-march` — MARQUEE MARCH composes credits-blitz then optionally reorders the queue by privacy-safe `hotCabinets` from the settlement feed; `march_rows` carry chained insert-continue, replay-shield, and pay-gate URLs per step.
+2. **Discoverability:** Playbook `http_marquee_march_url`; cabinet-match `marquee_march_url`; play-runway 15-step Continue Screen (step 15 marquee-march); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 28.
+3. **Lobby:** Gold scrolling **MARCH** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables march scroll animation.
+4. **Copy fixes:** insert-continue and combo-flame reference 15-step runway; credits-blitz agent_loop points at marquee-march.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_marquee_march`, playbook `http_marquee_march_url`, cabinet-match `marquee_march_url`, play-runway 15 steps, and live marquee-march JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 26+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–25 (marquee-march through credits-blitz stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 25).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 26 — 2026-12-30
+
+### PR review verification
+
+- **PR #11 Codex P2:** Fixed — `credits-blitz` `urls.marquee_march` and `urls.victory_lap` now preserve `queue_depth` and `budget_micro_usd` via `blitz-query.ts` handoff helpers; `marquee-march` replay URLs use the same params.
+- **PR #11 cursor[bot]:** Confirmed in tree — budget cap skips over-budget picks (`continue`); `insert-continue` `agent_loop` runs through steps 14–16 (updated for victory-lap).
+- PR #10 had no open review threads requiring changes.
+
+### Changes made
+
+1. **Review fix:** Shared `src/blitz-query.ts` for blitz/march/lap URL handoff; credits-blitz and marquee-march discovery URLs forward queue depth and budget.
+2. **Agent revenue UX:** Free `scc_victory_lap` / `GET /scc/victory-lap` — VICTORY LAP composes marquee-march and expands `lap_rows` with per-cabinet settle checklists (replay-shield through score-chalk).
+3. **Discoverability:** Playbook `http_victory_lap_url`; cabinet-match `victory_lap_url`; play-runway 16-step Continue Screen (step 16 victory-lap); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz, marquee-march; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 29.
+4. **Lobby:** Cyan diagonal **LAP** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables lap shimmer.
+5. **Copy fixes:** insert-continue and combo-flame reference 16-step runway; credits-blitz / marquee-march agent loops include victory-lap.
+6. **Ops:** `npm run deploy:check` validates quickstart `scc_victory_lap`, playbook `http_victory_lap_url`, cabinet-match `victory_lap_url`, play-runway 16 steps, blitz URL handoff, and live victory-lap JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose` (105 tests)
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 27+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–26 (victory-lap through marquee-march stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 26).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 27 — 2026-12-30
+
+### PR review verification
+
+- **PR #12:** Re-verified on branch tip — `budget_exhausted_before_full_depth` is false when skip-then-fill reaches `queue_depth` (Codex DSSE/`2500` case); regression assert added in `credits-blitz.test.ts`. Bugbot PR #12 items (prefer_hot handoff, bonus `max_results` 6, budget flag) remain fixed from commit `b4f2c76`.
+- **PR #11 / #10:** No new unresolved high-severity review threads; blitz handoff and budget-skip behavior unchanged from Pass 26 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_attract_mode` / `GET /scc/attract-mode` — ATTRACT MODE composes victory-lap and returns neon `attract_frames` that loop agents back into credits-blitz, marquee-march, cabinet-match, and play-runway with preserved blitz handoff.
+2. **Discoverability:** Playbook `http_attract_mode_url`; cabinet-match `attract_mode_url`; play-runway 17-step Continue Screen (step 17 attract-mode); funnel links across coin-slot, quote-lane, pay-gate, tap-play, prize-ticket, bonus-stage, replay-shield, score-chalk, combo-flame, credits-blitz, marquee-march, victory-lap; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 30.
+3. **Lobby:** Magenta–gold **ATTRACT** links on cabinet rows; marquee ticker; `prefers-reduced-motion` disables attract pulse.
+4. **Copy fixes:** insert-continue and combo-flame reference 17-step runway; credits-blitz / marquee-march / victory-lap agent loops include attract-mode.
+5. **Ops:** `npm run deploy:check` validates quickstart `scc_attract_mode`, playbook `http_attract_mode_url`, cabinet-match `attract_mode_url`, play-runway 17 steps, and live attract-mode JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 28+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–27 (attract-mode through victory-lap stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 27).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 28 — 2026-12-31
+
+### PR review verification
+
+- **PR #13 Codex P2:** Fixed — `glama.json` `freeTools` now includes `scc_attract_mode` (was omitted while discovery URL existed).
+- **PR #13 cursor[bot]:** `prefer_hot` handoff through `credits-blitz` was already fixed on pass-27 tip (`fix(pass-27): forward prefer_hot`); verified in tree.
+- **PR #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-27 baseline.
+
+### Changes made
+
+1. **Review fix:** Glama `freeTools` + `discovery.playerOne` alignment; quickstart and deploy-check enforce `scc_attract_mode` / `scc_player_one` registry coverage.
+2. **Agent revenue UX:** Free `scc_player_one` / `GET /scc/player-one` — PLAYER 1 cold-start coach picks a paid cabinet (cheapest default, `?pick=hottest`, intent match, or anchor) and returns a 5-step sample→quote→shield→tap→POST path optimized for first x402 conversion.
+3. **Attract loop:** Attract-mode frame 7 links to player-one for scouts; 18-step Continue Screen adds player-one as step 18.
+4. **Discoverability:** Playbook `http_player_one_url`; cabinet-match `player_one_url`; agent-quickstart leads with player-one; OpenAPI + sitemap + Glama updated; `tools_count` now 31.
+5. **Lobby:** Emerald **P1** row links; live PLAYER 1 marquee chip from `/scc/player-one?pick=cheapest`; nav links; `prefers-reduced-motion` disables P1 blink.
+6. **Copy fixes:** insert-continue / combo-flame reference 18-step runway; attract-mode frames cite 18-step play-runway.
+7. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match player-one, play-runway 18 steps, attract frame 7 + `urls.player_one`, and live player-one JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 29+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–28 (player-one through attract-mode stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 28).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 29 — 2026-12-31
+
+### PR review verification
+
+- **PR #14 cursor[bot] / Codex P2:** Player-one unknown anchors, invalid pick typos, marquee-march `prefer_hot` handoff, reduced-motion marquee fetch, and tokenless intent — fixed on pass-28 tip (`32db588`); re-verified in tree before pass 29 work.
+- **PR #13 / #12 / #11 / #10:** No additional unresolved high-severity threads requiring changes beyond pass-28 baseline.
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_player_two` / `GET /scc/player-two` — PLAYER 2 co-op coach after P1 clears a cabinet; picks a different paid P2 cabinet (`bonus`, `cheapest_other`, `hottest_other`, or `next_tool_name`) and returns the 5-step second-settle path plus insert-continue handoff.
+2. **Discoverability:** Playbook `http_player_two_url`; cabinet-match `player_two_url`; play-runway 19-step Continue Screen (step 19 player-two); attract-mode frame 8; funnel copy updated to 19 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 32.
+3. **Lobby:** Violet neon **P2** row links and nav; `prefers-reduced-motion` disables P2 glow animation.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match player-two, play-runway 19 steps, attract frame 8 + `urls.player_two`, and live player-two JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 30+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–29 (player-two through player-one stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 29).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 30 — 2026-12-31
+
+### PR review verification
+
+- **PR #15 cursor[bot]:** Player-two replay URL fix (`buildPlayerTwoReplayUrl`) verified on pass-29 tip before pass 30 work; Codex completed with no unresolved findings.
+- **PR #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-29 baseline.
+- **PR #16 Bugbot:** Shared `replay-url.ts` — canonical anchor replay params (always `tool_name`, `call_id` only when hint matched); player-one replay preserves `pick`/`intent`; tag-team replay omits pinned `next_tool_name` when P2 uses `p2_pick` (avoids hottest/P2 collision).
+
+### Changes made
+
+1. **Agent revenue UX:** Free `scc_tag_team` / `GET /scc/tag-team` — TAG TEAM composes player-one + player-two in one zero-cost call with summed session micro-USDC, dual 5-step sequences, and replay-stable `urls.tag_team`.
+2. **Discoverability:** Playbook `http_tag_team_url`; cabinet-match `tag_team_url`; play-runway 20-step Continue Screen (step 20 tag-team); attract-mode frame 9; funnel copy updated to 20 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 33.
+3. **Lobby:** Gold shimmer **TAG** row links and nav; `prefers-reduced-motion` disables tag-team shimmer animation.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match tag-team, play-runway 20 steps, attract frame 9 + `urls.tag_team`, and live tag-team JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 31+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–30 (tag-team through player-two stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 30).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 31 — 2026-12-31
+
+### PR review verification
+
+- **PR #16 cursor[bot]:** Replay URL and hottest tag-team collision fixes verified on pass-30 tip (`462c3fa` / follow-ups) before pass 31 work.
+- **PR #16 Codex P2:** Fixed — `validateToolInput` now requires `tool_name` or `call_id` for `scc_player_two` so A2A `message/send` returns `failed` task validation instead of an uncaught 500 when the P1 anchor is missing.
+- **PR #17 Bugbot:** Fixed — A2A `executeA2aTool` wraps planner execution in try/catch (failed task + HTTP 200); extended validation for anchor/explicit pick combos on player-one, tag-team, and team-clear.
+- **PR #15 / #14 / #13 / #12 / #11 / #10:** No additional unresolved high-severity review threads requiring code changes beyond pass-30 baseline.
+
+### Changes made
+
+1. **Review fix:** Conditional P1 anchor validation for `scc_player_two` in `validateToolInput` (HTTP/MCP/A2A).
+2. **Agent revenue UX:** Free `scc_team_clear` / `GET /scc/team-clear` — TEAM CLEAR composes tag-team and expands `clear_rows` with per-cabinet settle checklists (shield through score-chalk) for P1 then P2 wallets.
+3. **Discoverability:** Playbook `http_team_clear_url`; cabinet-match `team_clear_url`; play-runway 21-step Continue Screen (step 21 team-clear); attract-mode frame 10; funnel copy updated to 21 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 34.
+4. **Lobby:** Teal **CLEAR** row links and nav; `prefers-reduced-motion` disables team-clear sweep animation.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match team-clear, play-runway 21 steps, attract frame 10 + `urls.team_clear`, and live team-clear JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 32+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–31 (team-clear through tag-team stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 31).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 32 — 2026-12-31
+
+### PR review verification
+
+- **PR #18 Bugbot:** Fixed — `POST /scc/split-quarter` now reads `p1_pick` / `p2_pick` from JSON body (not query-only) before cabinet resolution.
+- **PR #17 cursor[bot]:** A2A `executeA2aTool` try/catch and `validateToolInput` anchor guards verified on pass-31 tip (fixed in-thread).
+- **PR #16 / #15:** Replay URL and P1 anchor findings previously fixed; no new unresolved high-severity threads on #17–#15 requiring code changes beyond pass-31 baseline.
+- **PR #16 Codex P2:** `scc_player_two` conditional anchor validation remains in `validateToolInput` (extended to `scc_split_quarter` / `scc_team_clear`).
+
+### Changes made
+
+1. **Settlement correctness UX:** Free `scc_split_quarter` / `GET|POST /scc/split-quarter` — resolves tag-team cabinets and offline-lints separate x402 v2 `PaymentPayload`s per P1/P2 wallet via `preflightPaymentPayload` (dual `authorization_slots`, `dual_settle_rules`, optional `p1_payment_payload` / `p2_payment_payload`).
+2. **Discoverability:** Playbook `http_split_quarter_url`; cabinet-match `split_quarter_url`; play-runway 22-step Continue Screen (step 22 split-quarter); attract-mode frame 11; team-clear links split-quarter; funnel copy updated to 22 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 35.
+3. **Lobby:** Cobalt **SPLIT** row links and nav; `prefers-reduced-motion` disables split-quarter flash.
+4. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match split-quarter, play-runway 22 steps, attract frame 11 + `urls.split_quarter`, and live split-quarter JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 33+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–32 (split-quarter through team-clear stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 32).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 33 — 2026-12-31
+
+### PR review verification
+
+- **PR #18 cursor[bot]:** POST `p1_pick` / `p2_pick` from JSON body — verified fixed on pass-32 tip before pass 33 work.
+- **PR #18 Codex P2:** Fixed — `preflightPaymentPayload` supports `amountPolicy: "exact"`; split-quarter marks `EXCESS_PAYMENT_AMOUNT` when `authorization.value` exceeds the cabinet quote (no false `ready: true` on overpay).
+- **PR #18 Codex P2:** Fixed — OpenAPI `POST /scc/split-quarter` documents query parameters and JSON `requestBody` for dual payloads and cabinet handoff fields.
+
+### Changes made
+
+1. **Review fixes:** Exact amount lint for split-quarter; OpenAPI POST schema for split-quarter.
+2. **Agent revenue UX:** Free `scc_sync_coin` / `GET|POST /scc/sync-coin` — SYNC COIN composes split-quarter and expands `sync_strike_rows` with ordered P1→P2 fire_steps (shield through score-chalk) after dual lint.
+3. **Discoverability:** Playbook `http_sync_coin_url`; cabinet-match `sync_coin_url`; play-runway 23-step Continue Screen (step 23 sync-coin); attract-mode frame 12; funnel copy updated to 23 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 36.
+4. **Lobby:** Silver sheen **SYNC** row links and nav; `prefers-reduced-motion` disables sync-coin sheen.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match sync-coin, play-runway 23 steps, attract frame 12 + `urls.sync_coin`, and live sync-coin JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 34+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–33 (sync-coin through split-quarter stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 33).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 34 — 2026-12-31
+
+### PR review verification
+
+- **PR #19 Bugbot (Medium):** Sync coin per-slot prerequisites — verified fixed on pass-33 tip (`buildSlotOnePrerequisite` / `buildSlotTwoPrerequisite` + `sync-coin.test.ts`).
+- **PR #19 Codex P2:** Fixed — `src/live-settle-step.ts` emits transport-specific `live-settle` steps (`tools/call` / `message/send` / HTTP POST) in `sync-coin` `fire_steps` when `?transport=mcp|a2a`.
+
+### Changes made
+
+1. **Review fix:** Shared `buildLiveSettleStep()`; sync-coin fire_steps no longer always advertise HTTP POST for non-HTTP transports.
+2. **Agent revenue UX:** Free `scc_dual_prize` / `GET|POST /scc/dual-prize` — DUAL PRIZE composes sync-coin and expands `prize_rows` with per-wallet `victory_steps` (prize-ticket through credits-blitz) after dual co-op fire.
+3. **Discoverability:** Playbook `http_dual_prize_url`; cabinet-match `dual_prize_url`; play-runway 24-step Continue Screen (step 24 dual-prize); attract-mode frame 13; funnel copy updated to 24 steps; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 37.
+4. **Lobby:** Violet **PRIZE×2** row links and nav; `prefers-reduced-motion` disables dual-prize pulse.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match dual-prize, play-runway 24 steps, attract frame 13 + `urls.dual_prize`, sync-coin MCP live-settle, and live dual-prize JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 35+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–34 (dual-prize through sync-coin stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 34).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 35 — 2027-01-01 (America/Chicago)
+
+### PR review verification
+
+- **PR #20 Bugbot:** Replay URL `transport` handoff, A2A live-settle input/payment/body, dual-prize P2 victory ordering — verified fixed on pass-34 tip (`144a9fb`) before pass 35 work.
+- **PR #20 Codex P2:** Fixed — A2A `message_template` now documents `message.taskId` alongside `params.taskId` for idempotent `message/send` retries (`live-settle-step.test.ts`).
+- **PR #21 Bugbot:** Fixed — attract-mode `twin_encore` frame/URL uses `cabinetCoachUrl` blitz handoff; `GET /scc/tag-team` forwards `?transport=` to `executeTagTeam`.
+
+### Changes made
+
+1. **Review fix:** A2A live-settle template includes `message.taskId` mirroring `params.taskId`.
+2. **Agent revenue UX:** Free `scc_twin_encore` / `GET|POST /scc/twin-encore` — TWIN ENCORE composes dual-prize and expands `encore_frames` (credits-blitz, marquee-march, attract-mode, tag-team rematch) with `queue_depth` / `budget_micro_usd` handoff and preserved `transport` on replay URLs.
+3. **Discoverability:** Playbook `http_twin_encore_url`; cabinet-match `twin_encore_url`; play-runway 25-step Continue Screen (step 25 twin-encore); attract-mode frame 14; dual-prize/sync-coin `urls.twin_encore`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 38.
+4. **Lobby:** Gold shimmer **ENCORE** row links and nav; `prefers-reduced-motion` disables twin-encore shimmer.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match twin-encore, play-runway 25 steps, attract frame 14 + `urls.twin_encore`, transport handoff, and live twin-encore JSON.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 36+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–35 (twin-encore through dual-prize stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 35).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
+## Pass 36 — 2027-01-01
+
+### PR review verification
+
+- **PR #21 Bugbot (Medium/Low):** Attract-mode `twin_encore` blitz handoff and `GET /scc/tag-team` `transport` forwarding — verified fixed on pass-35 tip (`b73086c`); no new unresolved high-severity threads on #21.
+- **PR #20 / #10–#19:** No additional unresolved high-severity review items requiring code changes beyond pass-35 baseline.
+
+### Changes made
+
+1. **Review polish:** Twin-encore encore frame 6 and `urls.play_runway` use `cabinetCoachUrl` with blitz handoff; attract-mode frame 6 play-runway matches.
+2. **Agent revenue UX:** Free `scc_all_nighter` / `GET|POST /scc/all-nighter` — ALL NIGHTER composes twin-encore and expands `night_shift_frames` (player-one scout, tag-team brief, twin encore recap, credits-blitz, marquee-march, attract loop, 26-step runway).
+3. **Discoverability:** Playbook `http_all_nighter_url`; cabinet-match `all_nighter_url`; play-runway 26-step Continue Screen (step 26 all-nighter); attract-mode frame 15; dual-prize/sync-coin/twin-encore `urls.all_nighter`; agent-quickstart + Glama + OpenAPI + sitemap updated; `tools_count` now 39.
+4. **Lobby:** Violet **NIGHT** row links and nav; `prefers-reduced-motion` disables all-nighter glow.
+5. **Ops:** `npm run deploy:check` validates quickstart/playbook/cabinet-match all-nighter, play-runway 26 steps, attract frame 15 + `urls.all_nighter`, twin-encore `urls.all_nighter`, and live all-nighter JSON with transport handoff.
+
+### Verified
+
+- `npm install && npm run typecheck`
+- `npm run test:verbose`
+- **Build:** No production `build` script (unchanged).
+- **payTo wallet:** Default `0x0d25A44f74868eCE53B305C97139CF4B62963410` unchanged.
+
+### Next up (prioritized for Pass 37+)
+
+1. **Manual Vercel production deploy** — Ship Pass 11–36 (all-nighter through twin-encore stack); project not Git-linked.
+2. **x402scan / Glama submit** — After deploy, refresh using `docs/x402scan-bazaar-submission.json` (pass 36).
+3. **`npm run deploy:check`** — Run against production after deploy.
+4. **Run replay drill on production** — `npm run drill:replay` with demo + Upstash live.
+5. **Optional:** Git-link Vercel to `main` for automatic deploys.
+
+---
+
 *Maintainer: enhancement agents / Keith S.*

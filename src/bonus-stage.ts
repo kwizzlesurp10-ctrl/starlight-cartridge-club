@@ -29,7 +29,7 @@ export function buildBonusStage(
   input: BonusStageInput,
 ): Record<string, unknown> {
   const maxResultsRaw = input.max_results ?? 3;
-  const maxResults = Math.min(5, Math.max(1, Math.floor(maxResultsRaw)));
+  const maxResults = Math.min(6, Math.max(1, Math.floor(maxResultsRaw)));
 
   let source = resolvePaidCabinet(input.tool_name, input.call_id);
   const intent = typeof input.intent === "string" ? input.intent.trim() : "";
@@ -113,6 +113,10 @@ export function buildBonusStage(
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(source.toolName)}`,
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(source.toolName)}`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(source.toolName)}`,
+      credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(source.toolName)}`,
+      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(source.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(source.toolName)}`,
+      attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(source.toolName)}`,
       cabinet_match: `${base}/scc/cabinet-match`,
       spark_meter: `${base}/scc/spark-meter`,
       high_score_board: `${base}/scc/high-score-board`,

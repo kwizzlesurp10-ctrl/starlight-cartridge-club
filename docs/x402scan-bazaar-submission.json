@@ -1,7 +1,7 @@
 {
   "submissionStatus": "ready-not-submitted",
   "preparedAt": "2026-12-10",
-  "enhancementPass": 21,
+  "enhancementPass": 28,
   "service": {
     "name": "The Starlight Cartridge Club",
     "slug": "starlight-cartridge-club",
@@ -69,5 +69,18 @@
     "Pass 20: free scc_insert_continue INSERT COIN TO CONTINUE — bonus pick + embedded play-runway; play-runway 10-step funnel; lobby CONTINUE links; deploy:check covers insert-continue.",
     "Pass 21: free scc_replay_shield idempotency coach + atomic Redis bind for fleet Idempotency-Key; play-runway 11-step funnel; lobby SHIELD links; deploy:check covers replay-shield.",
     "Pass 22: free scc_score_chalk HIGH SCORE CHALK lobby visibility coach after settle; play-runway 12-step funnel; lobby CHALK links; deploy:check covers score-chalk.",
-    "Pass 23: free scc_combo_flame COMBO FLAME streak coach (play-runway step 13); Redis bind mismatch refreshes memory; lobby FLAME links; deploy:check covers combo-flame."
+    "Pass 23: free scc_combo_flame COMBO FLAME streak coach (play-runway step 13); Redis bind mismatch refreshes memory; lobby FLAME links; deploy:check covers combo-flame.",
+    "Pass 24: free scc_credits_blitz CREDITS BLITZ multi-cabinet session planner (play-runway step 14); budget_micro_usd cap; lobby BLITZ links; deploy:check covers credits-blitz.",
+    "Pass 25: free scc_marquee_march MARQUEE MARCH hot-lobby reorder for credits-blitz queue (play-runway step 15); lobby MARCH links; deploy:check covers marquee-march.",
+    "Pass 26: free scc_victory_lap VICTORY LAP post-march session finale (play-runway step 16); blitz handoff URLs preserve queue_depth + budget_micro_usd; lobby LAP links; deploy:check covers victory-lap.",
+    "Pass 27: free scc_attract_mode ATTRACT MODE post-victory-lap idle revenue loop (play-runway step 17); neon attract_frames preserve blitz handoff; lobby ATTRACT links; deploy:check covers attract-mode.",
+    "Pass 28: glama.json lists scc_attract_mode + scc_player_one; free scc_player_one PLAYER 1 cold-start (5-step path to first settle); play-runway step 18; lobby live PLAYER 1 marquee; deploy:check covers player-one.",
+    "Pass 29: free scc_player_two PLAYER 2 co-op second coin after P1 settle; play-runway step 19; attract frame 8; lobby violet P2 links; deploy:check covers player-two.",
+    "Pass 30: free scc_tag_team TAG TEAM dual P1+P2 mission planner (summed session micro-USDC); play-runway step 20; attract frame 9; lobby gold TAG links; deploy:check covers tag-team.",
+    "Pass 31: free scc_team_clear TEAM CLEAR dual settle checklists after tag-team; play-runway step 21; attract frame 10; A2A validates P1 anchor on scc_player_two; lobby teal CLEAR links; deploy:check covers team-clear.",
+    "Pass 32: free scc_split_quarter SPLIT QUARTER dual-wallet PaymentPayload preflight (play-runway step 22); attract frame 11; lobby cobalt SPLIT links; deploy:check covers split-quarter.",
+    "Pass 33: split-quarter exact µUSD preflight (EXCESS_PAYMENT_AMOUNT); OpenAPI POST body for split-quarter; free scc_sync_coin SYNC COIN sequenced dual fire (play-runway step 23); attract frame 12; lobby silver SYNC links; deploy:check covers sync-coin.",
+    "Pass 34: sync-coin live-settle respects MCP/A2A transport (Codex P2); free scc_dual_prize DUAL PRIZE twin victory funnels after sync-coin (play-runway step 24); attract frame 13; lobby violet PRIZE×2 links; deploy:check covers dual-prize + transport settle.",
+    "Pass 35: PR #20 review verified (live-settle A2A taskId on message + params); free scc_twin_encore TWIN ENCORE post dual-prize encore_frames with blitz handoff (play-runway step 25); attract frame 14; lobby gold ENCORE links; deploy:check covers twin-encore + transport handoff.",
+    "Pass 36: PR #21 Bugbot fixes verified on pass-35 tip (attract twin_encore handoff, tag-team transport); free scc_all_nighter ALL NIGHTER sustained shift after twin-encore (play-runway step 26); attract frame 15; lobby violet NIGHT links; twin-encore play-runway URL uses blitz handoff; deploy:check covers all-nighter + transport handoff."
   ]

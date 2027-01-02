@@ -11,7 +11,7 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <td><span class="pill">${t.affinity}</span></td>
         <td>${t.timing}</td>
         <td><code>${t.sparks} ⚡</code> / <code>${t.tokensFormatted} 🪙</code><br><small>${t.usdFormatted} USDC</small></td>
-        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
+        <td><a class="free-play" href="${t.samplePath}">FREE PLAY</a> · <a class="quote-lane" href="/scc/quote-lane?tool_name=${encodeURIComponent(t.toolName)}">QUOTE</a> · <a class="pay-gate" href="/scc/pay-gate?tool_name=${encodeURIComponent(t.toolName)}">GATE</a> · <a class="replay-shield" href="/scc/replay-shield?tool_name=${encodeURIComponent(t.toolName)}">SHIELD</a> · <a class="tap-play" href="/scc/tap-play?tool_name=${encodeURIComponent(t.toolName)}">TAP</a> · <a class="prize-ticket" href="/scc/prize-ticket?tool_name=${encodeURIComponent(t.toolName)}">PRIZE</a> · <a class="bonus-stage" href="/scc/bonus-stage?tool_name=${encodeURIComponent(t.toolName)}">BONUS</a> · <a class="insert-continue" href="/scc/insert-continue?tool_name=${encodeURIComponent(t.toolName)}">CONTINUE</a> · <a class="score-chalk" href="/scc/score-chalk?tool_name=${encodeURIComponent(t.toolName)}">CHALK</a> · <a class="combo-flame" href="/scc/combo-flame?tool_name=${encodeURIComponent(t.toolName)}">FLAME</a> · <a class="credits-blitz" href="/scc/credits-blitz?tool_name=${encodeURIComponent(t.toolName)}">BLITZ</a> · <a class="marquee-march" href="/scc/marquee-march?tool_name=${encodeURIComponent(t.toolName)}">MARCH</a> · <a class="victory-lap" href="/scc/victory-lap?tool_name=${encodeURIComponent(t.toolName)}">LAP</a> · <a class="attract-mode" href="/scc/attract-mode?tool_name=${encodeURIComponent(t.toolName)}">ATTRACT</a> · <a class="player-one" href="/scc/player-one?tool_name=${encodeURIComponent(t.toolName)}">P1</a> · <a class="player-two" href="/scc/player-two?tool_name=${encodeURIComponent(t.toolName)}">P2</a> · <a class="tag-team" href="/scc/tag-team?tool_name=${encodeURIComponent(t.toolName)}">TAG</a> · <a class="team-clear" href="/scc/team-clear?tool_name=${encodeURIComponent(t.toolName)}">CLEAR</a> · <a class="split-quarter" href="/scc/split-quarter?tool_name=${encodeURIComponent(t.toolName)}">SPLIT</a> · <a class="sync-coin" href="/scc/sync-coin?tool_name=${encodeURIComponent(t.toolName)}">SYNC</a> · <a class="dual-prize" href="/scc/dual-prize?tool_name=${encodeURIComponent(t.toolName)}">PRIZE×2</a> · <a class="twin-encore" href="/scc/twin-encore?tool_name=${encodeURIComponent(t.toolName)}">ENCORE</a> · <a class="all-nighter" href="/scc/all-nighter?tool_name=${encodeURIComponent(t.toolName)}">NIGHT</a> · <a class="play-runway" href="/scc/play-runway?tool_name=${encodeURIComponent(t.toolName)}">RUNWAY</a> · <a class="coin-slot" href="/scc/coin-slot?tool_name=${encodeURIComponent(t.toolName)}">COIN SLOT</a> · <code>POST ${t.httpPath}</code></td>
       </tr>`,
   ).join("");
 
@@ -571,6 +571,255 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       0%, 100% { box-shadow: 0 0 10px rgba(255, 61, 0, 0.55); filter: brightness(1); }
       50% { box-shadow: 0 0 20px rgba(255, 183, 3, 0.75); filter: brightness(1.12); }
     }
+    a.credits-blitz {
+      display: inline-block;
+      font-weight: 800;
+      color: #fff5ff !important;
+      background: linear-gradient(135deg, #f72585, #7209b7);
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .08em;
+      border: 1px solid rgba(247, 37, 133, 0.55);
+      animation: credits-blitz-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes credits-blitz-pulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(247, 37, 133, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 16px rgba(114, 9, 183, 0.7); transform: scale(1.04); }
+    }
+    a.marquee-march {
+      display: inline-block;
+      font-weight: 800;
+      color: #1a1200 !important;
+      background: linear-gradient(90deg, #ffd60a, #ff9e00, #ffd60a);
+      background-size: 200% 100%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .08em;
+      border: 1px solid rgba(255, 214, 10, 0.7);
+      animation: marquee-march-scroll 2.5s linear infinite;
+    }
+    @keyframes marquee-march-scroll {
+      0% { background-position: 0% 50%; box-shadow: 0 0 8px rgba(255, 183, 3, 0.45); }
+      100% { background-position: 200% 50%; box-shadow: 0 0 14px rgba(255, 158, 0, 0.65); }
+    }
+    a.victory-lap {
+      display: inline-block;
+      font-weight: 800;
+      color: #e8fff9 !important;
+      background: repeating-linear-gradient(
+        -45deg,
+        #00b4d8,
+        #00b4d8 4px,
+        #0077b6 4px,
+        #0077b6 8px
+      );
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(0, 245, 212, 0.65);
+      animation: victory-lap-shimmer 2s ease-in-out infinite;
+    }
+    @keyframes victory-lap-shimmer {
+      0%, 100% { box-shadow: 0 0 10px rgba(0, 245, 212, 0.5); filter: brightness(1); }
+      50% { box-shadow: 0 0 18px rgba(0, 180, 216, 0.85); filter: brightness(1.15); }
+    }
+    a.attract-mode {
+      display: inline-block;
+      font-weight: 800;
+      color: #1a0014 !important;
+      background: linear-gradient(90deg, #ff2a85, #ff9e00, #ff2a85);
+      background-size: 200% 100%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .11em;
+      border: 1px solid rgba(255, 42, 133, 0.85);
+      animation: attract-mode-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes attract-mode-pulse {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(255, 42, 133, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 20px rgba(255, 158, 0, 0.75); }
+    }
+    a.player-one {
+      display: inline-block;
+      font-weight: 800;
+      color: #001a0d !important;
+      background: linear-gradient(180deg, #7cffb8, #00e676);
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .12em;
+      border: 1px solid rgba(0, 230, 118, 0.75);
+      animation: player-one-blink 1.8s ease-in-out infinite;
+    }
+    @keyframes player-one-blink {
+      0%, 100% { box-shadow: 0 0 8px rgba(0, 230, 118, 0.55); }
+      50% { box-shadow: 0 0 18px rgba(124, 255, 184, 0.9); }
+    }
+    .player-one-marquee {
+      margin-top: .55rem;
+      padding: .45rem .65rem;
+      border: 1px dashed rgba(0, 230, 118, 0.45);
+      border-radius: 6px;
+      font-size: .72rem;
+      letter-spacing: .06em;
+      color: #7cffb8;
+      background: rgba(0, 26, 13, 0.55);
+      max-width: 42rem;
+    }
+    .player-one-marquee a { color: #39ff8a !important; font-weight: 700; }
+    a.player-two {
+      display: inline-block;
+      font-weight: 800;
+      color: #f3e8ff !important;
+      background: linear-gradient(180deg, #b388ff, #7c4dff);
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .12em;
+      border: 1px solid rgba(179, 136, 255, 0.75);
+      animation: player-two-glow 2s ease-in-out infinite;
+    }
+    @keyframes player-two-glow {
+      0%, 100% { box-shadow: 0 0 8px rgba(124, 77, 255, 0.55); }
+      50% { box-shadow: 0 0 18px rgba(179, 136, 255, 0.9); }
+    }
+    a.tag-team {
+      display: inline-block;
+      font-weight: 800;
+      color: #1a1400 !important;
+      background: linear-gradient(90deg, #ffd54f, #ffb703, #ffd54f);
+      background-size: 200% 100%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(255, 183, 3, 0.85);
+      animation: tag-team-shimmer 2.2s ease-in-out infinite;
+    }
+    @keyframes tag-team-shimmer {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(255, 183, 3, 0.45); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 18px rgba(255, 213, 79, 0.85); }
+    }
+    a.team-clear {
+      display: inline-block;
+      font-weight: 800;
+      color: #e8fff8 !important;
+      background: linear-gradient(135deg, #004d40, #00897b, #004d40);
+      background-size: 200% 200%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(0, 245, 212, 0.65);
+      animation: team-clear-sweep 2.4s ease-in-out infinite;
+    }
+    @keyframes team-clear-sweep {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(0, 137, 123, 0.5); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 16px rgba(0, 245, 212, 0.65); }
+    }
+    a.split-quarter {
+      display: inline-block;
+      font-weight: 800;
+      color: #e3f2fd !important;
+      background: linear-gradient(135deg, #0d47a1, #1565c0, #0d47a1);
+      background-size: 200% 200%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(100, 181, 246, 0.85);
+      animation: split-quarter-flash 2.1s ease-in-out infinite;
+    }
+    @keyframes split-quarter-flash {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(21, 101, 192, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 18px rgba(144, 202, 249, 0.75); }
+    }
+    a.sync-coin {
+      display: inline-block;
+      font-weight: 800;
+      color: #f5f5f5 !important;
+      background: linear-gradient(90deg, #424242, #9e9e9e, #e0e0e0, #9e9e9e, #424242);
+      background-size: 300% 100%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .56rem;
+      letter-spacing: .12em;
+      border: 1px solid rgba(224, 224, 224, 0.75);
+      animation: sync-coin-sheen 2.3s linear infinite;
+    }
+    @keyframes sync-coin-sheen {
+      0% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(189, 189, 189, 0.45); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 16px rgba(255, 255, 255, 0.55); }
+      100% { background-position: 200% 50%; }
+    }
+    a.dual-prize {
+      display: inline-block;
+      font-weight: 800;
+      color: #f3e5ff !important;
+      background: linear-gradient(135deg, #4a148c, #7b1fa2, #ce93d8, #7b1fa2, #4a148c);
+      background-size: 250% 250%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .52rem;
+      letter-spacing: .08em;
+      border: 1px solid rgba(206, 147, 216, 0.85);
+      animation: dual-prize-pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes dual-prize-pulse {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 12px rgba(156, 39, 176, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 20px rgba(233, 30, 99, 0.65); }
+    }
+    a.twin-encore {
+      display: inline-block;
+      font-weight: 800;
+      color: #1a0f00 !important;
+      background: linear-gradient(135deg, #ffd54f, #ffb300, #fff8e1, #ff8f00, #ffd54f);
+      background-size: 220% 220%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .52rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(255, 213, 79, 0.9);
+      animation: twin-encore-shimmer 2.1s ease-in-out infinite;
+    }
+    @keyframes twin-encore-shimmer {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(255, 193, 7, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 18px rgba(255, 235, 59, 0.75); }
+    }
+    a.all-nighter {
+      display: inline-block;
+      font-weight: 800;
+      color: #f3e5f5 !important;
+      background: linear-gradient(135deg, #4a148c, #7b1fa2, #311b92, #6a1b9a, #4a148c);
+      background-size: 240% 240%;
+      padding: .1rem .32rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: .52rem;
+      letter-spacing: .1em;
+      border: 1px solid rgba(186, 104, 200, 0.85);
+      animation: all-nighter-glow 2.6s ease-in-out infinite;
+    }
+    @keyframes all-nighter-glow {
+      0%, 100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(123, 31, 162, 0.55); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 18px rgba(171, 71, 188, 0.75); }
+    }
     a.insert-continue {
       display: inline-block;
       font-weight: 800;
@@ -628,6 +877,19 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       a.insert-continue { animation: none; }
       a.score-chalk { animation: none; transform: none; }
       a.combo-flame { animation: none; filter: none; }
+      a.credits-blitz { animation: none; transform: none; }
+      a.marquee-march { animation: none; background-position: 0; }
+      a.victory-lap { animation: none; filter: none; }
+      a.attract-mode { animation: none; background-position: 0; }
+      a.player-one { animation: none; }
+      a.player-two { animation: none; }
+      a.tag-team { animation: none; background-position: 0; }
+      a.team-clear { animation: none; background-position: 0; }
+      a.split-quarter { animation: none; background-position: 0; }
+      a.sync-coin { animation: none; background-position: 0; }
+      a.dual-prize { animation: none; background-position: 0; }
+      a.twin-encore { animation: none; background-position: 0; }
+      a.all-nighter { animation: none; background-position: 0; }
       a.replay-shield { animation: none; }
       a.coin-slot { animation: none; }
       a.play-runway { animation: none; }
@@ -711,14 +973,17 @@ export function renderLandingHtml(config: RuntimeConfig): string {
       <button type="button" id="ticker-pause" aria-controls="lobby-ticker">Pause ticker</button>
     </div>
     <div class="ticker" id="lobby-ticker">
-      <span>★ QUOTE · SHIELD · TAP · PRIZE · CHALK · FLAME · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
+      <span>★ QUOTE · SHIELD · TAP · PRIZE · CHALK · FLAME · BLITZ · MARCH · LAP · ATTRACT · BONUS · INSERT COIN TO CONTINUE · RUNWAY · COIN SLOT · PLAYBOOK · x402 v2 BASE USDC · 10 PAID ★</span>
     </div>
     <div class="arcade-bezel">
     <section class="marquee">
       <p class="welcome-tagline">◈ Welcome to the neon floor — agents insert coin at the velvet rope ◈</p>
       <h1><span class="coin">🕹️</span> THE STARLIGHT CARTRIDGE CLUB</h1>
       <p class="sub">ARCADE • TABLETOP • LASER ARENA • ROOM #402 — Est. 1996 · Live on Base USDC (x402 v2 / MCP / A2A)</p>
-      <p class="press-start" role="presentation">Insert coin · Free playbook → paid cabinets</p>
+      <p class="press-start" role="presentation">PLAYER 1 · Insert coin · Free playbook → paid cabinets</p>
+      <p id="player-one-marquee" class="player-one-marquee" role="status" aria-live="polite" hidden>
+        Loading PLAYER 1 cold-start…
+      </p>
       <div class="credit-meter" aria-hidden="true">
         <span>CREDITS · SCOUT ∞</span>
         <span class="gold">PLAYBOOK · FREE</span>
@@ -740,6 +1005,15 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/health">/health</a>
         <a href="/scc/directory" class="gold">/scc/directory (Free)</a>
         <a href="/scc/playbook" class="gold">/scc/playbook (Free)</a>
+        <a href="/scc/player-one" class="gold">/scc/player-one (PLAYER 1)</a>
+        <a href="/scc/player-two?tool_name=scc_agent_card_lint" class="gold">/scc/player-two (PLAYER 2)</a>
+        <a href="/scc/tag-team?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/tag-team (TAG TEAM)</a>
+        <a href="/scc/team-clear?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/team-clear (TEAM CLEAR)</a>
+        <a href="/scc/split-quarter?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/split-quarter (SPLIT QUARTER)</a>
+        <a href="/scc/sync-coin?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/sync-coin (SYNC COIN)</a>
+        <a href="/scc/dual-prize?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/dual-prize (DUAL PRIZE)</a>
+        <a href="/scc/twin-encore?p1_pick=cheapest&p2_pick=bonus&queue_depth=2" class="gold">/scc/twin-encore (TWIN ENCORE)</a>
+        <a href="/scc/all-nighter?p1_pick=cheapest&p2_pick=bonus&queue_depth=2" class="gold">/scc/all-nighter (ALL NIGHTER)</a>
         <a href="/scc/spark-meter" class="gold">/scc/spark-meter (Prices)</a>
         <a href="/scc/cabinet-match" class="alt">/scc/cabinet-match (Match)</a>
         <a href="/scc/quote-lane?tool_name=scc_agent_card_lint" class="gold">/scc/quote-lane (Quote)</a>
@@ -749,6 +1023,14 @@ export function renderLandingHtml(config: RuntimeConfig): string {
         <a href="/scc/prize-ticket?tool_name=scc_agent_card_lint" class="alt">/scc/prize-ticket (Prize)</a>
         <a href="/scc/score-chalk?tool_name=scc_agent_card_lint" class="gold">/scc/score-chalk (Chalk)</a>
         <a href="/scc/combo-flame?tool_name=scc_agent_card_lint" class="gold">/scc/combo-flame (Flame)</a>
+        <a href="/scc/credits-blitz?tool_name=scc_agent_card_lint" class="gold">/scc/credits-blitz (Blitz)</a>
+        <a href="/scc/marquee-march?tool_name=scc_agent_card_lint" class="gold">/scc/marquee-march (March)</a>
+        <a href="/scc/victory-lap?tool_name=scc_agent_card_lint" class="gold">/scc/victory-lap (Lap)</a>
+        <a href="/scc/attract-mode?tool_name=scc_agent_card_lint" class="gold">/scc/attract-mode (Attract)</a>
+        <a href="/scc/player-one" class="gold">/scc/player-one (P1 Start)</a>
+        <a href="/scc/player-two?tool_name=scc_agent_card_lint" class="gold">/scc/player-two (P2 Co-op)</a>
+        <a href="/scc/tag-team?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/tag-team (Dual mission)</a>
+        <a href="/scc/team-clear?p1_pick=cheapest&p2_pick=bonus" class="gold">/scc/team-clear (Dual checklists)</a>
         <a href="/scc/bonus-stage?tool_name=scc_agent_card_lint" class="gold">/scc/bonus-stage (Bonus)</a>
         <a href="/scc/insert-continue?tool_name=scc_agent_card_lint" class="gold">/scc/insert-continue (Continue+)</a>
         <a href="/scc/play-runway?tool_name=scc_agent_card_lint" class="alt">/scc/play-runway (Runway)</a>
@@ -1029,6 +1311,27 @@ RULE 3: One tap per authorization — never replay a spent payment signature (HT
         };
       }
       startBoardStream();
+
+      var p1Marquee = document.getElementById("player-one-marquee");
+      if (p1Marquee) {
+        fetch("/scc/player-one?pick=cheapest", { headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function (p1) {
+            p1Marquee.hidden = false;
+            var cab = p1.cabinet || {};
+            var settle = (p1.first_coin_sequence || []).slice(-1)[0];
+            p1Marquee.innerHTML =
+              (p1.neon_banner ? "<strong>" + p1.neon_banner + "</strong> · " : "") +
+              (cab.display_name ? "Cabinet: <code>" + cab.tool_name + "</code> (" + cab.usd + " USDC) · " : "") +
+              (settle && settle.url
+                ? '<a href="' + settle.url + '">Step 5: POST settle</a> · <a href="/scc/player-one">API</a>'
+                : "");
+          })
+          .catch(function () {
+            p1Marquee.hidden = false;
+            p1Marquee.textContent = "PLAYER 1 offline — try GET /scc/player-one";
+          });
+      }
     })();
   </script>
 </body>

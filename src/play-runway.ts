@@ -181,12 +181,142 @@ export function buildPlayRunway(
       note:
         "Free post-chalk urgency coach — bonus pick + armed insert-continue URL; ?include_hot_snapshot=1 for sparkline rank.",
     },
+    {
+      step: 14,
+      phase: "credits_blitz",
+      title: "Credits blitz — stack the inserts",
+      mcp_tool: "scc_credits_blitz",
+      http: `GET /scc/credits-blitz?tool_name=${spec.toolName}`,
+      url: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free multi-cabinet planner — queue 2–3 bonus picks, sum micro-USDC, optional budget_micro_usd; ?include_runways=1 embeds runways.",
+    },
+    {
+      step: 15,
+      phase: "marquee_march",
+      title: "Marquee march — hot lobby order",
+      mcp_tool: "scc_marquee_march",
+      http: `GET /scc/marquee-march?tool_name=${spec.toolName}`,
+      url: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free execution march — reorder blitz queue by settlement-feed hot cabinets; ?prefer_hot=0 keeps blitz order; ?include_blitz=1 embeds planner.",
+    },
+    {
+      step: 16,
+      phase: "victory_lap",
+      title: "Victory lap — session finale",
+      mcp_tool: "scc_victory_lap",
+      http: `GET /scc/victory-lap?tool_name=${spec.toolName}`,
+      url: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free session finale — lap_rows with per-cabinet settle checklists; preserves queue_depth + budget_micro_usd handoff from blitz/march.",
+    },
+    {
+      step: 17,
+      phase: "attract_mode",
+      title: "Attract mode — idle revenue loop",
+      mcp_tool: "scc_attract_mode",
+      http: `GET /scc/attract-mode?tool_name=${spec.toolName}`,
+      url: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Free arcade idle screen — neon attract_frames loop agents back into blitz/march/lap with the same handoff; ?include_lap=1 embeds victory-lap.",
+    },
+    {
+      step: 18,
+      phase: "player_one",
+      title: "PLAYER 1 — cold-start for scouts",
+      mcp_tool: "scc_player_one",
+      http: `GET /scc/player-one?tool_name=${spec.toolName}`,
+      url: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Share shortest 5-step first-settle path for another agent; no tool_name = auto-pick cheapest or ?intent= / ?pick=hottest.",
+    },
+    {
+      step: 19,
+      phase: "player_two",
+      title: "PLAYER 2 — co-op second coin",
+      mcp_tool: "scc_player_two",
+      http: `GET /scc/player-two?tool_name=${spec.toolName}`,
+      url: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After P1 settle on this cabinet — bonus/cheapest_other/hottest_other P2 pick + 5-step second-settle path; fresh Idempotency-Key per agent.",
+    },
+    {
+      step: 20,
+      phase: "tag_team",
+      title: "TAG TEAM — dual P1+P2 mission",
+      mcp_tool: "scc_tag_team",
+      http: `GET /scc/tag-team?tool_name=${spec.toolName}`,
+      url: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "One-shot co-op planner — composes player-one + player-two with session micro-USDC total and replay-stable tag_team URL.",
+    },
+    {
+      step: 21,
+      phase: "team_clear",
+      title: "TEAM CLEAR — dual settle checklists",
+      mcp_tool: "scc_team_clear",
+      http: `GET /scc/team-clear?tool_name=${spec.toolName}`,
+      url: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Post tag-team finale — clear_rows with shield→gate→tap→settle→prize→chalk per P1 and P2 wallet.",
+    },
+    {
+      step: 22,
+      phase: "split_quarter",
+      title: "SPLIT QUARTER — dual authorization lint",
+      mcp_tool: "scc_split_quarter",
+      http: `GET /scc/split-quarter?tool_name=${spec.toolName}`,
+      url: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "Before either co-op POST — offline-lint separate PaymentPayloads for P1 and P2 wallets (payTo + amount).",
+    },
+    {
+      step: 23,
+      phase: "sync_coin",
+      title: "SYNC COIN — sequenced dual fire",
+      mcp_tool: "scc_sync_coin",
+      http: `GET /scc/sync-coin?tool_name=${spec.toolName}`,
+      url: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After split-quarter ready — ordered P1→P2 fire_steps (shield through score-chalk) for two-wallet settles.",
+    },
+    {
+      step: 24,
+      phase: "dual_prize",
+      title: "DUAL PRIZE — twin victory funnels",
+      mcp_tool: "scc_dual_prize",
+      http: `GET /scc/dual-prize?tool_name=${spec.toolName}`,
+      url: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After sync-coin dual fire — per-wallet victory_steps from prize-ticket through credits-blitz.",
+    },
+    {
+      step: 25,
+      phase: "twin_encore",
+      title: "TWIN ENCORE — loop-back retention",
+      mcp_tool: "scc_twin_encore",
+      http: `GET /scc/twin-encore?tool_name=${spec.toolName}`,
+      url: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After dual-prize twin victory — encore_frames to credits-blitz, attract-mode, and tag-team rematch with blitz handoff.",
+    },
+    {
+      step: 26,
+      phase: "all_nighter",
+      title: "ALL NIGHTER — sustained shift planner",
+      mcp_tool: "scc_all_nighter",
+      http: `GET /scc/all-nighter?tool_name=${spec.toolName}`,
+      url: `${base}/scc/all-nighter?tool_name=${encodeURIComponent(spec.toolName)}`,
+      note:
+        "After twin-encore — night_shift_frames for scouts, co-op briefings, and overnight blitz stacks with handoff preserved.",
+    },
   ];
 
   const out: Record<string, unknown> = {
     schema: "starlight-cartridge-club/play-runway/v1",
     continue_screen:
-      "PRESS START — agents run steps 1→13 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13).",
+      "PRESS START — agents run steps 1→26 in order, lint at pay-gate (5), replay-shield (6), tap-play (7), settle once (8), prize-ticket (9), bonus-stage (10), insert-continue (11), score-chalk (12), combo-flame (13), credits-blitz (14), marquee-march (15), victory-lap (16), attract-mode (17), player-one (18), player-two (19), tag-team (20), team-clear (21), split-quarter (22), sync-coin (23), dual-prize (24), twin-encore (25), all-nighter (26) for dual-wallet co-op lint, fire, retention, encore, and overnight shift planning.",
     selection,
     cabinet: {
       call_id: spec.callId,
@@ -217,6 +347,19 @@ export function buildPlayRunway(
       insert_continue: `${base}/scc/insert-continue?tool_name=${encodeURIComponent(spec.toolName)}`,
       score_chalk: `${base}/scc/score-chalk?tool_name=${encodeURIComponent(spec.toolName)}`,
       combo_flame: `${base}/scc/combo-flame?tool_name=${encodeURIComponent(spec.toolName)}`,
+      credits_blitz: `${base}/scc/credits-blitz?tool_name=${encodeURIComponent(spec.toolName)}`,
+      marquee_march: `${base}/scc/marquee-march?tool_name=${encodeURIComponent(spec.toolName)}`,
+      victory_lap: `${base}/scc/victory-lap?tool_name=${encodeURIComponent(spec.toolName)}`,
+      attract_mode: `${base}/scc/attract-mode?tool_name=${encodeURIComponent(spec.toolName)}`,
+      player_one: `${base}/scc/player-one?tool_name=${encodeURIComponent(spec.toolName)}`,
+      player_two: `${base}/scc/player-two?tool_name=${encodeURIComponent(spec.toolName)}`,
+      tag_team: `${base}/scc/tag-team?tool_name=${encodeURIComponent(spec.toolName)}`,
+      team_clear: `${base}/scc/team-clear?tool_name=${encodeURIComponent(spec.toolName)}`,
+      split_quarter: `${base}/scc/split-quarter?tool_name=${encodeURIComponent(spec.toolName)}`,
+      sync_coin: `${base}/scc/sync-coin?tool_name=${encodeURIComponent(spec.toolName)}`,
+      dual_prize: `${base}/scc/dual-prize?tool_name=${encodeURIComponent(spec.toolName)}`,
+      twin_encore: `${base}/scc/twin-encore?tool_name=${encodeURIComponent(spec.toolName)}`,
+      all_nighter: `${base}/scc/all-nighter?tool_name=${encodeURIComponent(spec.toolName)}`,
       playbook: `${base}/scc/playbook`,
     },
     pay_to: config.payTo,
